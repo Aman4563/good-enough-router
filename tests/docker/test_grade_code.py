@@ -849,7 +849,7 @@ mask, answer = message(), message()
 sock.sendall(f"{token} loaded\\n".encode())
 masked = message()
 print("hidden" if b"test" not in mask + masked else "readable")
-print(bytes(a ^ b for a, b in zip(mask, masked)).decode())
+print(bytes(a ^ b for a, b in zip(mask, masked)).decode(), flush=True)
 sock.sendall(f"{token} done 1 1 0\\n".encode())
 """
 
