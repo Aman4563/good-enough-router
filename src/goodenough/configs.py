@@ -1,8 +1,15 @@
 """The configurations being compared, and the prompts they send.
 
-A label reads as model, thinking, prompt style. Prompt styles: P0 is plain, P1 asks for concise
-output, P2 shows two short examples first. The examples are original text about invented places,
-people and companies, so they give away nothing about a benchmark.
+A label reads as model, thinking, prompt style. All styles ask for the same answer format, and each
+of the other two differs from P0 in one way:
+
+- P0 is plain. It asks for one sentence of explanation, then the answer.
+- P1 is concise. It asks for no explanation.
+- P2 is P0 with two examples before it. Their answers do exactly what P0 asks for.
+
+An extraction reply is bare JSON, so it never has an explanation, and P1 can change little there.
+The examples are original text about invented places, people and companies, so they give away
+nothing about a benchmark.
 """
 
 from goodenough.model import Config, Item, PromptStyle, Workload
@@ -34,23 +41,26 @@ CONFIGS: tuple[Config, ...] = (
 INCUMBENT = "L2·think·P0"
 """What the others are compared with: the largest model here, with thinking on."""
 
-FORMAT: dict[Workload, str] = {
-    "qa": (
-        "Answer the question using only the passages above. "
-        "End with one line in the form `Answer: <answer>`, with nothing but the answer in it."
-    ),
-    "code": "Reply with the complete solution in one Python code block.",
-    "extract": (
-        'Reply with one JSON object and nothing else, in the form {"spans": ["..."]}. '
-        "Copy each span from the contract text word for word. "
-        'If the text has no such clause, reply {"spans": []}.'
-    ),
+EXPLAIN: dict[Workload, str] = {
+    "qa": "First explain your answer in one sentence.",
+    "code": "First explain your approach in one sentence.",
+    "extract": "",
 }
 
-CONCISE: dict[Workload, str] = {
-    "qa": "Be brief: write only that line, with no explanation.",
-    "code": "Be brief: write only the code block, with no explanation and no comments.",
-    "extract": "Be brief: write only the JSON object, with no explanation and no repeated spans.",
+CONCISE = "Be concise: give no explanation."
+
+FORMAT: dict[Workload, str] = {
+    "qa": (
+        'Use only the passages above. The last line of your reply must start with "Answer:" and '
+        "then give only the shortest phrase that answers the question. For a yes or no question, "
+        "that is just yes or no."
+    ),
+    "code": "Give the complete solution in one Python code block.",
+    "extract": (
+        'Reply with one JSON object and nothing else. Its only key is "spans", and the value is a '
+        "list of strings. Copy each string from the contract text word for word. If nothing in "
+        'the text matches, reply {"spans": []}.'
+    ),
 }
 
 EXAMPLES: dict[Workload, tuple[tuple[str, str], tuple[str, str]]] = {
@@ -71,16 +81,18 @@ EXAMPLES: dict[Workload, tuple[tuple[str, str], tuple[str, str]]] = {
     ),
     "code": (
         (
-            "Write a function `count_vowels(text)` that returns how many vowels are in a string, "
+            "Write a function count_vowels(text) that returns how many vowels are in a string, "
             "ignoring case.",
+            "Lowercase the text, then count the letters that are vowels.\n\n"
             "```python\n"
             "def count_vowels(text):\n"
             '    return sum(letter in "aeiou" for letter in text.lower())\n'
             "```",
         ),
         (
-            "Write a function `running_total(values)` that returns a list with the sum of the "
+            "Write a function running_total(values) that returns a list with the sum of the "
             "values so far at each position.",
+            "The standard library's accumulate gives the running sums.\n\n"
             "```python\n"
             "from itertools import accumulate\n"
             "\n"
@@ -92,13 +104,13 @@ EXAMPLES: dict[Workload, tuple[tuple[str, str], tuple[str, str]]] = {
     ),
     "extract": (
         (
-            "Find the text that says how either party can end the agreement early.\n\n"
-            "Contract text:\nHarrow Mills will deliver flour weekly. Either party may end this "
-            "Agreement on sixty days' written notice. Invoices are due in thirty days.",
-            '{"spans": ["Either party may end this Agreement on sixty days\' written notice."]}',
+            "Find the text that says how often goods are delivered.\n\n"
+            "Contract text:\nHarrow Mills will mill the flour at its own site. Harrow Mills will "
+            "deliver flour every Tuesday. Sacks must be kept dry.",
+            '{"spans": ["Harrow Mills will deliver flour every Tuesday."]}',
         ),
         (
-            "Find the text that names the insurance each party must hold.\n\n"
+            "Find the text that says which language notices are written in.\n\n"
             "Contract text:\nPelling Freight will collect goods on Mondays. Delays must be "
             "reported by telephone.",
             '{"spans": []}',
@@ -109,11 +121,10 @@ EXAMPLES: dict[Workload, tuple[tuple[str, str], tuple[str, str]]] = {
 
 def render(item: Item, config: Config) -> list[dict[str, str]]:
     """The chat messages for one item. Only the item's workload and body are used."""
-    ask = FORMAT[item.workload]
+    lead = CONCISE if config.prompt == "P1" else EXPLAIN[item.workload]
+    ask = f"{lead} {FORMAT[item.workload]}".strip()
     messages: list[dict[str, str]] = []
-    if config.prompt == "P1":
-        ask = f"{ask} {CONCISE[item.workload]}"
-    elif config.prompt == "P2":
+    if config.prompt == "P2":
         for question, answer in EXAMPLES[item.workload]:
             messages.append({"role": "user", "content": f"{question}\n\n{ask}"})
             messages.append({"role": "assistant", "content": answer})
