@@ -4,6 +4,7 @@ import pytest
 
 from goodenough.grade.code import grade_code, read_code, read_tests
 
+SOLUTION = "def task_func(n):\n    return n\n"
 TESTS = """
 import os.path, numpy as np
 from unittest import TestCase
@@ -38,6 +39,10 @@ class Other:
         ("```python\nx = 1\n", "x = 1\n"),
         ("```python\r\nx = 1\r\n```", "x = 1\n"),
         ("x = 1", "x = 1"),
+        (f"```python\n{SOLUTION}```\nUse it:\n```python\nprint(task_func(2))\n```", SOLUTION),
+        (f"```\n{SOLUTION}```\nUse it:\n```python\nprint(task_func(2))\n```", SOLUTION),
+        (f"```python\n{SOLUTION}```\nBetter:\n```python\n{SOLUTION}#2\n```", SOLUTION + "#2\n"),
+        ("```python\ndef task_func(:\n```\n```python\nx = 1\n```", "x = 1\n"),
     ],
 )
 def test_read_code(output: str, code: str) -> None:
@@ -49,6 +54,23 @@ def test_read_tests() -> None:
     assert found.count == 3
     assert found.builtins == ["abs", "len"]
     assert found.imports == ["os.path", "numpy", "unittest", "unittest.mock"]
+
+
+def test_read_code_for_another_function() -> None:
+    output = "```python\ndef count(): pass\n```\n```python\ndef task_func(): pass\n```"
+    assert read_code(output, "count") == "def count(): pass\n"
+
+
+def test_only_built_ins_that_a_test_means_are_listed() -> None:
+    source = """
+from numpy import sum
+def helper(input, *rest):
+    max = 3
+    return input, max, sum(rest), min(rest)
+class TestCases(TestCase):
+    def test_a(self): self.assertTrue([abs(id) for id in range(3)])
+"""
+    assert read_tests(source).builtins == ["abs", "min", "range"]
 
 
 @pytest.mark.parametrize("output", ["", "I can't do that.", "```python\ndef f(:\n```", "x='\0'"])

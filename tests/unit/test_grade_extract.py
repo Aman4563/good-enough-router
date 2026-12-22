@@ -32,6 +32,10 @@ def spans(*texts: object) -> str:
         (f"  ```\n{spans(LAW)}\n```\n", [LAW], True, "match"),
         ('{ "Spans" : [] }', [], True, "match"),
         (spans(), [], True, "match"),
+        ("\ufeff" + spans(LAW), [LAW], True, "match"),
+        (f"```json {spans(LAW)} ```", [LAW], True, "match"),
+        (f"```{spans(LAW)}```", [LAW], True, "match"),
+        ('{"spans": ["This Agreement is governed\nby the laws of Ostrel."]}', [LAW], True, "match"),
         (spans(), [LAW], False, "different"),
         (spans(LAW), [], False, "different"),
         (spans("Ostrel law governs this Agreement."), [LAW], False, "not_verbatim"),
@@ -68,6 +72,7 @@ def test_extract_cases(output: str, gold: list[str], passed: bool, reason: str) 
         (spans("."), [LAW], "empty_span"),
         (spans(LAW, ""), [LAW], "empty_span"),
         (spans("greement is governed by the laws of Ostrel"), [LAW], "not_verbatim"),
+        (spans("This Agreement is governed by the laws of Ost"), [LAW], "not_verbatim"),
         ('{"spans": ["Fees are due monthly."], "spans": []}', [], "bad_json"),
         ('{"spans": ["Fees are due monthly."], "SPANS": []}', [], "bad_json"),
     ],
@@ -82,6 +87,12 @@ def test_matching_is_the_best_one_to_one() -> None:
     window = "a b c d e f g"
     gold = ["a b c d", "a b c"]
     assert grade_extract(spans("a b c", "a b c d e f g"), window, gold).score == 1.0
+
+
+def test_half_the_words_in_common_is_enough() -> None:
+    window = "a b c d e f g"
+    assert grade_extract(spans("a b"), window, ["a b c d"]).passed
+    assert not grade_extract(spans("a b"), window, ["a b c d e"]).passed
 
 
 def test_score_is_f1() -> None:

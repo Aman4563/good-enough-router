@@ -1,14 +1,17 @@
 """The container command and how its outcome is read. A stand-in `docker` script replaces Docker."""
 
 import io
+import sys
 import tarfile
 import time
+from concurrent.futures import ThreadPoolExecutor
+from itertools import accumulate
 from pathlib import Path
 
 import pytest
 
-from goodenough.grade import sandbox
-from goodenough.grade.code import grade_code
+from goodenough.grade import code, sandbox
+from goodenough.grade.code import GradingStopped, grade_code
 from goodenough.grade.sandbox import OUTPUT_CAP, SandboxError, docker_command, pack, run_box
 
 
@@ -106,11 +109,102 @@ def test_missing_docker_is_an_error(tmp_path: Path, monkeypatch: pytest.MonkeyPa
         run_box({}, ["true"])
 
 
-@pytest.mark.parametrize("code", [0, 1, 2])
-def test_a_box_without_a_verdict_is_an_error(
-    code: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+UNIT_TESTS = "class TestCases(TestCase):\n    def test_a(self): pass"
+READ_JOB = (
+    "import io, json, sys, tarfile; "
+    "job = json.load(tarfile.open(fileobj=io.BytesIO(sys.stdin.buffer.read()))"
+    ".extractfile('job.json')); "
+)
+
+
+def box_says(*lines: str) -> str:
+    """A `docker run` that prints these lines, with the job's tokens filled in."""
+    prints = "; ".join(f"print(f'{line}', flush=True)" for line in lines)
+    return f'{sys.executable} -c "{READ_JOB}{prints}"'
+
+
+@pytest.mark.parametrize(
+    ("said", "exit_code", "expected"),
+    [
+        (["{job[token]} passed"], 0, "passed"),
+        (["{job[started]} started"], 143, "crash"),
+        (["{job[started]} started"], 0, "crash"),
+        (["{job[started]} started", "{job[token]} timeout"], 0, "timeout"),
+        (["{job[started]} started", "{job[started]} passed"], 0, "crash"),
+        ([], 143, None),
+        ([], 137, None),
+        (["{job[token]} box_error"], 0, None),
+        (["{job[token]} started"], 0, None),
+    ],
+)
+def test_reading_the_verdict(
+    said: list[str],
+    exit_code: int,
+    expected: str | None,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    fake_docker(tmp_path, monkeypatch, f"exit {code}")
-    tests = "class TestCases(TestCase):\n    def test_a(self): pass"
+    fake_docker(tmp_path, monkeypatch, f"{box_says(*said)}; exit {exit_code}")
+    if expected is None:
+        with pytest.raises(SandboxError):
+            grade_code({"one": ("x = 1", UNIT_TESTS)})
+    else:
+        assert grade_code({"one": ("x = 1", UNIT_TESTS)})["one"].reason == expected
+
+
+@pytest.mark.parametrize(("said", "crash"), [([], False), (["{job[started]} started"], True)])
+def test_a_box_that_never_ends(
+    said: list[str], crash: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(code, "STARTUP_S", 1.0)
+    fake_docker(tmp_path, monkeypatch, f"{box_says(*said)}; exec sleep 30")
+    if crash:
+        assert grade_code({"one": ("x = 1", UNIT_TESTS)}, limit_s=0)["one"].reason == "crash"
+    else:
+        with pytest.raises(SandboxError, match="in time"):
+            grade_code({"one": ("x = 1", UNIT_TESTS)}, limit_s=0)
+
+
+def test_finished_grades_are_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    good = box_says("{job[token]} passed")
+    count = tmp_path / "count"
+    run = f'echo x >> "{count}"; [ $(wc -l < "{count}") -lt 3 ] || exit 2\n{good}'
+    fake_docker(tmp_path, monkeypatch, run)
+    monkeypatch.setattr(code, "MAX_BOXES", 1)
+    items = {name: ("x = 1", UNIT_TESTS) for name in "abcd"}
+    with pytest.raises(GradingStopped) as stopped:
+        grade_code(items | {"e": ("not python", UNIT_TESTS)})
+    grades = stopped.value.grades
+    assert {name: grade.reason for name, grade in grades.items()} == {
+        "a": "passed",
+        "b": "passed",
+        "e": "not_python",
+    }
+
+
+def test_at_most_two_boxes_at_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    steps = tmp_path / "steps"
+    fake_docker(tmp_path, monkeypatch, f'echo 1 >> "{steps}"; sleep 0.3; echo -1 >> "{steps}"')
+    with ThreadPoolExecutor(6) as pool:
+        list(pool.map(lambda _: run_box({}, ["true"]), range(6)))
+    running = list(accumulate(int(step) for step in steps.read_text().split()))
+    assert len(running) == 12
+    assert max(running) == 2
+
+
+def test_a_failed_build_is_an_error(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    script = tmp_path / "docker"
+    script.write_text('#!/bin/sh\n[ "$1" = image ] && exit 1\necho "no space" >&2; exit 1\n')
+    script.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
+    with pytest.raises(SandboxError, match="docker build: no space"):
+        run_box({}, ["true"])
+
+
+@pytest.mark.parametrize("exit_code", [0, 1, 2])
+def test_a_box_without_a_verdict_is_an_error(
+    exit_code: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_docker(tmp_path, monkeypatch, f"exit {exit_code}")
     with pytest.raises(SandboxError, match="no verdict"):
-        grade_code({"one": ("x = 1", tests)})
+        grade_code({"one": ("x = 1", UNIT_TESTS)})

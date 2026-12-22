@@ -75,6 +75,70 @@ def test_qa_reads_fairly(answer: str, gold: str) -> None:
     assert grade_qa(f"Answer: {answer}", gold).passed
 
 
+@pytest.mark.parametrize(
+    ("answer", "gold"),
+    [
+        ("J. K. Rowling", "J.K. Rowling"),
+        ("J K Rowling", "J. K. Rowling"),
+        ("A. A. Milne", "A.A. Milne"),
+        ("Spider Man", "Spider-Man"),
+        ("Spiderman", "Spider-Man"),
+        ("1986\u20132013", "from 1986 to 2013"),
+        ("between 1986 and 2013", "1986-2013"),
+        ("\\boxed{Paris}", "Paris"),
+        ("$\\boxed{\\text{Paris}}$", "Paris"),
+        ("Paris\nParis is the capital of France.", "Paris"),
+        ("\n\n  Paris\n\nI hope this helps!", "Paris"),
+        ("C++", "C++"),
+        ("\uff30aris", "Paris"),
+        ("Zu\u0308rich", "Z\u00fcrich"),
+    ],
+)
+def test_same_answer_written_differently(answer: str, gold: str) -> None:
+    grade = grade_qa(f"Answer: {answer}", gold)
+    assert grade.passed and grade.exact
+
+
+@pytest.mark.parametrize(
+    ("answer", "gold"),
+    [
+        ("C", "C++"),
+        ("C++", "C"),
+        ("C", "C#"),
+        ("3-1", "1-3"),
+        ("Super Bowl 50 1999", "Super Bowl 50"),
+        ("16 March 1990", "March 1990"),
+        ("2013 to 1986", "1986 to 2013"),
+    ],
+)
+def test_different_answers_that_look_alike(answer: str, gold: str) -> None:
+    assert not grade_qa(f"Answer: {answer}", gold).passed
+
+
+@pytest.mark.parametrize(
+    "word", ["no", "not", "never", "neither", "nor", "none", "cannot", "without", "isn't", "don't"]
+)
+def test_an_added_negation_fails(word: str) -> None:
+    gold = "Royal Albert Concert Hall"
+    assert grade_qa(f"Answer: {word} {gold}", gold).reason == "negated"
+    assert grade_qa(f"Answer: {gold}", f"{word} {gold}").reason == "negated"
+
+
+@pytest.mark.parametrize(
+    ("answer", "gold"),
+    [
+        ("John Quincy Adams", "John Adams"),
+        ("Vice President of the United States", "President of the United States"),
+        ("South Korea national football team", "North Korea national football team"),
+        ("Royal Hall", "Royal Albert Hall"),
+    ],
+)
+def test_wrong_answers_that_pass(answer: str, gold: str) -> None:
+    """Not wanted, but what an F1 of 0.8 allows. docs/method.md lists them; `exact` is False."""
+    grade = grade_qa(f"Answer: {answer}", gold)
+    assert grade.passed and grade.exact is False
+
+
 def test_score_is_token_f1() -> None:
     assert grade_qa("Answer: red blue", "red green").score == pytest.approx(0.5)
     # Four of six words right is exactly 0.8, which passes.
