@@ -3,8 +3,8 @@
 
 Usage: python3 scripts/check_authors.py [git-log revision arguments, default HEAD]
 
-Exit 0 when every author and co-author email is the owner's, and every committer email is the
-owner's or GitHub's ``noreply@github.com`` (merges made on the website). Exit 1 with one line per
+Exit 0 when every author and co-author has the owner's name and email, and every committer is the
+owner or ``GitHub <noreply@github.com>`` (merges made on the website). Exit 1 with one line per
 problem otherwise. Exit 2 if ``git log`` fails or finds no commits: the check fails closed.
 Standard library only.
 """
@@ -18,9 +18,11 @@ import sys
 OWNER_EMAILS = frozenset(
     {"amanyadavmhow2@gmail.com", "141989801+aman4563@users.noreply.github.com"}
 )
-COMMITTER_EMAILS = OWNER_EMAILS | {"noreply@github.com"}
+# The account name, and the profile name that GitHub writes on merges made on the website.
+OWNER_NAMES = frozenset({"Aman4563", "Aman Yadav"})
+WEB_NAME, WEB_EMAIL = "GitHub", "noreply@github.com"
 CO_AUTHOR = re.compile(r"^\s*co-authored-by:(.*)$", re.IGNORECASE | re.MULTILINE)
-EMAIL = re.compile(r"<([^<>]*)>")
+PERSON = re.compile(r"\s*([^<>]*?)\s*<([^<>]*)>\s*")
 FORMAT = "%H%x1f%an%x1f%ae%x1f%cn%x1f%ce%x1f%B%x1e"
 TIMEOUT_S = 120
 
@@ -34,15 +36,24 @@ def problems(log: str) -> list[str]:
         fields = record.lstrip("\n").split("\x1f")
         if len(fields) != 6:
             raise ValueError("unparseable git log record")
-        sha, _, author, _, committer, message = fields
+        sha, author_name, author, committer_name, committer, message = fields
         short = sha[:12]
         if author.lower() not in OWNER_EMAILS:
             found.append(f"{short}: author email {author!r} is not the owner's")
-        if committer.lower() not in COMMITTER_EMAILS:
+        if author_name not in OWNER_NAMES:
+            found.append(f"{short}: author name {author_name!r} is not the owner's")
+        web = committer.lower() == WEB_EMAIL
+        if not web and committer.lower() not in OWNER_EMAILS:
             found.append(f"{short}: committer email {committer!r} is not the owner's")
+        elif committer_name not in ({WEB_NAME} if web else OWNER_NAMES):
+            found.append(f"{short}: committer name {committer_name!r} doesn't fit its email")
         for trailer in CO_AUTHOR.findall(message):
-            email = EMAIL.search(trailer)
-            if email is None or email.group(1).lower() not in OWNER_EMAILS:
+            person = PERSON.fullmatch(trailer)
+            if (
+                person is None
+                or person[1] not in OWNER_NAMES
+                or person[2].lower() not in OWNER_EMAILS
+            ):
                 found.append(f"{short}: co-author {trailer.strip()!r} is not the owner")
     return found
 

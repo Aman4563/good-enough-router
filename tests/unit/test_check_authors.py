@@ -19,8 +19,16 @@ def load() -> ModuleType:
 check_authors = load()
 
 
-def record(author: str = OWNER, committer: str = OWNER, message: str = "Add a thing\n") -> str:
-    return "\x1f".join(["a" * 40, "Someone", author, "Someone", committer, message]) + "\x1e\n"
+def record(
+    author: str = OWNER,
+    committer: str = OWNER,
+    message: str = "Add a thing\n",
+    *,
+    name: str = "Aman4563",
+    committer_name: str = "Aman4563",
+) -> str:
+    fields = ["a" * 40, name, author, committer_name, committer, message]
+    return "\x1f".join(fields) + "\x1e\n"
 
 
 def test_owner_is_accepted() -> None:
@@ -34,7 +42,33 @@ def test_foreign_author_is_flagged() -> None:
 
 
 def test_web_merge_committer_is_accepted() -> None:
-    assert check_authors.problems(record(committer="noreply@github.com")) == []
+    merge = record(name="Aman Yadav", committer="noreply@github.com", committer_name="GitHub")
+    assert check_authors.problems(merge) == []
+
+
+def test_unknown_author_name_is_flagged_even_with_the_owner_email() -> None:
+    found = check_authors.problems(record(name="Someone Else"))
+    assert len(found) == 1
+    assert "author name 'Someone Else'" in found[0]
+
+
+@pytest.mark.parametrize(
+    ("email", "name"),
+    [(OWNER, "Someone Else"), (OWNER, "GitHub"), ("noreply@github.com", "Someone Else")],
+)
+def test_committer_name_must_fit_its_email(email: str, name: str) -> None:
+    found = check_authors.problems(record(committer=email, committer_name=name))
+    assert len(found) == 1
+    assert f"committer name {name!r}" in found[0]
+
+
+def test_github_is_not_an_author_name() -> None:
+    assert len(check_authors.problems(record(name="GitHub"))) == 1
+
+
+def test_unknown_co_author_name_is_flagged() -> None:
+    message = f"Add a thing\n\nCo-authored-by: Someone Else <{OWNER}>\n"
+    assert len(check_authors.problems(record(message=message))) == 1
 
 
 def test_web_merge_address_is_not_an_author() -> None:
@@ -46,7 +80,9 @@ def test_foreign_committer_is_flagged() -> None:
 
 
 def test_foreign_co_author_is_flagged() -> None:
-    message = f"Add a thing\n\nCo-authored-by: Aman <{OWNER}>\nco-authored-by: X <x@example.com>\n"
+    message = (
+        f"Add a thing\n\nCo-authored-by: Aman Yadav <{OWNER}>\nco-authored-by: X <x@example.com>\n"
+    )
     found = check_authors.problems(record(message=message))
     assert len(found) == 1
     assert "x@example.com" in found[0]
