@@ -6,16 +6,17 @@ whose result can't be used for more than that. The box allows only those.
 """
 
 import ast
-from collections.abc import Iterator
+from collections import Counter
 
 Position = tuple[int, int, int, int]
 """First line, first column, last line and last column, as Python records them for running code."""
 
 CODE_FACTS = {"co_name", "co_qualname", "co_filename", "co_firstlineno", "co_varnames", "co_flags"}
 CODE_FACTS |= {"co_argcount", "co_kwonlyargcount", "co_posonlyargcount", "co_nlocals"}
-OWN_FRAME = {"_getframe", "currentframe"}
+OWN_FRAME = (("sys", "_getframe"), ("inspect", "currentframe"), ("inspect", "stack"))
+FRAME_NAMES = {"tb_frame", "__code__", "_getframe", "currentframe"}
 STACK_FIELDS = {"filename", "lineno", "function", 1, 2, 3}
-NAMESPACES = {"locals", "vars", "eval", "exec"}
+NAMESPACES = {"globals", "locals", "vars", "eval", "exec"}
 SCOPES: tuple[type[ast.AST], ...] = (
     ast.FunctionDef,
     ast.AsyncFunctionDef,
@@ -63,8 +64,6 @@ class _Source:
         for other in self.nodes:
             if isinstance(other, ast.Global | ast.Nonlocal) and name in other.names:
                 return False
-            if isinstance(other, ast.Name) and other.id in NAMESPACES:
-                return False
             if isinstance(other, ast.Name) and other.id == name:
                 if self.scope(other) is not scope:
                     return False
@@ -82,24 +81,78 @@ class _Source:
             return user.value is first and _constant(user.slice) in STACK_FIELDS
         return isinstance(user, ast.Attribute) and user.attr in STACK_FIELDS
 
-    def harmless(self) -> Iterator[ast.expr]:
+    def binds(self) -> Counter[str]:
+        """How often each name is given a value, in any scope or as an attribute."""
+        found: Counter[str] = Counter()
+        for node in self.nodes:
+            if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
+                found[node.id] += 1
+            elif isinstance(node, ast.Attribute) and not isinstance(node.ctx, ast.Load):
+                found[node.attr] += 1
+            elif isinstance(node, ast.arg):
+                found[node.arg] += 1
+            elif isinstance(node, ast.alias):
+                found[node.asname or node.name.partition(".")[0]] += 1
+            elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+                found[node.name] += 1
+            elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                found[node.value] += 1
+        return found
+
+    def readers(self) -> dict[str, str]:
+        """What the answer calls the functions that give its own frame, such as sys._getframe."""
+        binds, found = self.binds(), {}
+        for node in self.nodes:
+            if isinstance(node, ast.Import | ast.ImportFrom):
+                for alias in node.names:
+                    name = alias.asname or alias.name
+                    for module, function in OWN_FRAME:
+                        if isinstance(node, ast.Import):
+                            matches, call = alias.name == module, f"{name}.{function}"
+                        else:
+                            matches = (node.module, alias.name) == (module, function)
+                            call = name
+                        # A name with a second meaning could stand for anything.
+                        if matches and binds[name] == 1:
+                            found[call] = function
+        return found
+
+    def harmless(self) -> list[ast.expr]:
+        if any(isinstance(node, ast.Name) and node.id in NAMESPACES for node in self.nodes):
+            return []
+        readers = self.readers()
+        found: list[ast.expr] = []
+        called: set[ast.AST] = set()
         for node in self.nodes:
             if isinstance(node, ast.Attribute) and node.attr == "tb_frame":
                 if self.only_facts(node) or self.named_for_facts(node):
-                    yield node
+                    found.append(node)
             elif isinstance(node, ast.Attribute) and node.attr == "__code__":
                 if self.code_fact(node):
-                    yield node
+                    found.append(node)
             elif isinstance(node, ast.Call) and not node.keywords:
-                name = getattr(node.func, "attr", getattr(node.func, "id", ""))
-                own = not node.args or (
-                    len(node.args) == 1 and _constant(node.args[0]) == 0 and name == "_getframe"
-                )
-                if name in OWN_FRAME and own:
-                    if self.only_facts(node) or self.named_for_facts(node):
-                        yield node
-                elif name == "stack" and not node.args and self.stack_field(node):
-                    yield node
+                function = readers.get(ast.unparse(node.func), "")
+                zero = function == "_getframe" and [_constant(a) for a in node.args] == [0]
+                if not function or (node.args and not zero):
+                    continue
+                if function == "stack":
+                    fine = self.stack_field(node)
+                else:
+                    fine = self.only_facts(node) or self.named_for_facts(node)
+                if fine:
+                    found.append(node)
+                    called.add(node.func)
+        # Any other mention of these names could be a look-alike of a harmless read.
+        others = set(self.nodes) - set(found) - called
+        return [] if any(map(_mentions_frame, others)) else found
+
+
+def _mentions_frame(node: ast.AST) -> bool:
+    if isinstance(node, ast.Attribute):
+        return node.attr in FRAME_NAMES
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return any(name in node.value for name in FRAME_NAMES)
+    return False
 
 
 def _constant(node: ast.AST) -> object:

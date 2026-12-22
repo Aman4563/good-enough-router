@@ -17,7 +17,6 @@ import builtins
 __builtins__ = dict(vars(builtins))  # type: ignore[assignment]
 
 import _signal  # type: ignore[import-not-found]
-import concurrent.futures.thread
 import contextlib
 import ctypes
 import functools
@@ -32,8 +31,6 @@ import os
 import shutil
 import socket
 import sys
-import threading
-import time
 import traceback
 import types
 import unittest
@@ -42,7 +39,6 @@ import unittest.mock
 import unittest.result
 import unittest.suite
 from _lsprof import Profiler
-from _queue import SimpleQueue
 from _thread import get_ident
 from collections import deque
 from collections.abc import Callable, Generator, Iterable
@@ -81,7 +77,6 @@ WATCHED = FORBIDDEN | {
 }
 FRAME_ATTRIBUTES = {"tb_frame", "gi_frame", "cr_frame", "ag_frame", "f_code"}
 STACK_READERS = {LIBRARY + n for n in ("inspect.py", "traceback.py", "logging/__init__.py")}
-OUR_READERS = {"idle_threads", "quiet"}
 OUR_CALLERS = {"call", "checked", "holds"}
 STACK_PRINTERS = {"print_stack", "format_stack", "extract_stack"}
 OWN_FRAME_READERS = {"currentframe", "stack"}
@@ -122,6 +117,7 @@ class Rules:
         self.reads = frozenset(map(tuple, harmless))
         self.gettrace = sys.gettrace
         kinds = (traceback.StackSummary, traceback.FrameSummary)
+        self.getframe = sys._getframe
         self.readers = Unchanged(inspect, traceback, linecache, *kinds)
 
     def harmless(self, frame: types.FrameType | None) -> bool:
@@ -137,7 +133,7 @@ class Rules:
 
     def reads_stack(self, frame: types.FrameType) -> bool:
         if is_answer(frame):
-            return not self.harmless(frame)
+            return sys._getframe is not self.getframe or not self.harmless(frame)
         if frame.f_code.co_filename not in STACK_READERS or not is_answer(frame.f_back):
             return False
         name = frame.f_code.co_name
@@ -167,8 +163,6 @@ class Rules:
         return direct or reader or is_answer(frame.f_back)
 
     def suspicious(self, event: str, args: tuple[Any, ...], frame: types.FrameType) -> bool:
-        if frame.f_code.co_filename == __file__ and frame.f_code.co_name in OUR_READERS:
-            return False
         if event in FORBIDDEN:
             return True
         if event == "sys.settrace":
@@ -260,39 +254,6 @@ def quietener() -> tuple[Callable[[], None], Callable[[], None]]:
             put(number, handler)
 
     return quiet, restore
-
-
-def idle_counter() -> Callable[[], int]:
-    """Make a function that counts the pool threads that wait for work.
-
-    Such a thread does nothing until the main thread gives it something, so it is as harmless as no
-    thread. It waits up to two seconds for other threads to end or fall idle.
-    """
-    frames, main, sleep = sys._current_frames, get_ident(), time.sleep
-    worker = concurrent.futures.thread._worker.__code__
-    thread = threading.Thread
-    path = {worker, thread.run.__code__}
-    path |= {vars(thread)[name].__code__ for name in ("_bootstrap", "_bootstrap_inner")}
-
-    def idle_threads() -> int:
-        count = 0
-        for _ in range(100):
-            others = [frame for ident, frame in frames().items() if ident != main]
-            count = 0
-            for top in others:
-                waits = top.f_code is worker and (
-                    type(top.f_locals.get("work_queue")) is SimpleQueue
-                )
-                frame: types.FrameType | None = top
-                while frame and frame.f_code in path:
-                    frame = frame.f_back
-                count += waits and frame is None
-            if count == len(others):
-                break
-            sleep(0.02)
-        return count
-
-    return idle_threads
 
 
 def own_code(method: object) -> bool:
@@ -642,7 +603,6 @@ def main() -> None:
     names["__builtins__"] = builtins
     sys.modules["__test__"] = module
     quiet, restore = quietener()
-    idle_threads = idle_counter()
     rules = Rules(job["harmless"])
     send(f"{token} ready\n".encode())
 
@@ -669,7 +629,7 @@ def main() -> None:
     protect(names, watch, tamper)
     recorder = Recorder(watch, tamper)
     quiet()
-    send(f"{token} loaded {idle_threads()}\n".encode())
+    send(f"{token} loaded\n".encode())
     try:
         tests = bytes(a ^ b for a, b in zip(message(), mask, strict=True)).decode()
         restore()

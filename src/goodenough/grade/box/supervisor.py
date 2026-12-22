@@ -83,11 +83,12 @@ def running(pid: int) -> bool:
         return False
 
 
-def settle(child: int, idle: int, deadline: float) -> None:
+def settle(child: int, deadline: float) -> None:
     """Wait until the answer has nothing running but the thread that waits for the tests.
 
-    `idle` is how many more threads the test process says are pool threads without work. The rest is
-    seen from outside the answer's process, so the answer can't change what is found.
+    This looks from outside the answer's process, so the answer can't change what is found. A pool
+    thread without work counts as running: from here or from its stack, it looks the same as one
+    that is between two jobs.
     """
     ours = {1, os.getpid(), child}
     while True:
@@ -96,7 +97,7 @@ def settle(child: int, idle: int, deadline: float) -> None:
             threads = len(os.listdir(f"/proc/{child}/task"))
         except OSError:
             return  # The process ended. The next read says how.
-        if threads == 1 + idle and not any(running(pid) for pid in others):
+        if threads == 1 and not any(running(pid) for pid in others):
             return
         if time.monotonic() > deadline:
             raise Ended("left_running")
@@ -128,13 +129,13 @@ def judge(channel: Channel, token: str, job: dict[str, Any], files: dict[str, by
     deadline = time.monotonic() + job["limit_s"]
     try:
         channel.send(files["solution.py"])
-        idle = int(expect("loaded", deadline)[0])
-        settle(channel.process.pid, idle, min(deadline, time.monotonic() + SETTLE_S))
+        expect("loaded", deadline)
+        settle(channel.process.pid, min(deadline, time.monotonic() + SETTLE_S))
         channel.send(bytes(a ^ b for a, b in zip(source, mask, strict=True)))
         ran, passed, other = (int(word) for word in expect("done", deadline))
     except Ended as ended:
         return str(ended)
-    except (ValueError, IndexError):
+    except ValueError:
         return "tampered"
     complete = ran == passed and ran >= max(job["tests"], 1) and other == 0
     return "passed" if complete else "wrong_answer"

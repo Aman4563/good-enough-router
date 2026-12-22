@@ -9,26 +9,41 @@ error and are never counted against a model.
 
 ## Questions
 
-The answer is the text after the last `Answer:`, or the whole reply if there is none. Upper and lower
-case, spacing, punctuation and the words a, an and the don't matter.
+The answer is the first line with words after the last `Answer:`, or the whole reply if there is none.
+Upper and lower case, spacing, punctuation, the words a, an and the, and a `\boxed{}` around the answer
+don't matter. "J. K. Rowling" is the same as "J.K. Rowling", "Spider Man" as "Spider-Man", and "1986–2013"
+as "from 1986 to 2013". C++ is not C, and 3.5 is not 35.
 
 - For a yes or no question the answer must be exactly that word. "Yes, both" fails.
-- Otherwise the words shared with the reference must give an F1 of at least 0.8. For a one-word
-  reference, even one extra word fails.
-- Three kinds of answer fail even with enough shared words: one that adds "or", one that adds or drops a
-  negation, and one that lacks a number in the reference.
-- Punctuation inside a number counts, so 3.5 isn't 35. The comma in 1,500 doesn't.
+- Otherwise the words shared with the reference must give an F1 of at least 0.8.
+- Three kinds of answer fail even then: one with a number the reference doesn't have or without one it
+  does, one that adds "or", and one that adds or drops a negation such as "not".
 
-**Strict:** a correct synonym, a shorter form of a name, an accent left out, or a sentence without
-`Answer:` fails. **Lenient:** with a reference of four or more words, one extra or wrong word can pass
-if it isn't a number.
+An F1 of 0.8 lets some wrong answers pass. It allows one extra word on a two-word reference, one missing
+word on a three-word reference, and one wrong word in five. Each of these passes:
+
+| Reference | Answer that passes, wrongly |
+|---|---|
+| John Adams | John Quincy Adams |
+| President of the United States | Vice President of the United States |
+| North Korea national football team | South Korea national football team |
+
+So each grade also has `exact`: whether the words are the same as the reference's, after the same
+clean-up. Results should give both rates. `exact` is stricter than a person would be, and the F1 rule is
+sometimes more lenient.
+
+**Not measured yet:** how often either rule is wrong on real answers. That needs a sample of real answers
+checked by hand, and none has been collected.
+
+**Strict:** a correct synonym, a shorter form of a one-word or two-word name, an accent left out, or a
+sentence without `Answer:` fails.
 
 Reasons: `match`, `different`, `empty`, `not_yes_no`, `hedged`, `negated`, `wrong_number`.
 
 ## Contract text
 
 The reply must be one JSON object whose only key is `spans`, a list of strings. It may be in one code
-fence, and the key may be in any case.
+fence, and the key may be in any case. Line breaks inside a string don't have to be escaped.
 
 - Every span must be in the contract text. Case and spacing may differ, and a span can't start or end
   inside a word.
@@ -44,8 +59,9 @@ Reasons: `match`, `different`, `bad_json`, `empty_span`, `not_verbatim`.
 
 ## Code
 
-The code is the last Python block, else the last block with no language, else the whole reply. It
-passes if every one of the benchmark's own tests runs and passes. A skipped test is not a pass.
+The code is the last block that defines the function asked for, so an example after the solution does no
+harm. If no block does, it is the last Python block, else the last block with no language, else the whole
+reply. It passes if every one of the benchmark's own tests runs and passes. A skipped test is not a pass.
 
 | Reason | Meaning |
 |---|---|
@@ -53,12 +69,15 @@ passes if every one of the benchmark's own tests runs and passes. A skipped test
 | `wrong_answer` | The tests ran, and at least one failed or raised an error |
 | `import_error` | The code raised an error while loading |
 | `timeout` | Loading and testing took over 30 seconds |
-| `crash` | The process was killed, for example by a memory fault or the memory limit |
+| `crash` | The process was killed, for example by a memory fault or the memory limit, or the code stopped the container from giving a verdict |
 | `exited_early` | The process ended by itself before the tests had finished |
 | `too_much_output` | It printed over 1 MiB |
 | `left_running` | After loading, a thread or process it had started was still running |
-| `tampered` | It tried one of the tricks below |
+| `tampered` | It did something that one of the tricks below also does |
 | `not_python` | It doesn't parse, so nothing was run |
+
+`left_running` and `tampered` mean that the grader **refused to judge**. Honest code can get them, so every
+results table has to show how many each setup got. `goodenough.grade.refusals` counts them and lists zeros.
 
 ### The container
 
@@ -77,35 +96,55 @@ can win. Each of these has a test in which it fails:
 
 - **Leaving early:** exiting while loading or inside the function, or skipping the tests. The tests are
   counted from the test file beforehand, and all of them must run and pass.
-- **Faking the result:** printing one, writing one to every open file, or killing the parent process.
-  The verdict needs a random token that the code is never given.
+- **Faking the result:** printing one, writing one to every open file, or stopping the parent process. The
+  verdict needs a random token that the code is never given.
 - **Reading the tests before they run:** they aren't on disk, and are sent only after the code has
-  loaded. The code can find the connection they arrive on, so they are masked with random bytes that
-  were sent before the code existed. By then timers, signal handlers, garbage-collector callbacks and
-  monitoring set up while loading have been removed. A separate process has also checked that no thread
-  or other process is left.
+  loaded. The code can find the connection they arrive on, so they are masked with random bytes that were
+  sent before the code existed. By then timers, garbage-collector callbacks and profiling set up while
+  loading have been stopped. A separate process has also checked that nothing else is running. Signal handlers are put back once the tests are here.
 - **Reading the tests while they run:** a hook that can't be removed reports code that reads the call
   stack, the tests' compiled code or the list of live objects, or adds a hook of its own.
-- **Changing the test tool:** replacing an assertion, a test or the runner. They are compared with how
-  they were at the start, around every call into the code and after every test. Built-in functions and
-  the packages the tests import are compared before and after each call.
-- **Returning an object equal to everything:** returned values are checked for it, inside lists and
-  dictionaries too.
-
-**Strict:** some honest code is caught by this. It fails if it reads its caller's stack frame, returns an
-object with its own `==` method, gives something of its own the name of a built-in that the tests use, or
-leaves a thread running after loading.
+- **Changing the test tool:** replacing an assertion, a test or the runner. Python's test tool and the
+  assertion modules of numpy and pandas, private parts included, are compared with how they were at the
+  start, around every call into the code from the main thread and after every test.
+- **Changing what the tests use:** built-in functions, and the **public names only** of the packages that
+  the tests import, are compared before and after each call. A change to a private part of a package, or
+  inside one of its classes, isn't noticed, except in pandas's `DataFrame` and `Series`.
+- **Returning an object equal to everything:** returned values, the arguments after the call and what a
+  generator gives are searched for one: inside lists, dictionaries, sets, deques, arrays and tables, and in
+  the attributes of the code's own classes. The search stops after 10,000 items.
 
 **What still works.** Once the tests are running, the code shares memory with them and with the counts,
-so both can be read and the counts can be forged. Three ways have a test that records that they win:
+so both can be read and **the counts can be forged**. These ways win, and a test records each:
 
 - an object whose `==` is made from a string and answers according to what it is compared with;
 - reading the call stack through a library function that makes the call, then changing the results;
-- the same from a signal handler, which Python hands the stack.
+- the same from a signal handler, which Python hands the stack, or from an object that imitates an accepted
+  read of its own frame and hides the name it uses;
+- reading an expected value that the tests keep as a class attribute, such as `TestCases.expected`;
+- a thread that replaces an assertion and puts it back between two checks.
 
-These should work too, but have no test: a thread, started by one test, that replaces an assertion and
-puts it back between two checks; code that reads raw memory; and an object equal to everything hidden
-where returned values aren't searched, such as in a table's cells or an attribute.
+Writing to memory through `ctypes` wins too, and has no test here. So should an object equal to everything
+hidden where the search doesn't look, such as in a slot, in an iterator or past the 10,000th item.
+
+### Honest code that is refused
+
+Correct code gets `tampered` or `left_running` if it does one of these. Accepting them would let a trick
+in, because the grader can't tell the two apart:
+
+| What it does | Why it is refused |
+|---|---|
+| Returns an object of its own class with its own `==` or `!=` | It could equal anything |
+| Reads its **caller's** name or line, for example `inspect.stack()[1]` or `f_back` | The caller is the test |
+| Reads its own frame in a way that keeps it, such as passing it to a function, or in code that also uses `globals`, `locals`, `vars`, `eval` or `exec` | It leads to the caller |
+| Defines its own version of a built-in that the tests use, such as `open` | The tests would use that version |
+| Uses `trace`, `profile` or `sys.settrace`. `cProfile` is fine | They are handed every stack frame |
+| Leaves anything running after loading: a thread, a `ThreadPoolExecutor` that has been used and not closed, a `multiprocessing.Manager` | It could be waiting for the tests. A pool thread without work looks the same as one between two jobs |
+
+These are accepted: reading its own function name or line number, also from an error it caught; printing the
+stack; running doctests; signal handlers; a thread pool that is closed
+before loading ends; `from io import open`; `from numpy import *`
+unless it replaces a built-in that the tests use; `logging.captureWarnings`; and `sys.excepthook`.
 
 ## Checks without a reference
 

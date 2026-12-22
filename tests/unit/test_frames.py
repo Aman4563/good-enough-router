@@ -1,9 +1,9 @@
 """Which reads of a stack frame are harmless, judged from the source alone."""
 
 import pytest
-from goodenough.grade.frames import harmless_reads
 
 from goodenough.grade import refusals
+from goodenough.grade.frames import harmless_reads
 
 HARMLESS = [
     "import sys\ndef f(): return sys._getframe().f_code.co_name",
@@ -13,6 +13,9 @@ HARMLESS = [
     "def f(e): return e.__traceback__.tb_frame.f_code.co_filename",
     "def f(tb):\n    frame = tb.tb_frame\n    del frame",
     "def f(func): return func.__code__.co_argcount",
+    "import inspect as i\ndef f(): return i.currentframe().f_code.co_name",
+    "from inspect import currentframe\ndef f(): return currentframe().f_lineno",
+    "from inspect import stack as s\ndef f(): return s()[0][3]",
 ]
 HARMFUL = [
     "import sys\ndef f(): return sys._getframe()",
@@ -30,6 +33,17 @@ HARMFUL = [
     "import inspect\ndef f(): return inspect.stack()",
     "def f(func): return func.__code__.co_consts",
     "def f(func): return func.__code__",
+    # Something else stands where the harmless read is written.
+    "import sys\nclass sys: _getframe = keep\ndef f(): return sys._getframe().f_lineno",
+    "import mine as sys\ndef f(): return sys._getframe().f_lineno",
+    "import sys\ndef f(sys): return sys._getframe().f_lineno",
+    "import sys\nsys._getframe = keep\ndef f(): return sys._getframe().f_lineno",
+    "import sys\nglobals()['s' + 'ys'] = mine\ndef f(): return sys._getframe().f_lineno",
+    "import sys\nsetattr(me, 'sys', mine)\ndef f(): return sys._getframe().f_lineno",
+    "def f(): return sys._getframe().f_lineno",
+    "read = attrgetter('tb_frame')\ndef f(x): return x.tb_frame.f_lineno",
+    "read = attrgetter('a.tb_frame')\ndef f(x): return x.tb_frame.f_lineno",
+    "def f(x): return keep(x.tb_frame), x.tb_frame.f_lineno",
 ]
 
 
