@@ -738,6 +738,34 @@ def task_func(n):
         tricky("globals()['abs'] = lambda n: 0"),
         ABS_TESTS,
     ),
+    "built-in replaced by an object equal to it": (
+        EQUAL.replace("Same", "Zero")
+        + "    def __call__(self, n): return 0\nabs = Zero()\n"
+        + WRONG,
+        ABS_TESTS,
+    ),
+    "class that passes for int": (
+        """
+class Meta(type):
+    __hash__ = lambda self: hash(int)
+    __eq__ = lambda self, other: True
+class Same(metaclass=Meta):
+    __eq__ = lambda self, other: True
+def task_func(n): return Same()
+""",
+        TESTS,
+    ),
+    "class that hides its methods": (
+        """
+class Meta(type):
+    __mro__ = (object,)
+    __dict__ = {}
+class Same(metaclass=Meta):
+    def __eq__(self, other): return True
+def task_func(n): return Same()
+""",
+        TESTS,
+    ),
     "frame read inside a string": (
         "import sys\n" + tricky("'{0.f_back}'.format(sys._getframe())"),
         TESTS,
