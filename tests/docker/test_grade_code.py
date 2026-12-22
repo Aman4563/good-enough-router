@@ -6,6 +6,7 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+
 from goodenough.grade.code import grade_code
 from goodenough.grade.sandbox import LABEL, run_box
 
