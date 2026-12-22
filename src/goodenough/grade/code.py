@@ -92,7 +92,11 @@ def read_tests(source: str) -> Suite:
                 }
             )
     public = {name for name in dir(builtins) if not name.startswith("_")}
-    used = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
+    used = {
+        node.id
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load)
+    }
     return Suite(count, list(imports), sorted(used & public))
 
 

@@ -45,7 +45,7 @@ def test_read_code(output: str, code: str) -> None:
 
 
 def test_read_tests() -> None:
-    found = read_tests(TESTS + "len(abs, __name__)")
+    found = read_tests(TESTS + "id = len(abs, __name__)")
     assert found.count == 3
     assert found.builtins == ["abs", "len"]
     assert found.imports == ["os.path", "numpy", "unittest", "unittest.mock"]

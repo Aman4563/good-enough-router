@@ -45,7 +45,7 @@ PACKAGES = LIBRARY + "site-packages/"
 PR_SET_DUMPABLE = 4
 MISSING = object()
 ENTRY_POINT = "task_func"
-"""What the benchmark calls the function under test, in every one of its problems."""
+"""What the benchmark calls the function under test."""
 # Never needed by an honest answer, whoever makes the call.
 FORBIDDEN = frozenset(
     {
