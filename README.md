@@ -19,3 +19,5 @@ doesn't help, this page will say so.
 ## Licence
 
 The code is under the [Apache License 2.0](LICENSE).
+Datasets and models keep their own licences,
+listed in [data and model terms](docs/DATA_TERMS.md).
