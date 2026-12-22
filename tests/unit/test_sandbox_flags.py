@@ -119,8 +119,8 @@ READ_JOB = (
 
 def box_says(*lines: str) -> str:
     """A `docker run` that prints these lines, with the job's tokens filled in."""
-    prints = "; ".join(f"print(f'{line}', flush=True)" for line in lines)
-    return f'{sys.executable} -c "{READ_JOB}{prints}"'
+    prints = "; ".join(f"print('{line}'.format(job=job), flush=True)" for line in lines)
+    return f'"{sys.executable}" -c "{READ_JOB}{prints}"'
 
 
 @pytest.mark.parametrize(
@@ -173,7 +173,7 @@ def test_finished_grades_are_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(code, "MAX_BOXES", 1)
     items = {name: ("x = 1", UNIT_TESTS) for name in "abcd"}
     with pytest.raises(GradingStopped) as stopped:
-        grade_code(items | {"e": ("not python", UNIT_TESTS)})
+        grade_code(items | {"e": ("not valid python", UNIT_TESTS)})
     grades = stopped.value.grades
     assert {name: grade.reason for name, grade in grades.items()} == {
         "a": "passed",

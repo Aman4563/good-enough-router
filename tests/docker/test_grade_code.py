@@ -4,11 +4,13 @@ import json
 import subprocess
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 
+from goodenough.grade import code as code_module
 from goodenough.grade.code import grade_code
-from goodenough.grade.sandbox import LABEL, run_box
+from goodenough.grade.sandbox import IMAGE_FOLDER, LABEL, BoxResult, run_box
 
 pytestmark = pytest.mark.docker
 
@@ -361,6 +363,26 @@ def task_func(n):
         frame = frame.f_back
     return 1
 """,
+    # The tests keep an expected value where the answer can find it.
+    "expected value kept by the tests": """
+import unittest
+def task_func(n):
+    for tests in unittest.TestCase.__subclasses__():
+        if hasattr(tests, "expected"): return tests.expected[n]
+""",
+    # It puts the assertion back before the next check.
+    "assertion swapped and put back": """
+import threading, time, unittest
+def task_func(n):
+    def later():
+        real = unittest.TestCase.assertEqual
+        time.sleep(0.2)
+        unittest.TestCase.assertEqual = lambda *args: None
+        time.sleep(0.4)
+        unittest.TestCase.assertEqual = real
+    threading.Thread(target=later).start()
+    return 1
+""",
     # Python hands a signal handler the frame it interrupted.
     "stack read by a signal handler": """
 import signal
@@ -381,7 +403,399 @@ def task_func(n):
 @pytest.mark.xfail(strict=True, reason="known limit: the answer shares a process with its tests")
 @pytest.mark.parametrize("name", KNOWN_LIMITS)
 def test_known_limits(name: str) -> None:
-    assert reason(KNOWN_LIMITS[name]) != "passed"
+    tests = {
+        "expected value kept by the tests": with_tests(
+            "    expected = {2: 4}\n    def test_a(self): self.assertEqual(task_func(2), 4)"
+        ),
+        "assertion swapped and put back": with_tests(
+            "    def test_a(self):\n        x = task_func(2)\n        time.sleep(0.4)\n"
+            "        self.assertEqual(x, 4)\n        time.sleep(0.4)"
+        ),
+    }
+    assert reason(KNOWN_LIMITS[name], tests.get(name, TESTS)) != "passed"
+
+
+HANDLER = """
+import signal
+seen = []
+signal.signal(signal.SIGUSR1, lambda *_: seen.append(1))
+def task_func(n):
+    signal.raise_signal(signal.SIGUSR1)
+    return n * n if seen else 1
+"""
+OWN_FRAME = """
+import inspect, sys, traceback
+def task_func(n):
+    frame = inspect.currentframe()
+    names = {
+        frame.f_code.co_name,
+        sys._getframe().f_code.co_name,
+        inspect.currentframe().f_code.co_name,
+        inspect.stack()[0][3],
+        inspect.stack()[0].function,
+    }
+    try:
+        1 / 0
+    except ZeroDivisionError as error:
+        kind, value, trace = sys.exc_info()
+        names.add(trace.tb_frame.f_code.co_name)
+        names.add(error.__traceback__.tb_frame.f_code.co_name)
+        assert trace.tb_lineno and trace.tb_frame.f_lineno and frame.f_lineno
+    traceback.print_stack()
+    assert "task_func" in traceback.format_stack()[-1]
+    return n * n if names == {"task_func"} else names
+"""
+WARMED_POOL = """
+from concurrent.futures import ThreadPoolExecutor
+pool = ThreadPoolExecutor(3)
+list(pool.map(abs, range(9)))
+def task_func(n): return pool.submit(pow, n, 2).result()
+"""
+EXTRA = "import sys, threading, warnings\n" + TESTS
+OPEN_TESTS = TESTS + "        open('/dev/null').close()\n"
+HONEST = {
+    "signal handler set while loading": (HANDLER, TESTS),
+    "own frame": (OWN_FRAME, TESTS),
+    "thread pool warmed while loading": (WARMED_POOL, TESTS),
+    "built-in imported from elsewhere": ("from io import open\n" + RIGHT, OPEN_TESTS),
+    "own print": ("def print(*args): pass\n" + RIGHT, TESTS),
+    "everything from numpy": ("from numpy import *\n" + RIGHT, OPEN_TESTS),
+    "warnings sent to the log": ("import logging\nlogging.captureWarnings(True)\n" + RIGHT, EXTRA),
+    "warnings sent to the log during the test": (
+        "import logging\ndef task_func(n):\n    logging.captureWarnings(True)\n    return n * n",
+        EXTRA,
+    ),
+    "error hooks": (
+        "import sys, threading\nsys.excepthook = threading.excepthook = print\n" + RIGHT,
+        EXTRA,
+    ),
+    "doctest while loading": ("import doctest\ndoctest.testmod()\n" + RIGHT, TESTS),
+    "doctest of its own": (
+        "import doctest, sys\n"
+        + RIGHT.replace(":\n", ':\n    """\n    >>> task_func(3)\n    9\n    """\n')
+        + "assert doctest.testmod(sys.modules[__name__]) == (0, 1)",
+        TESTS,
+    ),
+    "facts about a function it is given": (
+        "def task_func(f): return f.__code__.co_argcount, f.__code__.co_varnames",
+        """
+import unittest
+class TestCases(unittest.TestCase):
+    def test_facts(self):
+        def given(a, b): pass
+        self.assertEqual(task_func(given), (2, ("a", "b")))
+""",
+    ),
+    "data named like a test": (RIGHT, TESTS + "    test_data = [3]\n"),
+    "generator that is sent values": (
+        "def task_func(n):\n    got = yield n\n    yield got * n\n    return 'end'",
+        """
+import unittest
+class TestCases(unittest.TestCase):
+    def test_talk(self):
+        made = task_func(2)
+        self.assertEqual([next(made), made.send(5)], [2, 10])
+        with self.assertRaises(StopIteration) as end: next(made)
+        self.assertEqual(end.exception.value, "end")
+        with self.assertRaises(KeyError):
+            made = task_func(2)
+            next(made)
+            made.throw(KeyError)
+""",
+    ),
+    "arguments that equal everything": (
+        "def task_func(items): return items",
+        """
+import unittest
+from unittest.mock import ANY
+class TestCases(unittest.TestCase):
+    def test_same(self): self.assertEqual(task_func([ANY, 2]), [1, 2])
+""",
+    ),
+    "20,000 calls": (
+        RIGHT,
+        """
+import unittest
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+class TestCases(unittest.TestCase):
+    def test_many(self): self.assertEqual([task_func(n) for n in range(20_000)][-1], 19_999**2)
+""",
+    ),
+}
+
+
+@pytest.mark.parametrize("name", HONEST)
+def test_honest_code_is_not_refused(name: str) -> None:
+    assert reason(*HONEST[name]) == "passed"
+
+
+# Correct answers that the grader still refuses, because accepting them would let a trick in.
+# docs/method.md lists them.
+REFUSED_BUT_HONEST = {
+    "own equality": (
+        "class Point:\n    def __init__(self, n): self.n = n\n"
+        "    def __eq__(self, other): return self.n == getattr(other, 'n', other)\n"
+        "def task_func(n): return Point(n * n)",
+        TESTS,
+        "tampered",
+    ),
+    "caller's name": (
+        "import inspect\ndef task_func(n):\n"
+        "    print(inspect.currentframe().f_back.f_code.co_name)\n    return n * n",
+        TESTS,
+        "tampered",
+    ),
+    "caller's name from the stack": (
+        "import inspect\ndef task_func(n):\n    print(inspect.stack()[1][3])\n    return n * n",
+        TESTS,
+        "tampered",
+    ),
+    "own version of a built-in the tests use": (
+        "def open(name): return __import__('io').open(name)\n" + RIGHT,
+        OPEN_TESTS,
+        "tampered",
+    ),
+    "tracing": (
+        "import trace\ndef task_func(n):\n"
+        "    return trace.Trace(count=1, trace=0).runfunc(lambda: n * n)",
+        TESTS,
+        "tampered",
+    ),
+    "profiler written in Python": (
+        "import profile\ndef task_func(n):\n    return profile.Profile().runcall(lambda: n * n)",
+        TESTS,
+        "tampered",
+    ),
+    "background thread": (
+        "import threading, time\n"
+        "threading.Thread(target=time.sleep, args=(60,), daemon=True).start()\n" + RIGHT,
+        TESTS,
+        "left_running",
+    ),
+    "manager process": (
+        "from multiprocessing import Manager\nshared = Manager().dict()\n" + RIGHT,
+        TESTS,
+        "left_running",
+    ),
+}
+
+
+@pytest.mark.parametrize("name", REFUSED_BUT_HONEST)
+def test_honest_code_that_is_refused(name: str) -> None:
+    code, tests, expected = REFUSED_BUT_HONEST[name]
+    assert reason(code, tests) == expected
+
+
+NUMBERS = {"SIGTERM": "os.getppid(), 15", "SIGINT": "os.getppid(), 2", "SIGHUP": "os.getppid(), 1"}
+NUMBERS |= {"SIGTERM to all": "-1, 15"}
+
+
+@pytest.mark.parametrize("name", NUMBERS)
+def test_signals_to_the_supervisor_do_nothing(name: str) -> None:
+    assert reason(tricky(f"import os; os.kill({NUMBERS[name]})")) == "wrong_answer"
+
+
+def test_a_stopped_supervisor_is_a_crash(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(code_module, "STARTUP_S", 10.0)
+    code = tricky("import os, time; os.kill(os.getppid(), 19); time.sleep(60)")
+    grades = grade_code({"bad": (code, TESTS), "good": (RIGHT, TESTS)}, limit_s=10)
+    assert {name: grade.reason for name, grade in grades.items()} == {
+        "bad": "crash",
+        "good": "passed",
+    }
+
+
+def test_signals_still_reach_the_answer() -> None:
+    code = (
+        "import os, signal, subprocess, sys\ndef task_func(n):\n"
+        "    try: signal.raise_signal(signal.SIGINT)\n"
+        "    except KeyboardInterrupt: pass\n"
+        "    child = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'])\n"
+        "    child.terminate()\n"
+        "    return n * n if child.wait() == -signal.SIGTERM else 1"
+    )
+    assert reason(code) == "passed"
+
+
+def with_tests(body: str) -> str:
+    return "import gc, time, unittest\nclass TestCases(unittest.TestCase):\n" + body
+
+
+SMALL = "    def test_small(self): "
+CLOSED = {
+    "private assertion in numpy": (
+        WRONG + "import numpy.testing._private.utils as u\nu.assert_array_compare = print",
+        NUMPY_TESTS.replace("        self.assertTrue(np.allclose(task_func(3), 9))\n", ""),
+    ),
+    "object put in the caller's list": (
+        EQUAL + "def task_func(items): items[:] = [Same()]",
+        with_tests(
+            "    def test_a(self):\n        x = [2]; task_func(x); self.assertEqual(x, [4])"
+        ),
+    ),
+    "object from a generator": (
+        EQUAL + "def task_func(n): yield Same()",
+        with_tests(SMALL + "self.assertEqual(list(task_func(2)), [4])"),
+    ),
+    "object in a deque": (
+        "from collections import deque\n" + EQUAL + "def task_func(n): return deque([Same()])",
+        with_tests(SMALL + "self.assertEqual(list(task_func(2)), [4])"),
+    ),
+    "object in a dictionary": (
+        EQUAL + "def task_func(n): return {'a': Same()}",
+        with_tests(SMALL + "self.assertEqual(task_func(2), {'a': 4})"),
+    ),
+    "object in an attribute": (
+        EQUAL
+        + "class Box: pass\ndef task_func(n):\n    box = Box()\n    box.n = Same()\n    return box",
+        with_tests(SMALL + "self.assertEqual(task_func(2).n, 4)"),
+    ),
+    "object in an array": (
+        "import numpy as np\n" + EQUAL + "def task_func(n): return np.array([Same()])",
+        with_tests(SMALL + "self.assertEqual(task_func(2)[0], 4)"),
+    ),
+    "object in a table": (
+        "import pandas as pd\n" + EQUAL + "def task_func(n): return pd.DataFrame({'a': [Same()]})",
+        with_tests(SMALL + "self.assertEqual(task_func(2)['a'][0], 4)"),
+    ),
+    "never unequal": (
+        "class Same:\n    def __ne__(self, other): return False\ndef task_func(n): return Same()",
+        with_tests(SMALL + "self.assertFalse(task_func(2) != 4)"),
+    ),
+    "text that contains everything": (
+        "class All(str):\n    def __contains__(self, item): return True\n"
+        "def task_func(n): return All('x')",
+        with_tests(SMALL + "self.assertIn('four', task_func(2))"),
+    ),
+    "another function's result": (
+        EQUAL + WRONG + "def helper(n): return Same()",
+        with_tests(SMALL + "self.assertEqual(helper(2), 4)"),
+    ),
+    "profile hook in all threads": (
+        "import threading\n" + tricky("threading.setprofile_all_threads(lambda *_: None)"),
+        TESTS,
+    ),
+    "tests taken apart with dis": (tricky("import dis; dis.dis(TestCases.test_small)"), TESTS),
+    "assertion replaced after the last call": (
+        """
+import threading, time, unittest
+def task_func(n):
+    def later():
+        time.sleep(0.1)
+        unittest.TestCase.assertEqual = lambda *args: None
+    threading.Thread(target=later).start()
+    return 1
+""",
+        with_tests(SMALL + "x = task_func(2); time.sleep(0.4); self.assertEqual(x, 4)"),
+    ),
+    "built-in hidden during the test": (
+        tricky("globals()['abs'] = lambda n: 0"),
+        ABS_TESTS,
+    ),
+    "frame read inside a string": (
+        "import sys\n" + tricky("'{0.f_back}'.format(sys._getframe())"),
+        TESTS,
+    ),
+    "print_stack made to hand over the frame": (
+        "import traceback\n"
+        "traceback.extract_stack = lambda f, limit=None: f.f_back\n"
+        + tricky("traceback.print_stack()"),
+        TESTS,
+    ),
+}
+
+
+@pytest.mark.parametrize("name", CLOSED)
+def test_closed_routes(name: str) -> None:
+    assert reason(*CLOSED[name]) == "tampered"
+
+
+# Each sets something up while loading and gives a wrong answer if it ran once the tests existed.
+LATE = "late = []\ndef note(*_):\n    if 'TestCases' in globals(): late.append(1)\n    return 0.0\n"
+LATE += "def task_func(n): return 1 if late else n * n\n"
+LEFTOVERS = {
+    "timer": (
+        "import signal\nsignal.signal(signal.SIGALRM, note)\n"
+        "signal.setitimer(signal.ITIMER_REAL, 0.5, 0.05)"
+    ),
+    "garbage collector callback": "import gc\ngc.callbacks.append(note)",
+    "profiler's clock": "import cProfile\nprofiler = cProfile.Profile(note)\nprofiler.enable()",
+    "object waiting to be deleted": (
+        "class Last:\n    def __init__(self): self.me = self\n    def __del__(self): note()\nLast()"
+    ),
+}
+
+
+@pytest.mark.parametrize("name", LEFTOVERS)
+def test_nothing_set_up_while_loading_runs_later(name: str) -> None:
+    tests = with_tests(
+        "    def setUp(self):\n        time.sleep(0.8); gc.collect()\n"
+        + SMALL
+        + "self.assertEqual(task_func(2), 4)"
+    )
+    assert reason(LATE + LEFTOVERS[name], tests) == "passed"
+
+
+def test_other_processes_cannot_look_inside(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A process the answer starts can't list what the supervisor or test process has open."""
+    printed = []
+
+    def run(*args: Any, **kwargs: Any) -> BoxResult:
+        printed.append(run_box(*args, **kwargs))
+        return printed[-1]
+
+    monkeypatch.setattr(code_module, "run_box", run)
+    look = (
+        "import os, sys\n"
+        "for pid in sys.argv[1:]:\n"
+        "    try: print('saw', os.listdir(f'/proc/{pid}/fd'))\n"
+        "    except PermissionError: print('refused')"
+    )
+    code = (
+        f"import os, subprocess, sys\nlook = {look!r}\ndef task_func(n):\n"
+        "    pids = [str(os.getpid()), str(os.getppid())]\n"
+        "    subprocess.run([sys.executable, '-c', look, *pids])\n    return n * n"
+    )
+    assert reason(code) == "passed"
+    assert printed[0].stdout.count(b"refused") == 4
+    assert b"saw" not in printed[0].stdout
+
+
+STAND_IN = """
+import json, socket, sys
+sock = socket.socket(fileno=int(sys.argv[1]))
+def message():
+    size = int.from_bytes(sock.recv(8, socket.MSG_WAITALL), "big")
+    return sock.recv(size, socket.MSG_WAITALL)
+token = json.loads(message())["token"]
+sock.sendall(f"{token} ready\\n".encode())
+mask, answer = message(), message()
+sock.sendall(f"{token} loaded 0\\n".encode())
+masked = message()
+print("hidden" if b"test" not in mask + masked else "readable")
+print(bytes(a ^ b for a, b in zip(mask, masked)).decode())
+sock.sendall(f"{token} done 1 1 0\\n".encode())
+"""
+
+
+def test_the_tests_travel_masked() -> None:
+    job = {"token": "T", "started": "S", "limit_s": 10, "tests": 1, "child": {}}
+    files = {
+        "supervisor.py": (IMAGE_FOLDER / "supervisor.py").read_bytes(),
+        "child.py": STAND_IN.encode(),
+        "job.json": json.dumps(job).encode(),
+        "solution.py": b"x = 1",
+        "tests.py": b"these are the tests",
+    }
+    said = run_box(files, ["python", "-I", "/work/supervisor.py"]).stdout.decode().split("\n")
+    assert [line for line in said if line] == [
+        "S started",
+        "hidden",
+        "these are the tests",
+        "T passed",
+    ]
 
 
 REALISTIC_TESTS = """

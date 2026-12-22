@@ -6,7 +6,7 @@ from collections.abc import Sequence
 
 from goodenough.grade import Grade
 
-FENCED = re.compile(r"```[ \t]*(?:json)?[ \t]*\n(.*)\n[ \t]*```", re.IGNORECASE | re.DOTALL)
+FENCED = re.compile(r"```[ \t]*(?:json)?\s*(.*?)\s*```", re.IGNORECASE | re.DOTALL)
 
 
 def _no_repeated_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -17,11 +17,16 @@ def _no_repeated_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def read_spans(output: str) -> list[str] | None:
-    """The spans in ``{"spans": [...]}``, bare or in one code fence. None for anything else."""
-    text = output.strip()
+    """The spans in ``{"spans": [...]}``, bare or in one code fence. None for anything else.
+
+    A line break inside a string is accepted, though JSON asks for it to be escaped.
+    """
+    text = output.lstrip("\ufeff").strip()
     fenced = FENCED.fullmatch(text)
     try:
-        data = json.loads(fenced[1] if fenced else text, object_pairs_hook=_no_repeated_keys)
+        data = json.loads(
+            fenced[1] if fenced else text, object_pairs_hook=_no_repeated_keys, strict=False
+        )
     except (ValueError, RecursionError):
         return None
     if not isinstance(data, dict) or list(data) != ["spans"]:

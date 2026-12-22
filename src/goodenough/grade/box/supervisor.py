@@ -15,6 +15,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 WORK = Path("/work")
 STARTUP_S = 60.0
@@ -82,10 +83,11 @@ def running(pid: int) -> bool:
         return False
 
 
-def settle(child: int, deadline: float) -> None:
+def settle(child: int, idle: int, deadline: float) -> None:
     """Wait until the answer has nothing running but the thread that waits for the tests.
 
-    This looks from outside the answer's process, so the answer can't change what is found.
+    `idle` is how many more threads the test process says are pool threads without work. The rest is
+    seen from outside the answer's process, so the answer can't change what is found.
     """
     ours = {1, os.getpid(), child}
     while True:
@@ -94,14 +96,14 @@ def settle(child: int, deadline: float) -> None:
             threads = len(os.listdir(f"/proc/{child}/task"))
         except OSError:
             return  # The process ended. The next read says how.
-        if threads == 1 and not any(running(pid) for pid in others):
+        if threads == 1 + idle and not any(running(pid) for pid in others):
             return
         if time.monotonic() > deadline:
             raise Ended("left_running")
         time.sleep(0.02)
 
 
-def judge(channel: Channel, token: str, limit_s: float, tests: int, files: dict[str, bytes]) -> str:
+def judge(channel: Channel, token: str, job: dict[str, Any], files: dict[str, bytes]) -> str:
     def expect(stage: str, deadline: float) -> list[str]:
         words = channel.line(deadline)
         if words == ["import_error"] and stage == "loaded":
@@ -121,21 +123,27 @@ def judge(channel: Channel, token: str, limit_s: float, tests: int, files: dict[
     # goes first, while none of the answer's code exists, and is used once.
     mask = secrets.token_bytes(len(source))
     channel.send(mask)
-    deadline = time.monotonic() + limit_s
+    # From here on, a missing verdict is the answer's doing.
+    os.write(1, f"\n{job['started']} started\n".encode())
+    deadline = time.monotonic() + job["limit_s"]
     try:
         channel.send(files["solution.py"])
-        expect("loaded", deadline)
-        settle(channel.process.pid, min(deadline, time.monotonic() + SETTLE_S))
+        idle = int(expect("loaded", deadline)[0])
+        settle(channel.process.pid, idle, min(deadline, time.monotonic() + SETTLE_S))
         channel.send(bytes(a ^ b for a, b in zip(source, mask, strict=True)))
         ran, passed, other = (int(word) for word in expect("done", deadline))
     except Ended as ended:
         return str(ended)
-    except ValueError:
+    except (ValueError, IndexError):
         return "tampered"
-    return "passed" if ran == passed and ran >= max(tests, 1) and other == 0 else "wrong_answer"
+    complete = ran == passed and ran >= max(job["tests"], 1) and other == 0
+    return "passed" if complete else "wrong_answer"
 
 
 def main() -> None:
+    # The answer could send us these. SIGKILL and SIGSTOP can't be ignored: the host handles those.
+    for number in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(number, signal.SIG_IGN)
     # Other processes of this user can't read our memory or open files through /proc.
     ctypes.CDLL(None).prctl(PR_SET_DUMPABLE, 0, 0, 0, 0)
     files = {}
@@ -158,7 +166,7 @@ def main() -> None:
     channel = Channel(ours, process)
     token = secrets.token_hex(16)
     channel.send(json.dumps(job["child"] | {"token": token}).encode())
-    reason = judge(channel, token, job["limit_s"], job["tests"], files)
+    reason = judge(channel, token, job, files)
     # Stop everything the answer started, so that nothing can write into the verdict line.
     with contextlib.suppress(ProcessLookupError):
         os.kill(-1, signal.SIGKILL)
