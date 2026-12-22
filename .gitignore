@@ -1,0 +1,22 @@
+# Raw downloads and raw model responses: never committed
+.cache/
+.runs/
+# Downloaded runtime for the site
+web/public/models/
+web/public/ort/
+# Local environment and secrets
+.env*
+.venv/
+.vercel/
+# Python and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+# Web dependencies and build output
+node_modules/
+web/dist/
+test-results/
+playwright-report/
