@@ -6,12 +6,14 @@ and its tests. docs/method.md says what this does and doesn't protect against.
 """
 
 import ast
+import builtins
 import json
 import re
 import secrets
 import warnings
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 
 from goodenough.grade import Grade
 from goodenough.grade.sandbox import IMAGE_FOLDER, MAX_BOXES, SandboxError, check_docker, run_box
@@ -20,6 +22,9 @@ LIMIT_S = 30.0
 """Seconds for loading the answer and running its tests. Starting up isn't counted."""
 STARTUP_S = 90.0
 """Extra seconds for the container to start and import the packages the tests use."""
+
+KILLED = 137
+"""Exit code when the supervisor was killed: by the memory limit, or by the answer."""
 
 FENCE = re.compile(
     r"^(?P<indent>[ \t]*)(?P<ticks>`{3,})[ \t]*(?P<language>[^\s`]*)[^\n`]*\n"
@@ -52,8 +57,18 @@ def parse(code: str) -> ast.Module | None:
         return None
 
 
-def read_tests(source: str) -> tuple[int, list[str]]:
-    """How many test methods a test file has, and the modules it imports."""
+@dataclass(frozen=True)
+class Suite:
+    """What the grader must know about a test file before the answer runs."""
+
+    count: int
+    """How many test methods it has."""
+    imports: list[str]
+    builtins: list[str]
+    """The built-in names it uses."""
+
+
+def read_tests(source: str) -> Suite:
     tree = ast.parse(source)
     imports: dict[str, None] = {}
     for node in ast.walk(tree):
@@ -76,7 +91,9 @@ def read_tests(source: str) -> tuple[int, list[str]]:
                     and item.name.startswith("test")
                 }
             )
-    return count, list(imports)
+    public = {name for name in dir(builtins) if not name.startswith("_")}
+    used = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
+    return Suite(count, list(imports), sorted(used & public))
 
 
 def _failed(reason: str) -> Grade:
@@ -84,9 +101,10 @@ def _failed(reason: str) -> Grade:
 
 
 def _grade_one(code: str, tests: str, limit_s: float) -> Grade:
-    count, imports = read_tests(tests)
+    file = read_tests(tests)
     token = secrets.token_hex(16)
-    job = {"token": token, "limit_s": limit_s, "tests": count, "imports": imports}
+    child = {"imports": file.imports, "builtins": file.builtins}
+    job = {"token": token, "limit_s": limit_s, "tests": file.count, "child": child}
     files = {
         "supervisor.py": (IMAGE_FOLDER / "supervisor.py").read_bytes(),
         "child.py": (IMAGE_FOLDER / "child.py").read_bytes(),
@@ -105,6 +123,8 @@ def _grade_one(code: str, tests: str, limit_s: float) -> Grade:
     lines = re.findall(rb"^" + token.encode() + rb" (\w+)$", result.stdout, re.MULTILINE)
     if len(lines) != 1:
         check_docker()  # A stopped Docker server also looks like a missing verdict.
+        if result.exit_code != KILLED:
+            raise SandboxError(f"the box gave no verdict, exit code {result.exit_code}")
         return _failed("crash")
     reason = lines[0].decode()
     if reason == "box_error":
@@ -122,7 +142,7 @@ def grade_code(
     grades: dict[str, Grade] = {}
     code: dict[str, str] = {}
     for key, (output, tests) in outputs.items():
-        if read_tests(tests)[0] == 0:
+        if read_tests(tests).count == 0:
             raise ValueError(f"{key}: no tests in the test file")
         code[key] = read_code(output)
         if not code[key].strip() or parse(code[key]) is None:

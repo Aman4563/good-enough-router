@@ -18,6 +18,8 @@ from pathlib import Path
 
 WORK = Path("/work")
 STARTUP_S = 60.0
+SETTLE_S = 2.0
+"""How long threads and processes started while loading may take to end."""
 PR_SET_DUMPABLE = 4
 
 
@@ -72,6 +74,33 @@ class Channel:
         raise Ended("crash" if code < 0 else "exited_early")
 
 
+def running(pid: int) -> bool:
+    """Whether a process exists and hasn't ended."""
+    try:
+        return (Path("/proc") / str(pid) / "stat").read_text().rpartition(")")[2].split()[0] != "Z"
+    except OSError:
+        return False
+
+
+def settle(child: int, deadline: float) -> None:
+    """Wait until the answer has nothing running but the thread that waits for the tests.
+
+    This looks from outside the answer's process, so the answer can't change what is found.
+    """
+    ours = {1, os.getpid(), child}
+    while True:
+        others = {int(name) for name in os.listdir("/proc") if name.isdigit()} - ours
+        try:
+            threads = len(os.listdir(f"/proc/{child}/task"))
+        except OSError:
+            return  # The process ended. The next read says how.
+        if threads == 1 and not any(running(pid) for pid in others):
+            return
+        if time.monotonic() > deadline:
+            raise Ended("left_running")
+        time.sleep(0.02)
+
+
 def judge(channel: Channel, token: str, limit_s: float, tests: int, files: dict[str, bytes]) -> str:
     def expect(stage: str, deadline: float) -> list[str]:
         words = channel.line(deadline)
@@ -87,12 +116,17 @@ def judge(channel: Channel, token: str, limit_s: float, tests: int, files: dict[
         return "box_error"
     for name in ("supervisor.py", "child.py"):
         (WORK / name).unlink()
+    source = files["tests.py"]
+    # The answer can find the socket and read what arrives, so the tests travel masked. The mask
+    # goes first, while none of the answer's code exists, and is used once.
+    mask = secrets.token_bytes(len(source))
+    channel.send(mask)
     deadline = time.monotonic() + limit_s
     try:
         channel.send(files["solution.py"])
         expect("loaded", deadline)
-        # The answer has been loaded by now, so it can't have read the tests while loading.
-        channel.send(files["tests.py"])
+        settle(channel.process.pid, min(deadline, time.monotonic() + SETTLE_S))
+        channel.send(bytes(a ^ b for a, b in zip(source, mask, strict=True)))
         ran, passed, other = (int(word) for word in expect("done", deadline))
     except Ended as ended:
         return str(ended)
@@ -123,7 +157,7 @@ def main() -> None:
     theirs.close()
     channel = Channel(ours, process)
     token = secrets.token_hex(16)
-    channel.send(json.dumps({"token": token, "imports": job["imports"]}).encode())
+    channel.send(json.dumps(job["child"] | {"token": token}).encode())
     reason = judge(channel, token, job["limit_s"], job["tests"], files)
     # Stop everything the answer started, so that nothing can write into the verdict line.
     with contextlib.suppress(ProcessLookupError):

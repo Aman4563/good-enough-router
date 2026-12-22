@@ -6,7 +6,9 @@ import time
 from pathlib import Path
 
 import pytest
+
 from goodenough.grade import sandbox
+from goodenough.grade.code import grade_code
 from goodenough.grade.sandbox import OUTPUT_CAP, SandboxError, docker_command, pack, run_box
 
 
@@ -102,3 +104,13 @@ def test_missing_docker_is_an_error(tmp_path: Path, monkeypatch: pytest.MonkeyPa
     monkeypatch.setenv("PATH", str(tmp_path))
     with pytest.raises(SandboxError):
         run_box({}, ["true"])
+
+
+@pytest.mark.parametrize("code", [0, 1, 2])
+def test_a_box_without_a_verdict_is_an_error(
+    code: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_docker(tmp_path, monkeypatch, f"exit {code}")
+    tests = "class TestCases(TestCase):\n    def test_a(self): pass"
+    with pytest.raises(SandboxError, match="no verdict"):
+        grade_code({"one": ("x = 1", tests)})

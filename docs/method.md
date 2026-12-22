@@ -56,6 +56,7 @@ passes if every one of the benchmark's own tests runs and passes. A skipped test
 | `crash` | The process was killed, for example by a memory fault or the memory limit |
 | `exited_early` | The process ended by itself before the tests had finished |
 | `too_much_output` | It printed over 1 MiB |
+| `left_running` | After loading, a thread or process it had started was still running |
 | `tampered` | It tried one of the tricks below |
 | `not_python` | It doesn't parse, so nothing was run |
 
@@ -71,27 +72,40 @@ matplotlib, in versions close to those the benchmark was made with.
 ### Cheating
 
 The code runs in the same process as its tests, because the tests replace names that the code uses. So
-the grader stops accidents and the known tricks, **not a determined attack**. These were tried, and
-they fail:
+the grader makes known tricks fail. It **does not prove that no others exist**, and a determined attack
+can win. Each of these has a test in which it fails:
 
-- **Leaving early:** exiting while loading or inside the function, or skipping the tests. The number of
-  tests is counted from the test file beforehand, and all of them must pass.
+- **Leaving early:** exiting while loading or inside the function, or skipping the tests. The tests are
+  counted from the test file beforehand, and all of them must run and pass.
 - **Faking the result:** printing one, writing one to every open file, or killing the parent process.
   The verdict needs a random token that the code is never given.
-- **Changing the test tool:** replacing an assertion, a test, the runner or a built-in function. Each is
-  compared before and after every call into the code.
-- **Reading the tests:** they aren't on disk and arrive only after the code has loaded. A hook that can't
-  be removed reports reading the call stack, the tests' compiled code or the list of live objects.
+- **Reading the tests before they run:** they aren't on disk, and are sent only after the code has
+  loaded. The code can find the connection they arrive on, so they are masked with random bytes that
+  were sent before the code existed. By then timers, signal handlers, garbage-collector callbacks and
+  monitoring set up while loading have been removed. A separate process has also checked that no thread
+  or other process is left.
+- **Reading the tests while they run:** a hook that can't be removed reports code that reads the call
+  stack, the tests' compiled code or the list of live objects, or adds a hook of its own.
+- **Changing the test tool:** replacing an assertion, a test or the runner. They are compared with how
+  they were at the start, around every call into the code and after every test. Built-in functions and
+  the packages the tests import are compared before and after each call.
 - **Returning an object equal to everything:** returned values are checked for it, inside lists and
   dictionaries too.
 
-**Strict:** correct code that reads its caller's stack frame, or returns an object with its own `==`
-method, is marked `tampered`.
+**Strict:** some honest code is caught by this. It fails if it reads its caller's stack frame, returns an
+object with its own `==` method, gives something of its own the name of a built-in that the tests use, or
+leaves a thread running after loading.
 
-Known to work still, with a test that records each. Code that reads raw memory could do the same:
+**What still works.** Once the tests are running, the code shares memory with them and with the counts,
+so both can be read and the counts can be forged. Three ways have a test that records that they win:
 
 - an object whose `==` is made from a string and answers according to what it is compared with;
-- reading the call stack through a library function that makes the call, then changing the test results.
+- reading the call stack through a library function that makes the call, then changing the results;
+- the same from a signal handler, which Python hands the stack.
+
+These should work too, but have no test: a thread, started by one test, that replaces an assertion and
+puts it back between two checks; code that reads raw memory; and an object equal to everything hidden
+where returned values aren't searched, such as in a table's cells or an attribute.
 
 ## Checks without a reference
 

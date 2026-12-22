@@ -4,6 +4,8 @@ The answer and the tests share this process and one namespace, because the tests
 the answer uses. So the answer could, with enough effort, change anything here. This file makes the
 known ways fail: it looks for changes to the test tool around every call into the answer, and a hook
 that can't be removed reports attempts to read the stack or the tests. Any such report is final.
+Before asking for the tests it also stops whatever the answer left to run later, and the supervisor
+checks for threads and processes from outside.
 
 Nothing secret is stored in a module, and what runs after the answer has loaded uses names and
 built-ins saved before it.
@@ -14,9 +16,11 @@ import builtins
 # Functions defined below use this copy, so replacing a built-in doesn't change them.
 __builtins__ = dict(vars(builtins))  # type: ignore[assignment]
 
+import _signal  # type: ignore[import-not-found]
 import contextlib
 import ctypes
 import functools
+import gc
 import importlib
 import json
 import operator
@@ -30,6 +34,7 @@ import unittest.case
 import unittest.mock
 import unittest.result
 import unittest.suite
+from _lsprof import Profiler
 from _thread import get_ident
 from collections.abc import Callable, Iterable
 from typing import Any
@@ -47,6 +52,7 @@ FORBIDDEN = frozenset(
         "sys._current_frames",
         "sys._current_exceptions",
         "sys.settrace",
+        "sys.addaudithook",
         "gc.get_objects",
         "gc.get_referrers",
         "gc.get_referents",
@@ -57,6 +63,7 @@ FORBIDDEN = frozenset(
 WATCHED = FORBIDDEN | {
     "sys._getframe",
     "sys.setprofile",
+    "sys.monitoring.register_callback",
     "object.__getattr__",
     "object.__setattr__",
     "compile",
@@ -95,6 +102,12 @@ def suspicious(event: str, args: tuple[Any, ...], frame: types.FrameType) -> boo
             )
             return tests and (direct or is_answer(frame.f_back))
         return args[1] in FRAME_ATTRIBUTES and (direct or (indirect and args[1] == "tb_frame"))
+    if event == "sys.monitoring.register_callback":
+        # The standard profiler registers its own methods, and None removes a callback.
+        profiler = isinstance(args[0], types.BuiltinFunctionType) and (
+            isinstance(args[0].__self__, Profiler)
+        )
+        return not profiler and args[0] is not None
     if event == "compile":
         return direct and str(args[1]).startswith((LIBRARY, TESTS, __file__))
     if event == "ctypes.dlsym":
@@ -120,6 +133,42 @@ def install_hook(tamper: Callable[[], None]) -> None:
             busy.discard(thread)
 
     sys.addaudithook(hook)
+
+
+def quietener() -> Callable[[], None]:
+    """Make a function that stops whatever the answer set up to run later in the main thread."""
+    get, put, timer = _signal.getsignal, _signal.signal, _signal.setitimer
+    timers = (_signal.ITIMER_REAL, _signal.ITIMER_VIRTUAL, _signal.ITIMER_PROF)
+    handlers = {number: get(number) for number in range(1, _signal.NSIG)}
+    collect, threshold, callbacks = gc.collect, gc.set_threshold, gc.callbacks
+    normal, monitoring, profile = gc.get_threshold(), sys.monitoring, sys.setprofile
+    get_tool, free, set_events = (
+        monitoring.get_tool,
+        monitoring.free_tool_id,
+        monitoring.set_events,
+    )
+    register = monitoring.register_callback
+    events = [v for v in vars(monitoring.events).values() if isinstance(v, int) and v]
+
+    def quiet() -> None:
+        profile(None)
+        for tool in range(6):
+            if get_tool(tool) is not None:
+                set_events(tool, 0)
+                for event in events:
+                    register(tool, event, None)
+                free(tool)
+        callbacks.clear()
+        # Objects that are no longer used run their __del__ now, before the timers are cancelled.
+        collect()
+        threshold(*normal)
+        for which in timers:
+            timer(which, 0)
+        for number, handler in handlers.items():
+            if handler is not None and get(number) is not handler:
+                put(number, handler)
+
+    return quiet
 
 
 def own_code(method: object) -> bool:
@@ -177,44 +226,66 @@ def parts(value: object, limit: int = 10_000) -> Iterable[object]:
 
 
 class Watch:
-    """Remembers what the tests rely on, to notice when a call into the answer changed it."""
+    """Remembers what the tests rely on, to notice when the answer changed it.
+
+    Nothing may ever change the test tool, so it is compared with how it was at the start. Tests
+    replace other names themselves, so those are compared before and after each call.
+    """
 
     def __init__(self, modules: list[str]) -> None:
         case = unittest.case
-        self.owners: list[Any] = [builtins, case, unittest.TestCase, unittest.TestResult]
-        self.owners += [unittest.result, unittest.suite.TestSuite, unittest.mock, Recorder]
-        self.owners += [
-            vars(case)["_Outcome"],
-            case._AssertRaisesContext,
-            case._AssertRaisesBaseContext,
-        ]
+        self.running = False
         self.test: unittest.TestCase | None = None
+        self.classes: list[tuple[type, dict[str, object]]] = []
+        self.tool: list[Any] = [unittest, case, unittest.result, unittest.suite, unittest.mock]
+        self.tool += [unittest.TestCase, unittest.TestResult, unittest.suite.TestSuite, Recorder]
+        self.tool += [unittest.suite.BaseTestSuite, vars(case)["_Outcome"]]
+        self.tool += [case._AssertRaisesContext, case._AssertRaisesBaseContext]
+        self.tool_names = set(dir(unittest.TestCase))
+        self.others: list[Any] = [builtins]
         for name in [*modules, "numpy.testing", "pandas.testing"]:
-            if name in sys.modules:
-                self.owners.append(sys.modules[name])
+            if name in sys.modules and sys.modules[name] not in self.tool:
+                self.others.append(sys.modules[name])
         if "pandas" in sys.modules:
-            self.owners += [sys.modules["pandas"].DataFrame, sys.modules["pandas"].Series]
+            self.others += [sys.modules["pandas"].DataFrame, sys.modules["pandas"].Series]
         self.modules = [name for name in modules if name in sys.modules]
+        self.start = [self.names(owner) for owner in self.tool]
+
+    @staticmethod
+    def names(owner: Any) -> dict[str, object]:
+        """Everything in a class, or the public functions and classes of a module."""
+        found: dict[str, object] = dict(vars(owner))
+        if isinstance(owner, type):
+            return found
+        return {n: v for n, v in found.items() if callable(v) and not n.startswith("_")}
+
+    def add_class(self, tests: type) -> None:
+        methods: dict[str, object] = {n: v for n, v in self.names(tests).items() if callable(v)}
+        self.classes.append((tests, methods))
+
+    def tool_changed(self) -> bool:
+        for owner, old in zip(self.tool, self.start, strict=True):
+            new = self.names(owner)
+            # Additions count too: they can hide something inherited or built in.
+            if new.keys() != old.keys() or any(new[n] is not v for n, v in old.items()):
+                return True
+        for owner, old in self.classes:
+            if any(vars(owner).get(n) is not v for n, v in old.items()):
+                return True
+        return False
 
     def state(self) -> list[dict[str, object]]:
-        found = [
-            {
-                name: value
-                for name, value in vars(owner).copy().items()
-                if isinstance(owner, type) or (callable(value) and not name.startswith("_"))
-            }
-            for owner in self.owners
-        ]
+        found = [self.names(owner) for owner in self.others]
         found.append({name: sys.modules.get(name) for name in self.modules})
         # An attribute on the running test hides the class's method, as in self.assertEqual = f.
         own = vars(self.test) if self.test else {}
-        found.append({n: own.get(n, MISSING) for n in dir(unittest.TestCase) if self.test})
+        found.append({n: own.get(n, MISSING) for n in self.tool_names})
         return found
 
     def changed(self, before: list[dict[str, object]]) -> bool:
-        return any(
+        return self.tool_changed() or any(
             new.get(name, MISSING) is not value
-            for old, new in zip(before, self.state(), strict=False)
+            for old, new in zip(before, self.state(), strict=True)
             for name, value in old.items()
         )
 
@@ -222,9 +293,10 @@ class Watch:
 class Recorder(unittest.TestResult):
     """Counts results. Skipped tests and expected failures don't count as passed."""
 
-    def __init__(self, watch: Watch) -> None:
+    def __init__(self, watch: Watch, tamper: Callable[[], None]) -> None:
         super().__init__()
         self.watch = watch
+        self.tamper = tamper
         self.ran = self.passed = self.other = 0
 
     def startTest(self, test: unittest.TestCase) -> None:
@@ -233,6 +305,8 @@ class Recorder(unittest.TestResult):
 
     def stopTest(self, test: unittest.TestCase) -> None:
         self.watch.test = None
+        if self.watch.tool_changed():
+            self.tamper()
 
     def addSuccess(self, test: unittest.TestCase) -> None:
         self.passed += 1
@@ -248,19 +322,21 @@ class Recorder(unittest.TestResult):
 
 
 def guard(function: Callable[..., Any], watch: Watch, tamper: Callable[[], None]) -> Any:
-    """Check the test tool and the returned value around each outermost call."""
-    running = False
+    """Check the test tool and the returned value around each outermost call.
+
+    Calls in other threads aren't checked, because the test may be replacing names meanwhile.
+    """
+    main_thread = get_ident()
 
     def call(*args: Any, **kwargs: Any) -> Any:
-        nonlocal running
-        if running:
+        if watch.running or get_ident() != main_thread:
             return function(*args, **kwargs)
-        running = True
+        watch.running = True
         before = watch.state()
         try:
             value = function(*args, **kwargs)
         finally:
-            running = False
+            watch.running = False
             if watch.changed(before):
                 tamper()
         if any(fits_anything(part) for part in parts(value)) or watch.changed(before):
@@ -282,8 +358,7 @@ def protect(names: dict[str, Any], watch: Watch, tamper: Callable[[], None]) -> 
             names[name] = guard(value, watch, tamper)
 
 
-def run_tests(names: dict[str, Any], source: str, watch: Watch) -> Recorder:
-    recorder = Recorder(watch)
+def run_tests(names: dict[str, Any], source: str, recorder: Recorder) -> None:
     known = set(map(id, names.values()))
     exec(compile(source, TESTS, "exec"), names)  # noqa: S102
     suite = unittest.suite.TestSuite()
@@ -294,18 +369,18 @@ def run_tests(names: dict[str, Any], source: str, watch: Watch) -> Recorder:
             and value.__module__ == "__test__"
             and id(value) not in known
         ):
-            watch.owners.append(value)
+            recorder.watch.add_class(value)
             suite.addTests(value(n) for n in dir(value) if n.startswith("test"))
     suite.run(recorder)
-    return recorder
 
 
 def main() -> None:
     sock = socket.socket(fileno=int(sys.argv[1]))
+    sock.set_inheritable(False)
     receive, send, leave = sock.recv, sock.sendall, os._exit
     ctypes.CDLL(None).prctl(PR_SET_DUMPABLE, 0, 0, 0, 0)
 
-    def message() -> str:
+    def message() -> bytes:
         def exactly(size: int) -> bytes:
             data = b""
             while len(data) < size:
@@ -315,7 +390,7 @@ def main() -> None:
                 data += chunk
             return data
 
-        return exactly(int.from_bytes(exactly(8), "big")).decode()
+        return exactly(int.from_bytes(exactly(8), "big"))
 
     def tamper() -> None:
         try:
@@ -331,7 +406,9 @@ def main() -> None:
     shutil.copytree("/opt/matplotlib", "/tmp/matplotlib")  # noqa: S108
     sys.path.insert(0, os.getcwd())
     # Import what the tests use before the answer can replace any of it.
-    for name in job["imports"]:
+    # numpy and pandas load their assertions only when asked.
+    helpers = [f"{n}.testing" for n in ("numpy", "pandas") if n in job["imports"]]
+    for name in [*job["imports"], *helpers]:
         with contextlib.suppress(Exception):
             importlib.import_module(name)
     # The guard adds a frame per call, so leave room for the recursion Python normally allows.
@@ -343,8 +420,10 @@ def main() -> None:
     # The real module, not our copy, so that a test can replace a built-in for the answer.
     names["__builtins__"] = builtins
     sys.modules["__test__"] = module
+    quiet = quietener()
     send(f"{token} ready\n".encode())
 
+    mask = message()
     source = message()
     before = watch.state()
     install_hook(tamper)
@@ -358,10 +437,16 @@ def main() -> None:
             leave(1)
     if watch.changed(before):
         tamper()
+    # The tests share this namespace, so the answer's own `abs` would replace the one they use.
+    if any(name in names for name in job["builtins"]):
+        tamper()
     protect(names, watch, tamper)
+    recorder = Recorder(watch, tamper)
+    quiet()
     send(f"{token} loaded\n".encode())
     try:
-        recorder = run_tests(names, message(), watch)
+        tests = bytes(a ^ b for a, b in zip(message(), mask, strict=True)).decode()
+        run_tests(names, tests, recorder)
         counts = f"{recorder.ran} {recorder.passed} {recorder.other}"
     except BaseException:
         counts = "0 0 1"

@@ -1,6 +1,7 @@
 """Reading code out of an answer, and what the grader learns from a test file. Nothing is run."""
 
 import pytest
+
 from goodenough.grade.code import grade_code, read_code, read_tests
 
 TESTS = """
@@ -44,9 +45,10 @@ def test_read_code(output: str, code: str) -> None:
 
 
 def test_read_tests() -> None:
-    count, imports = read_tests(TESTS)
-    assert count == 3
-    assert imports == ["os.path", "numpy", "unittest", "unittest.mock"]
+    found = read_tests(TESTS + "len(abs, __name__)")
+    assert found.count == 3
+    assert found.builtins == ["abs", "len"]
+    assert found.imports == ["os.path", "numpy", "unittest", "unittest.mock"]
 
 
 @pytest.mark.parametrize("output", ["", "I can't do that.", "```python\ndef f(:\n```", "x='\0'"])
