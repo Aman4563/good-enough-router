@@ -262,8 +262,14 @@ def own_code(method: object) -> bool:
     return isinstance(method, types.FunctionType) and method.__code__.co_filename == SOLUTION
 
 
+BASES_OF = vars(type)["__mro__"].__get__
+NAMESPACE_OF = vars(type)["__dict__"].__get__
+
+
 def inherited(kind: type, name: str) -> object:
-    return next((vars(base)[name] for base in kind.__mro__ if name in vars(base)), None)
+    # Asked of `type` itself, because a metaclass can give other answers.
+    spaces = map(NAMESPACE_OF, BASES_OF(kind))
+    return next((space[name] for space in spaces if name in space), None)
 
 
 def holds(check: Callable[[], object]) -> bool:
@@ -273,8 +279,9 @@ def holds(check: Callable[[], object]) -> bool:
         return False
 
 
-BASIC = frozenset({str, bytes, list, tuple, dict, set, frozenset})
-PLAIN = frozenset({int, float, complex, bool, str, bytes, type(None)})
+# Types are compared by id, because a metaclass can make a class equal to int.
+BASIC = frozenset(map(id, (str, bytes, list, tuple, dict, set, frozenset)))
+PLAIN = frozenset(map(id, (int, float, complex, bool, str, bytes, type(None))))
 
 
 def fits_anything(value: Any) -> bool:
@@ -295,7 +302,7 @@ def fits_anything(value: Any) -> bool:
         if len(matches) > 1:
             return True
     if own_code(inherited(kind, "__contains__")) and (
-        not BASIC.isdisjoint(kind.__mro__) or holds(lambda: object() in value)
+        not BASIC.isdisjoint(map(id, BASES_OF(kind))) or holds(lambda: object() in value)
     ):
         return True
     if any(own_code(inherited(kind, name)) for name in ORDERED):
@@ -329,15 +336,15 @@ def unusual(values: Iterable[object], limit: int = 10_000) -> list[object]:
     queue, seen, found = [values], set(), []
     while queue and limit > 0:
         items = queue.pop()
-        if set(map(type, items)) <= PLAIN:
+        if PLAIN.issuperset(map(id, map(type, items))):
             continue
         for item in itertools.islice(items, limit):
             limit -= 1
             kind = type(item)
-            if kind in PLAIN or id(item) in seen:
+            if id(kind) in PLAIN or id(item) in seen:
                 continue
             seen.add(id(item))
-            if kind not in BASIC:
+            if id(kind) not in BASIC:
                 found.append(item)
             with contextlib.suppress(Exception):
                 queue.append(contents(item, kind))
@@ -623,7 +630,7 @@ def main() -> None:
     # The tests share this namespace, so the answer's own `abs` would replace the one they use.
     # The same function under the same name, as from io import open gives, changes nothing.
     used = job["builtins"]
-    if any(names.get(name, MISSING) not in (MISSING, vars(builtins)[name]) for name in used):
+    if any(name in names and names[name] is not vars(builtins)[name] for name in used):
         tamper()
     watch.keep(names, used)
     protect(names, watch, tamper)
