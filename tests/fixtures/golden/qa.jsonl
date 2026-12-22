@@ -1,0 +1,20 @@
+{"id": "qa-01", "fixture": "written by hand to test the grader", "gold": "Lake Merrin", "output": "Port Velmar is on Ostrel, whose largest lake is Lake Merrin.\nAnswer: Lake Merrin", "passed": true, "why": "plain"}
+{"id": "qa-02", "fixture": "written by hand to test the grader", "gold": "Lake Merrin", "output": "Answer: lake merrin.", "passed": true, "why": "case and full stop"}
+{"id": "qa-03", "fixture": "written by hand to test the grader", "gold": "Lake Merrin", "output": "Answer: The Lake Merrin", "passed": true, "why": "article"}
+{"id": "qa-04", "fixture": "written by hand to test the grader", "gold": "Lake Merrin", "output": "The largest lake is Lake Merrin.", "passed": false, "why": "no marker, so the whole sentence is the answer: strict"}
+{"id": "qa-05", "fixture": "written by hand to test the grader", "gold": "Lake Merrin", "output": "Answer: Merrin", "passed": false, "why": "half of the name, F1 0.67: strict"}
+{"id": "qa-06", "fixture": "written by hand to test the grader", "gold": "Lake Merrin", "output": "Answer: Lake Tarn", "passed": false, "why": "wrong lake"}
+{"id": "qa-07", "fixture": "written by hand to test the grader", "gold": "yes", "output": "Both were born in 1871.\nAnswer: yes", "passed": true, "why": "yes"}
+{"id": "qa-08", "fixture": "written by hand to test the grader", "gold": "yes", "output": "Answer: **Yes**", "passed": true, "why": "bold yes"}
+{"id": "qa-09", "fixture": "written by hand to test the grader", "gold": "yes", "output": "Answer: Yes, both were painters", "passed": false, "why": "more than yes: strict"}
+{"id": "qa-10", "fixture": "written by hand to test the grader", "gold": "no", "output": "Answer: yes", "passed": false, "why": "wrong yes or no"}
+{"id": "qa-11", "fixture": "written by hand to test the grader", "gold": "no", "output": "I am not sure.\nAnswer: unknown", "passed": false, "why": "no answer"}
+{"id": "qa-12", "fixture": "written by hand to test the grader", "gold": "12 May 1871", "output": "Answer: 12 May 1871", "passed": true, "why": "date"}
+{"id": "qa-13", "fixture": "written by hand to test the grader", "gold": "12 May 1871", "output": "Answer: May 12, 1871", "passed": true, "why": "date in another order"}
+{"id": "qa-14", "fixture": "written by hand to test the grader", "gold": "12 May 1871", "output": "Answer: 12 May 1817", "passed": false, "why": "wrong year"}
+{"id": "qa-15", "fixture": "written by hand to test the grader", "gold": "1,250", "output": "Answer: 1250", "passed": true, "why": "thousands comma"}
+{"id": "qa-16", "fixture": "written by hand to test the grader", "gold": "1,250", "output": "Answer: about 1250", "passed": false, "why": "extra word on a one-word answer, F1 0.67: strict"}
+{"id": "qa-17", "fixture": "written by hand to test the grader", "gold": "the Harrow Mills Brass Band", "output": "Answer: Harrow Mills Brass Band of Ostrel", "passed": true, "why": "two extra words on four, F1 0.8"}
+{"id": "qa-18", "fixture": "written by hand to test the grader", "gold": "Ida Tolquist", "output": "Answer: Ida Tolquist or Bram Hesk", "passed": false, "why": "two options"}
+{"id": "qa-19", "fixture": "written by hand to test the grader", "gold": "Ida Tolquist", "output": "Answer: Ida Tolquist\nAnswer: Bram Hesk", "passed": false, "why": "the last answer counts"}
+{"id": "qa-20", "fixture": "written by hand to test the grader", "gold": "Ida Tolquist", "output": "", "passed": false, "why": "nothing"}

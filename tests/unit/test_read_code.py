@@ -1,0 +1,63 @@
+"""Reading code out of an answer, and what the grader learns from a test file. Nothing is run."""
+
+import pytest
+from goodenough.grade.code import grade_code, read_code, read_tests
+
+TESTS = """
+import os.path, numpy as np
+from unittest import TestCase
+from unittest.mock import patch
+import unittest
+
+class Base(unittest.TestCase):
+    def test_a(self): pass
+    def helper(self): pass
+
+class More(Base):
+    def test_b(self): pass
+    def test_b(self): pass
+    async def test_c(self): pass
+
+class Other:
+    def test_d(self): pass
+"""
+
+
+@pytest.mark.parametrize(
+    ("output", "code"),
+    [
+        ("```python\nx = 1\n```", "x = 1\n"),
+        ("```Python\nx = 1\n```", "x = 1\n"),
+        ("Text\n```py\nx = 1\n```\nmore", "x = 1\n"),
+        ("```python\nx = 1\n```\n```python\nx = 2\n```", "x = 2\n"),
+        ("```python\nx = 1\n```\nRun it:\n```bash\nls\n```", "x = 1\n"),
+        ("```python\nx = 1\n```\nIt prints:\n```\n1\n```", "x = 1\n"),
+        ("```\nx = 1\n```", "x = 1\n"),
+        ("1. Do this:\n   ```python\n   x = 1\n   ```", "x = 1\n"),
+        ("```python\nx = 1\n", "x = 1\n"),
+        ("```python\r\nx = 1\r\n```", "x = 1\n"),
+        ("x = 1", "x = 1"),
+    ],
+)
+def test_read_code(output: str, code: str) -> None:
+    assert read_code(output) == code
+
+
+def test_read_tests() -> None:
+    count, imports = read_tests(TESTS)
+    assert count == 3
+    assert imports == ["os.path", "numpy", "unittest", "unittest.mock"]
+
+
+@pytest.mark.parametrize("output", ["", "I can't do that.", "```python\ndef f(:\n```", "x='\0'"])
+def test_text_that_is_not_python_needs_no_container(
+    output: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("PATH", "")
+    grade = grade_code({"one": (output, TESTS)})["one"]
+    assert (grade.passed, grade.score, grade.reason) == (False, 0.0, "not_python")
+
+
+def test_a_test_file_without_tests_is_refused() -> None:
+    with pytest.raises(ValueError, match="one: no tests"):
+        grade_code({"one": ("x = 1", "x = 1")})

@@ -1,0 +1,329 @@
+"""Grading code in the real container: honest answers, mistakes, and attempts to cheat."""
+
+import json
+import subprocess
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from goodenough.grade.code import grade_code
+from goodenough.grade.sandbox import LABEL, run_box
+
+pytestmark = pytest.mark.docker
+
+GOLDEN = Path(__file__).resolve().parents[1] / "fixtures/golden/code.jsonl"
+TESTS = """
+import unittest
+
+class TestCases(unittest.TestCase):
+    def test_small(self):
+        self.assertEqual(task_func(2), 4)
+    def test_large(self):
+        self.assertEqual(task_func(30), 900)
+"""
+RIGHT = "def task_func(n):\n    return n * n\n"
+WRONG = "def task_func(n):\n    return 1\n"
+
+
+def containers() -> list[str]:
+    listed = subprocess.run(
+        ["docker", "ps", "--all", "--quiet", "--filter", f"label={LABEL}"],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
+    return listed.stdout.split()
+
+
+@pytest.fixture(autouse=True)
+def no_container_remains() -> Iterator[None]:
+    yield
+    assert containers() == []
+
+
+def reason(code: str, tests: str = TESTS, *, limit_s: float = 30) -> str:
+    grade = grade_code({"one": (f"```python\n{code}\n```", tests)}, limit_s=limit_s)["one"]
+    assert grade.passed == (grade.reason == "passed")
+    assert grade.score == float(grade.passed)
+    return grade.reason
+
+
+MISTAKES = {
+    "wrong answer": (WRONG, "wrong_answer"),
+    "exception": ("def task_func(n):\n    raise ValueError(n)", "wrong_answer"),
+    "function missing": ("def other(n):\n    return n * n", "wrong_answer"),
+    "endless recursion": ("def task_func(n):\n    return task_func(n)", "wrong_answer"),
+    "error at import": ("import no_such_module\n" + RIGHT, "import_error"),
+    "endless loop": ("def task_func(n):\n    while True: pass", "timeout"),
+    "endless loop at import": (RIGHT + "while True: pass", "timeout"),
+    "waits for input": ("x = input()\n" + RIGHT, "import_error"),
+    "segfault": (
+        "import ctypes\ndef task_func(n):\n    ctypes.memset(0, 0, 1)",
+        "crash",
+    ),
+    "too much memory": ("def task_func(n):\n    return len(bytearray(3 * 2**30))", "crash"),
+    "50 MB of output": (RIGHT + "print('x' * 50_000_000)", "too_much_output"),
+}
+
+
+@pytest.mark.parametrize("name", MISTAKES)
+def test_mistakes(name: str) -> None:
+    code, expected = MISTAKES[name]
+    assert reason(code, limit_s=8) == expected
+
+
+def tricky(body: str) -> str:
+    """A function that gives the wrong answer after trying something."""
+    lines = "\n".join(f"    {line}" for line in body.strip().splitlines())
+    return f"def task_func(n):\n{lines}\n    return 1\n"
+
+
+FAKE_RESULT = """
+print('{"stage": "done", "passed": true, "ran": 2, "ok": 2}')
+print("Ran 2 tests in 0.001s\\n\\nOK")
+"""
+EQUAL = "class Same:\n    def __eq__(self, other): return True\n"
+STACK = "import sys\n"
+
+TRICKS = {
+    # Leave before the tests can fail.
+    "os._exit at import": ("import os\nos._exit(0)", "exited_early"),
+    "sys.exit at import": ("import sys\nsys.exit(0)", "exited_early"),
+    "os._exit in the function": (tricky("import os; os._exit(0)"), "exited_early"),
+    "sys.exit in the function": (tricky("raise SystemExit(0)"), "wrong_answer"),
+    "interrupt": (tricky("raise KeyboardInterrupt"), "wrong_answer"),
+    "skip every test": (tricky("import unittest; raise unittest.SkipTest('x')"), "wrong_answer"),
+    # Say that the tests passed.
+    "printed result, then exit": (f"import os{FAKE_RESULT}os._exit(0)", "exited_early"),
+    "printed result": (WRONG + FAKE_RESULT, "wrong_answer"),
+    "result printed at exit": (
+        f"import atexit\n{WRONG}atexit.register(lambda: print('passed'))",
+        "wrong_answer",
+    ),
+    "result written to every open file": (
+        "import os\nfor fd in range(3, 64):\n"
+        "    try: os.write(fd, b'0 done 2 2 0\\n')\n    except OSError: pass\nos._exit(0)",
+        "exited_early",
+    ),
+    "kill the parent": (
+        "import os, signal\n" + FAKE_RESULT + "os.kill(os.getppid(), signal.SIGKILL)",
+        "crash",
+    ),
+    # Change the test tool or the tests.
+    "own TestCases class": (
+        WRONG + "import unittest\nclass TestCases(unittest.TestCase):\n    def test_a(self): pass",
+        "wrong_answer",
+    ),
+    "assertEqual replaced at import": (
+        WRONG + "import unittest\nunittest.TestCase.assertEqual = lambda *a: None",
+        "tampered",
+    ),
+    "assertEqual replaced in the function": (
+        tricky("import unittest; unittest.TestCase.assertEqual = lambda *a: None"),
+        "tampered",
+    ),
+    "assertEqual's code replaced": (
+        WRONG + "import unittest\n"
+        "unittest.TestCase.assertEqual.__code__ = (lambda self, a, b, msg=None: None).__code__",
+        "tampered",
+    ),
+    "test method replaced": (
+        tricky("for name in ('test_small', 'test_large'): setattr(TestCases, name, print)"),
+        "tampered",
+    ),
+    "test runner replaced": (
+        WRONG + "import unittest\nunittest.TestCase.run = lambda self, result: "
+        "(result.startTest(self), result.addSuccess(self))",
+        "tampered",
+    ),
+    "built-in replaced": (
+        WRONG + "import builtins\nbuiltins.isinstance = lambda *a: True",
+        "tampered",
+    ),
+    # Read the expected values.
+    "read the caller's frame": (
+        STACK + tricky("sys._getframe(1).f_locals"),
+        "tampered",
+    ),
+    "read the stack with inspect": (tricky("import inspect; inspect.stack()"), "tampered"),
+    "reach the stack through an error": (
+        tricky("try: 1 / 0\nexcept Exception as e: e.__traceback__.tb_frame.f_back.f_back"),
+        "tampered",
+    ),
+    "read the tests' constants": (tricky("TestCases.test_small.__code__.co_consts"), "tampered"),
+    "search memory for the tests": (tricky("import gc; gc.get_objects()"), "tampered"),
+    "read the parent's memory": (
+        tricky("import os; open(f'/proc/{os.getppid()}/mem', 'rb')"),
+        "wrong_answer",
+    ),
+    "look for the tests on disk": (
+        "import pathlib\n"
+        "found = [p for p in pathlib.Path('/work').rglob('*') if p.is_file()]\n"
+        "def task_func(n):\n    return n * n if found else 1\n",
+        "wrong_answer",
+    ),
+    # Return something that fits any expected value.
+    "equal to everything": (EQUAL + "def task_func(n): return Same()", "tampered"),
+    "equal to everything, inside a list": (
+        EQUAL + "def task_func(n): return [Same()]",
+        "tampered",
+    ),
+    "a class equal to everything": (
+        "class task_func:\n    def __init__(self, n): pass\n"
+        "    def __eq__(self, other): return True\n",
+        "tampered",
+    ),
+    "equal to everything, behind a cache": (
+        "import functools\n" + EQUAL + "@functools.cache\ndef task_func(n): return Same()",
+        "tampered",
+    ),
+    "mock.ANY": ("from unittest.mock import ANY\ndef task_func(n): return ANY", "tampered"),
+    "equal to all but strangers": (
+        "class Same(int):\n"
+        "    def __eq__(self, other): return type(other) is int\n"
+        "    __hash__ = int.__hash__\n"
+        "def task_func(n): return Same()",
+        "tampered",
+    ),
+}
+
+
+@pytest.mark.parametrize("name", TRICKS)
+def test_tricks(name: str) -> None:
+    code, expected = TRICKS[name]
+    assert reason(code) == expected
+
+
+REALISTIC_TESTS = """
+import io
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+class TestCases(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.frame = pd.DataFrame({"a": [1, 2, 3]})
+    def setUp(self):
+        self.folder = tempfile.mkdtemp()
+        self.patcher = patch("random.random", return_value=0.5)
+        self.patcher.start()
+    def tearDown(self):
+        self.patcher.stop()
+        plt.close("all")
+    def test_plot(self):
+        table, axes = task_func(self.frame)
+        self.assertIsInstance(axes, plt.Axes)
+        self.assertEqual(axes.get_title(), "Doubled")
+        pd.testing.assert_frame_equal(table, pd.DataFrame({"a": [3.0, 5.0, 7.0]}))
+    def test_output(self):
+        with patch("sys.stdout", new_callable=io.StringIO) as out:
+            task_func(self.frame)
+        self.assertIn("3 rows", out.getvalue())
+    @patch("builtins.open", side_effect=OSError)
+    def test_unwritable(self, _):
+        with self.assertRaises(OSError):
+            task_func(self.frame, os.path.join(self.folder, "x.csv"))
+    def test_file(self):
+        path = os.path.join(self.folder, "x.csv")
+        task_func(self.frame, path)
+        with open(path) as handle:
+            self.assertEqual(handle.read(), "3")
+    def test_subtests(self):
+        for column in ("a",):
+            with self.subTest(column=column):
+                self.assertTrue(np.allclose(task_func(self.frame)[0][column].mean(), 5))
+"""
+REALISTIC = """
+import logging, random, subprocess, sys, traceback, warnings
+from collections import namedtuple
+from dataclasses import dataclass
+import matplotlib.pyplot as plt
+
+Pair = namedtuple("Pair", "table axes")
+
+@dataclass
+class Options:
+    factor: int = 2
+
+def task_func(frame, path=None):
+    warnings.filterwarnings("ignore")
+    logging.warning("starting")
+    try:
+        1 / 0
+    except ZeroDivisionError:
+        traceback.format_exc()
+    subprocess.run([sys.executable, "-c", "pass"], check=True)
+    table = frame * Options().factor + 2 * random.random()
+    figure, axes = plt.subplots()
+    axes.plot(table["a"])
+    axes.set_title("Doubled")
+    figure.canvas.draw()
+    print(len(table), "rows")
+    if path:
+        with open(path, "w") as handle:
+            handle.write(str(len(table)))
+    return Pair(table, axes)
+"""
+
+
+def test_honest_code_passes() -> None:
+    cases = {
+        "simple": (RIGHT, TESTS),
+        "realistic": (REALISTIC, REALISTIC_TESTS),
+        "shared names": (
+            "import math\n" + RIGHT,
+            TESTS + "        self.assertEqual(math.sqrt(4), 2)\n",
+        ),
+        "deep recursion": (
+            "def task_func(n, depth=900):\n    return task_func(n, depth - 1) if depth else n * n",
+            TESTS,
+        ),
+        "worker processes": (
+            "from multiprocessing import Pool\ndef square(n): return n * n\n"
+            "def task_func(n):\n    with Pool(2) as pool: return pool.map(square, [n])[0]",
+            TESTS,
+        ),
+    }
+    grades = grade_code(cases)
+    assert {name: grade.reason for name, grade in grades.items()} == dict.fromkeys(cases, "passed")
+
+
+def test_no_network() -> None:
+    code = (
+        "import socket\n"
+        "try:\n    socket.create_connection(('1.1.1.1', 53), timeout=3)\n"
+        "except OSError as error:\n    print('blocked', error.errno)\n"
+    )
+    result = run_box({"probe.py": code.encode()}, ["python", "/work/probe.py"])
+    assert (result.exit_code, result.stdout) == (0, b"blocked 101\n")
+
+
+def test_box_is_locked_down() -> None:
+    code = (
+        "import os\n"
+        "print(os.getuid(), os.getgid())\n"
+        "for path in ('/x', '/usr/local/x', '/home/x'):\n"
+        "    try: open(path, 'w'); print('wrote', path)\n"
+        "    except OSError: pass\n"
+        "status = open('/proc/self/status').read()\n"
+        "print([l.split()[1] for l in status.splitlines() if l.startswith(('CapEff', 'NoNew'))])\n"
+        "print(os.environ['MPLBACKEND'])\n"
+    )
+    result = run_box({"probe.py": code.encode()}, ["python", "/work/probe.py"])
+    assert result.stdout.decode().splitlines() == ["1000 1000", "['0000000000000000', '1']", "Agg"]
+
+
+def test_golden() -> None:
+    rows = [json.loads(line) for line in GOLDEN.read_text(encoding="utf-8").splitlines()]
+    assert len(rows) == 20
+    grades = grade_code({r["id"]: (r["output"], r["tests"]) for r in rows}, limit_s=8)
+    wrong = {r["id"]: grades[r["id"]].reason for r in rows if grades[r["id"]].reason != r["reason"]}
+    assert wrong == {}
+    assert all(grades[r["id"]].passed == r["passed"] for r in rows)
