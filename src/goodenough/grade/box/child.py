@@ -64,7 +64,7 @@ WATCHED = FORBIDDEN | {
     "ctypes.dlsym",
 }
 FRAME_ATTRIBUTES = {"tb_frame", "gi_frame", "cr_frame", "ag_frame", "f_code"}
-STACK_READERS = {LIBRARY + "inspect.py", LIBRARY + "traceback.py"}
+STACK_READERS = {LIBRARY + n for n in ("inspect.py", "traceback.py", "logging/__init__.py")}
 # No honest value equals two of these, or is both above and below zero.
 DIFFERENT = (0, 1, 7, -3, 2.5, "", "a", None, (), object())
 ORDERED = ("__lt__", "__le__", "__gt__", "__ge__", "__sub__", "__rsub__", "__abs__", "__round__")
