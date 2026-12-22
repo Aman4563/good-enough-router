@@ -35,13 +35,13 @@ each_workload = pytest.mark.parametrize("workload", WORKLOADS)
 def test_seven_configs() -> None:
     cells = [(c.label, c.model, c.think, c.prompt, c.num_predict) for c in CONFIGS]
     assert cells == [
-        ("L1·off·P0", "qwen3.5:4b", False, "P0", 1024),
-        ("L1·off·P1", "qwen3.5:4b", False, "P1", 1024),
-        ("L1·think·P0", "qwen3.5:4b", True, "P0", 2048),
-        ("L2·off·P0", "qwen3.5:9b", False, "P0", 1024),
-        ("L2·off·P2", "qwen3.5:9b", False, "P2", 1024),
-        ("L2·think·P0", "qwen3.5:9b", True, "P0", 2048),
-        ("L3·off·P0", "gemma4:e4b", False, "P0", 1024),
+        ("L1·off·P0", "qwen3.5:4b-q4_K_M", False, "P0", 1024),
+        ("L1·off·P1", "qwen3.5:4b-q4_K_M", False, "P1", 1024),
+        ("L1·think·P0", "qwen3.5:4b-q4_K_M", True, "P0", 2048),
+        ("L2·off·P0", "qwen3.5:9b-q4_K_M", False, "P0", 1024),
+        ("L2·off·P2", "qwen3.5:9b-q4_K_M", False, "P2", 1024),
+        ("L2·think·P0", "qwen3.5:9b-q4_K_M", True, "P0", 2048),
+        ("L3·off·P0", "gemma4:e4b-it-q4_K_M", False, "P0", 1024),
     ]
 
 
