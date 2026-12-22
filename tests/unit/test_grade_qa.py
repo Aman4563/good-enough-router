@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from goodenough.grade.qa import grade_qa, read_answer
 
 GOLDEN = Path(__file__).resolve().parents[1] / "fixtures/golden/qa.jsonl"

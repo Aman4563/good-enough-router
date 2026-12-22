@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 import pytest
+
 from goodenough.grade.extract import grade_extract
 
 GOLDEN = Path(__file__).resolve().parents[1] / "fixtures/golden/extract.jsonl"

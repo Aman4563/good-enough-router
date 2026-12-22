@@ -1,9 +1,9 @@
 import inspect
 
 import pytest
-from goodenough.grade.verify import verify
 
 from goodenough.configs import EXAMPLES
+from goodenough.grade.verify import verify
 from goodenough.model import Workload
 
 QA = (
