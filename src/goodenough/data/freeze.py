@@ -16,7 +16,7 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from goodenough.data import code, extract, ood, qa
-from goodenough.data.common import SEED, Draft, Pool, rank
+from goodenough.data.common import SEED, Draft, Pool, near_duplicates, rank
 from goodenough.data.fetch import CACHE, ROOT, SOURCES, Source, checked
 from goodenough.model import Item, Split, Workload
 
@@ -187,11 +187,15 @@ def freeze(
         else:
             dropped.setdefault(reason, []).append(draft.source_row)
             problems.rejected[f"reference_{reason}"] += 1
+    copies = near_duplicates([draft.body for draft in passed])
+    different = [draft for i, draft in enumerate(passed) if i not in copies]
+    if copies:
+        problems.rejected["near_duplicate"] = len(copies)
     add(
         "code",
         problems,
-        len(passed),
-        _draw("code", passed, sizes),
+        len(different),
+        _draw("code", different, sizes),
         reference_check={
             "problems": tried,
             "passed": len(passed),

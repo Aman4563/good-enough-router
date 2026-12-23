@@ -169,3 +169,18 @@ def test_an_existing_lock_is_never_replaced(tmp_path: Path, pins: dict[str, Sour
     with pytest.raises(NotFrozen, match=r"data\.lock\.json"):
         frozen.save(build(tmp_path, pins, {"BigCodeBench/4": "timeout"}).lock, path)
     assert path.read_bytes() == before
+
+
+def test_near_duplicate_problems_count_once(tmp_path: Path) -> None:
+    """The later one is dropped, but only if the earlier one can be used."""
+    rows = [problem(n) for n in range(30)]
+    for copy, original in ((10, 3), (12, 4)):
+        rows[copy]["instruct_prompt"] = "Please. " + rows[original]["instruct_prompt"]
+    pins = write_sources(tmp_path, problems=rows)
+    lock = build(tmp_path, pins, {"BigCodeBench/4": "timeout"}).lock
+    code = lock["workloads"]["code"]
+    assert code["rejected"] == {"near_duplicate": 1, "reference_timeout": 1}
+    assert code["eligible"] == 28
+    assert code["reference_check"]["passed"] == 29
+    used = {i.source_row for items in every(tmp_path, lock, "code").values() for i in items}
+    assert "BigCodeBench/10" not in used

@@ -3,12 +3,11 @@
 import json
 import re
 from bisect import bisect_left, bisect_right
-from collections import defaultdict
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from goodenough.data.common import PRIVATE, Draft, Pool, private_detail, rank
+from goodenough.data.common import PRIVATE, Draft, Pool, near_duplicates, private_detail, rank
 from goodenough.grade.extract import grade_extract, quote_problem
 
 CLAUSES = (
@@ -25,9 +24,6 @@ CLAUSES = (
 )
 WINDOW_WORDS = 900
 ROUTER_WORDS = 60
-RUN_WORDS = 8
-SAME_SHARE = 0.5
-"""Two contracts are near duplicates if they share this part of the shorter one's runs of words."""
 
 SENTENCE_END = re.compile(r"[.;:!?][^\w.;:!?]*$")
 
@@ -198,31 +194,10 @@ def _pick(contract: Contract, *, present: bool, private: Sequence[Span]) -> Draf
     return None
 
 
-def _near_duplicates(texts: Sequence[str]) -> set[int]:
-    """Contracts that share half of their runs of eight words with an earlier one that is kept."""
-    kept_with: dict[tuple[str, ...], list[int]] = defaultdict(list)
-    sizes: dict[int, int] = {}
-    dropped = set()
-    for row, text in enumerate(texts):
-        words = text.casefold().split()
-        runs = {tuple(words[i : i + RUN_WORDS]) for i in range(max(1, len(words) - RUN_WORDS + 1))}
-        shared: dict[int, int] = defaultdict(int)
-        for run in runs:
-            for other in kept_with.get(run, ()):
-                shared[other] += 1
-        if any(n >= SAME_SHARE * min(len(runs), sizes[other]) for other, n in shared.items()):
-            dropped.add(row)
-            continue
-        sizes[row] = len(runs)
-        for run in runs:
-            kept_with[run].append(row)
-    return dropped
-
-
 def choose(entries: Sequence[Mapping[str, Any]]) -> Pool[Pair]:
     """The contracts that can give both kinds of item, so that which one is used says nothing."""
     pool: Pool[Pair] = Pool(rows=len(entries))
-    copies = _near_duplicates([entry["paragraphs"][0]["context"] for entry in entries])
+    copies = near_duplicates([entry["paragraphs"][0]["context"] for entry in entries])
     for row, entry in enumerate(entries):
         if row in copies:
             pool.rejected["near_duplicate"] += 1

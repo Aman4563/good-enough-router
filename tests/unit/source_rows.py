@@ -44,7 +44,10 @@ def problem(n: int, **changes: Any) -> dict[str, Any]:
     row = {
         "task_id": f"BigCodeBench/{n}",
         "complete_prompt": "",
-        "instruct_prompt": f"Add {n} to a number.\n```\nimport math\ndef task_func(x):\n```",
+        "instruct_prompt": (
+            f"Add {n} to a number. {' '.join(f'Note{n}n{i}' for i in range(20))}\n"
+            "```\nimport math\ndef task_func(x):\n```"
+        ),
         "canonical_solution": f"    return x + {n}\n",
         "code_prompt": "import math\ndef task_func(x):\n",
         "test": (

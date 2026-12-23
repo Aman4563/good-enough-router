@@ -2,7 +2,8 @@
 
 import hashlib
 import re
-from collections import Counter
+from collections import Counter, defaultdict
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 SEED = 20261222
@@ -23,6 +24,10 @@ KEY = re.compile(
 )
 PRIVATE = (EMAIL, PHONE, KEY)
 
+RUN_WORDS = 8
+SAME_SHARE = 0.5
+"""Two texts are near duplicates if they share this part of the shorter one's runs of words."""
+
 
 def private_detail(text: str) -> bool:
     """Whether the text has something like an email address, a phone number or a secret key."""
@@ -37,6 +42,27 @@ def rank(*key: object) -> int:
     """
     text = "\x1f".join(map(str, (SEED, *key)))
     return int.from_bytes(hashlib.sha256(text.encode()).digest())
+
+
+def near_duplicates(texts: Sequence[str]) -> set[int]:
+    """The texts that share half of their runs of eight words with an earlier one that is kept."""
+    kept_with: dict[tuple[str, ...], list[int]] = defaultdict(list)
+    sizes: dict[int, int] = {}
+    dropped = set()
+    for row, text in enumerate(texts):
+        words = text.casefold().split()
+        runs = {tuple(words[i : i + RUN_WORDS]) for i in range(max(1, len(words) - RUN_WORDS + 1))}
+        shared: dict[int, int] = defaultdict(int)
+        for run in runs:
+            for other in kept_with.get(run, ()):
+                shared[other] += 1
+        if any(n >= SAME_SHARE * min(len(runs), sizes[other]) for other, n in shared.items()):
+            dropped.add(row)
+            continue
+        sizes[row] = len(runs)
+        for run in runs:
+            kept_with[run].append(row)
+    return dropped
 
 
 @dataclass(frozen=True)
