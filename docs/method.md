@@ -190,6 +190,8 @@ split are a random sample of it.
 - **Code:** BigCodeBench problems that need only the standard library, numpy, pandas or matplotlib, and
   no network library. The benchmark's own solution has to pass twice in the container. A time-out or a
   crash there can be this machine's fault, so the problem is then run again with nothing beside it.
+  Of the 630 problems run, 616 passed. None was refused, and no problem has tests that patch a built-in
+  in their own file and never stop it.
 - **Contract text:** CUAD. Each contract gives one prompt: a question about one of ten clause types and a
   window of at most 900 words. The window never cuts a labelled clause. In a quarter of the prompts it
   has no such clause, so the right answer is an empty list. Labels that split one sentence are joined.

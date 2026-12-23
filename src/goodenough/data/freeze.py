@@ -18,6 +18,8 @@ import pyarrow.parquet as pq
 from goodenough.data import code, extract, ood, qa
 from goodenough.data.common import SEED, Draft, Pool, near_duplicates, rank
 from goodenough.data.fetch import CACHE, ROOT, SOURCES, Source, checked
+from goodenough.grade import GRADER_ERROR
+from goodenough.grade.code import REASONS
 from goodenough.model import Item, Split, Workload
 
 LOCK = ROOT / "data.lock.json"
@@ -25,6 +27,10 @@ SIZES: dict[Split, int] = {"train": 120, "dev": 80, "test": 250}
 OOD_SIZE = 200
 ABSENT = 4
 """One extraction item in this many has no such clause in its window."""
+
+FAILURES = (REASONS - {"passed"}) | {"too_much_output", "not_python", "unstable", GRADER_ERROR}
+FAILURES |= {"tests_never_stop_a_patch"}
+"""Every way a reference solution can be dropped. All are listed in the lock file, zeros too."""
 
 Lock = dict[str, Any]
 
@@ -142,11 +148,15 @@ def freeze(
     folder: Path,
     pins: Mapping[str, Source],
     verdicts: Mapping[str, str],
+    box: str,
     *,
     sizes: Mapping[Split, int] = SIZES,
     ood_size: int = OOD_SIZE,
 ) -> Frozen:
-    """Build every split. `verdicts` says how each problem's reference solution did in the box."""
+    """Build every split.
+
+    `verdicts` says how each problem's reference solution did, and `box` in which container.
+    """
     lock: Lock = {
         "seed": SEED,
         "sources": {name: pins[name].model_dump() for name in sorted(pins)},
@@ -198,7 +208,13 @@ def freeze(
         _draw("code", different, sizes),
         reference_check={
             "problems": tried,
-            "passed": len(passed),
+            "box": box,
+            "outcomes": {
+                "passed": len(passed),
+                **{
+                    reason: len(dropped.get(reason, ())) for reason in sorted({*FAILURES, *dropped})
+                },
+            },
             "rejected_rows": dict(sorted(dropped.items())),
             "tests_never_stop_a_patch": {
                 "all_problems": sum(code.never_stops_a_patch(r["test"]) for r in problem_rows),
@@ -239,17 +255,18 @@ def freeze(
 def rebuild(folder: Path, lock: Lock) -> Lock:
     """Do all of it again with the verdicts that the lock file holds, so without Docker."""
     pins = _pins(lock)
-    check = lock["workloads"]["code"]["reference_check"]["rejected_rows"]
+    check = lock["workloads"]["code"]["reference_check"]
+    box = check["box"]
     # A problem that was refused for its tests is recognised again from its tests.
     reasons = {
         row: "tampered" if reason == "tests_never_stop_a_patch" else reason
-        for reason, rows in check.items()
+        for reason, rows in check["rejected_rows"].items()
         for row in rows
     }
     verdicts = {d.source_row: reasons.get(d.source_row, "passed") for d in candidates(folder, pins)}
     splits = lock["workloads"]["qa"]["splits"]
     sizes = {split: splits[split]["count"] for split in get_args(Split)}
-    return freeze(folder, pins, verdicts, sizes=sizes, ood_size=lock["ood"]["count"]).lock
+    return freeze(folder, pins, verdicts, box, sizes=sizes, ood_size=lock["ood"]["count"]).lock
 
 
 def save(lock: Lock, path: Path = LOCK) -> None:

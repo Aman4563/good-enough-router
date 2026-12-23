@@ -34,9 +34,11 @@ def small(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     problems = [problem(n) for n in range(30)]
     pins = write_sources(tmp_path, problems=problems)
 
-    def freeze_small(folder: Path, sources: object, verdicts: Mapping[str, str]) -> freeze.Frozen:
+    def freeze_small(
+        folder: Path, sources: object, verdicts: Mapping[str, str], box: str
+    ) -> freeze.Frozen:
         sizes: dict[freeze.Split, int] = {"train": 8, "dev": 4, "test": 12}
-        return build(tmp_path, pins, verdicts, sizes=sizes, ood_size=10)
+        return build(tmp_path, pins, verdicts, box, sizes=sizes, ood_size=10)
 
     def check(problems: object, log: reference.Log, **options: object) -> int:
         return run(problems, log, grade=passes, **options)  # type: ignore[arg-type]

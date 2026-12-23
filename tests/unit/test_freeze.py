@@ -24,7 +24,7 @@ def pins(tmp_path: Path) -> dict[str, Source]:
 
 def build(folder: Path, pins: dict[str, Source], verdicts: dict[str, str] | None = None) -> Frozen:
     passed = {f"BigCodeBench/{n}": "passed" for n in range(30)}
-    return freeze(folder, pins, passed | (verdicts or {}), sizes=SIZES, ood_size=10)
+    return freeze(folder, pins, passed | (verdicts or {}), "box 1", sizes=SIZES, ood_size=10)
 
 
 def every(folder: Path, lock: dict[str, Any], workload: Workload) -> dict[Split, list[Item]]:
@@ -124,7 +124,7 @@ def test_too_few_rows_is_an_error(tmp_path: Path) -> None:
 
 def test_a_problem_without_a_verdict_is_an_error(tmp_path: Path, pins: dict[str, Source]) -> None:
     with pytest.raises(ValueError, match="BigCodeBench/0"):
-        freeze(tmp_path, pins, {}, sizes=SIZES, ood_size=10)
+        freeze(tmp_path, pins, {}, "box 1", sizes=SIZES, ood_size=10)
 
 
 def test_counts_add_up_and_hold_no_text(tmp_path: Path) -> None:
@@ -148,6 +148,15 @@ def test_counts_add_up_and_hold_no_text(tmp_path: Path) -> None:
         "tampered": ["BigCodeBench/9"],
         "timeout": ["BigCodeBench/4"],
     }
+    assert found["code"]["reference_check"]["box"] == "box 1"
+    outcomes = found["code"]["reference_check"]["outcomes"]
+    assert {reason: count for reason, count in outcomes.items() if count} == {
+        "passed": 28,
+        "tampered": 1,
+        "timeout": 1,
+    }
+    # Zeros are listed, so that nobody has to wonder whether a refusal was left out.
+    assert {"grader_error", "left_running", "crash", "unstable"} <= outcomes.keys()
     assert found["extract"]["rejected"] == {"near_duplicate": 1}
     text = json.dumps(lock)
     for secret in ("mills", "CONTRACT", "governed", "def ", "Add ", "story", "m0001"):
@@ -181,6 +190,6 @@ def test_near_duplicate_problems_count_once(tmp_path: Path) -> None:
     code = lock["workloads"]["code"]
     assert code["rejected"] == {"near_duplicate": 1, "reference_timeout": 1}
     assert code["eligible"] == 28
-    assert code["reference_check"]["passed"] == 29
+    assert code["reference_check"]["outcomes"]["passed"] == 29
     used = {i.source_row for items in every(tmp_path, lock, "code").values() for i in items}
     assert "BigCodeBench/10" not in used

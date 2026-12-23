@@ -58,7 +58,7 @@ def data_freeze(
     if left:
         typer.echo(f"{left} problems still to run. Run this again to go on.", err=True)
         raise typer.Exit(UNFINISHED)
-    built = freeze.freeze(fetch.CACHE, fetch.SOURCES, log.verdicts(problems))
+    built = freeze.freeze(fetch.CACHE, fetch.SOURCES, log.verdicts(problems), log.box)
     freeze.save(built.lock)
     _show_counts(built.lock)
 
