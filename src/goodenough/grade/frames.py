@@ -131,7 +131,7 @@ class _Source:
                 if self.code_fact(node):
                     found.append(node)
             elif isinstance(node, ast.Call) and not node.keywords:
-                function = readers.get(ast.unparse(node.func), "")
+                function = readers.get(_dotted(node.func), "")
                 zero = function == "_getframe" and [_constant(a) for a in node.args] == [0]
                 if not function or (node.args and not zero):
                     continue
@@ -155,13 +155,29 @@ def _mentions_frame(node: ast.AST) -> bool:
     return False
 
 
+def _dotted(node: ast.AST) -> str:
+    """The text of `name` or `name.attribute`, and nothing for anything longer."""
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+        return f"{node.value.id}.{node.attr}"
+    return ""
+
+
 def _constant(node: ast.AST) -> object:
     return node.value if isinstance(node, ast.Constant) else None
 
 
 def harmless_reads(code: str) -> list[Position]:
-    """Where the code, which must parse, reads a frame or a code object harmlessly."""
+    """Where the code, which must parse, reads a frame or a code object harmlessly.
+
+    Nowhere if the code is nested too deeply to look through, so that every such read is refused.
+    """
+    try:
+        found = _Source(ast.parse(code)).harmless()
+    except RecursionError:
+        return []
     return [
         (node.lineno, node.col_offset, node.end_lineno or 0, node.end_col_offset or 0)
-        for node in _Source(ast.parse(code)).harmless()
+        for node in found
     ]

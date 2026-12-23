@@ -13,10 +13,10 @@ import secrets
 import symtable
 import warnings
 from collections.abc import Mapping
-from concurrent.futures import FIRST_EXCEPTION, ThreadPoolExecutor, wait
+from concurrent.futures import FIRST_EXCEPTION, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass
 
-from goodenough.grade import Grade
+from goodenough.grade import GRADER_ERROR, Grade
 from goodenough.grade.frames import harmless_reads
 from goodenough.grade.sandbox import IMAGE_FOLDER, MAX_BOXES, SandboxError, check_docker, run_box
 
@@ -29,7 +29,8 @@ ENTRY_POINT = "task_func"
 """What the benchmark calls the function under test."""
 
 FENCE = re.compile(
-    r"^(?P<indent>[ \t]*)(?P<ticks>`{3,})[ \t]*(?P<language>[^\s`]*)[^\n`]*\n"
+    # A + after a repeat stops it from giving characters back, which would take quadratic time.
+    r"^(?P<indent>[ \t]*+)(?P<ticks>`{3,}+)[ \t]*+(?P<language>[^\s`]*+)[^\n`]*+\n"
     r"(?P<code>.*?)(?:^[ \t]*(?P=ticks)`*[ \t]*$|\Z)",
     re.MULTILINE | re.DOTALL,
 )
@@ -59,10 +60,27 @@ def defined(tree: ast.Module) -> set[str]:
     return names
 
 
+def outlined(tree: ast.Module, name: str) -> bool:
+    """Whether a function is given without a body: only `...`, `pass` or a docstring."""
+    found = [node for node in tree.body if getattr(node, "name", "") == name]
+    if not found or not isinstance(found[-1], ast.FunctionDef | ast.AsyncFunctionDef):
+        return False
+    return all(
+        isinstance(item, ast.Pass)
+        or (
+            isinstance(item, ast.Expr)
+            and isinstance(item.value, ast.Constant)
+            and (item.value.value is ... or isinstance(item.value.value, str))
+        )
+        for item in found[-1].body
+    )
+
+
 def read_code(output: str, entry_point: str = ENTRY_POINT) -> str:
     """The last block that defines the function asked for, so an example after it does no harm.
 
-    If none does: the last Python block, else the last with no language, else the whole output.
+    A block that only outlines the function counts if no other block defines it. If none does: the
+    last Python block, else the last with no language, else the whole output.
     """
     text = output.replace("\r\n", "\n")
     blocks: list[tuple[str, str]] = [
@@ -71,10 +89,15 @@ def read_code(output: str, entry_point: str = ENTRY_POINT) -> str:
         for found in FENCE.finditer(text)
     ]
     blocks = [(language, code) for language, code in blocks if language in {"", *PYTHON}]
+    outline = ""
     for _, code in reversed(blocks):
         tree = parse(code)
         if tree and entry_point in defined(tree):
-            return code
+            if not outlined(tree, entry_point):
+                return code
+            outline = outline or code
+    if outline:
+        return outline
     python = [code for language, code in blocks if language]
     choices: list[str] = python or [code for _, code in blocks] or [text]
     return choices[-1]
@@ -143,6 +166,14 @@ class GradingStopped(SandboxError):
         self.grades = grades
 
 
+class GradingInterrupted(KeyboardInterrupt):
+    """Ctrl-C was pressed. `grades` holds what was finished before that."""
+
+    def __init__(self, grades: dict[str, Grade]) -> None:
+        super().__init__("grading was interrupted")
+        self.grades = grades
+
+
 def _grade_one(code: str, tests: str, limit_s: float) -> Grade:
     file = read_tests(tests)
     # Two tokens, so that the line printed before the answer runs gives nothing away.
@@ -188,39 +219,45 @@ def grade_code(
 ) -> dict[str, Grade]:
     """Grade answers by ID. Each value is the model's output and the source of its tests.
 
-    Raises `GradingStopped` if Docker fails, because that says nothing about an answer. It carries
-    the grades that were finished, and answers not yet started are left out.
+    If the grader itself fails on an answer, that answer gets `grader_error` and the rest go on.
+    Raises `GradingStopped` if Docker fails, because that says nothing about an answer, and
+    `GradingInterrupted` on Ctrl-C. Both carry the grades that were finished.
     """
-    grades: dict[str, Grade] = {}
-    code: dict[str, str] = {}
-    for key, (output, tests) in outputs.items():
+    for key, (_, tests) in outputs.items():
         if read_tests(tests).count == 0:
             raise ValueError(f"{key}: no tests in the test file")
-        code[key] = read_code(output)
-        if not code[key].strip() or parse(code[key]) is None:
-            grades[key] = _failed("not_python")
+
+    def grade(output: str, tests: str) -> Grade:
+        try:
+            code = read_code(output)
+            if not code.strip() or parse(code) is None:
+                return _failed("not_python")
+            return _grade_one(code, tests, limit_s)
+        except SandboxError:
+            raise
+        except Exception as error:
+            detail = f"{type(error).__name__}: {error}"
+            return Grade(passed=None, score=None, reason=GRADER_ERROR, detail=detail)
+
+    waiting: dict[str, Future[Grade]] = {}
+
+    def finished() -> dict[str, Grade]:
+        done = {k: f for k, f in waiting.items() if f.done() and not f.cancelled()}
+        return {key: future.result() for key, future in done.items() if not future.exception()}
+
     pool = ThreadPoolExecutor(MAX_BOXES)
-    waiting = {
-        key: pool.submit(_grade_one, code[key], outputs[key][1], limit_s)
-        for key in outputs
-        if key not in grades
-    }
     try:
+        for key, item in outputs.items():
+            waiting[key] = pool.submit(grade, *item)
         # Stops at the first failure. Boxes that are already running still finish.
         wait(waiting.values(), return_when=FIRST_EXCEPTION)
-    finally:
         pool.shutdown(cancel_futures=True)
-    failure: BaseException | None = None
-    for key, future in waiting.items():
-        if future.cancelled():
-            continue
-        if error := future.exception():
-            failure = failure or error
-        else:
-            grades[key] = future.result()
-    if failure and not isinstance(failure, SandboxError):
-        raise failure
-    grades = {key: grades[key] for key in outputs if key in grades}
-    if failure:
-        raise GradingStopped(str(failure), grades) from failure
-    return grades
+    except KeyboardInterrupt:
+        # Ctrl-C reaches Docker's client too, so what a running box says from here on means nothing.
+        grades = finished()
+        pool.shutdown(wait=False, cancel_futures=True)
+        raise GradingInterrupted(grades) from None
+    errors = [f.exception() for f in waiting.values() if not f.cancelled() and f.exception()]
+    if errors:
+        raise GradingStopped(str(errors[0]), finished()) from errors[0]
+    return finished()

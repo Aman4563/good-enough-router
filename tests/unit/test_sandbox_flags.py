@@ -175,7 +175,7 @@ def test_finished_grades_are_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     monkeypatch.setattr(code, "MAX_BOXES", 1)
     items = {name: ("x = 1", UNIT_TESTS) for name in "abcd"}
     with pytest.raises(GradingStopped) as stopped:
-        grade_code(items | {"e": ("not valid python", UNIT_TESTS)})
+        grade_code({"e": ("not valid python", UNIT_TESTS)} | items)
     grades = stopped.value.grades
     assert {name: grade.reason for name, grade in grades.items()} == {
         "a": "passed",
