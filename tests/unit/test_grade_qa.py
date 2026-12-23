@@ -90,6 +90,11 @@ def test_qa_reads_fairly(answer: str, gold: str) -> None:
         ("Paris\nParis is the capital of France.", "Paris"),
         ("\n\n  Paris\n\nI hope this helps!", "Paris"),
         ("C++", "C++"),
+        ("Spider-Man", "Spider Man"),
+        ("Spider-Man", "Spiderman"),
+        ("non fiction book", "non-fiction book"),
+        ("1st Baron Foo of Bar", "first Baron Foo of Bar"),
+        ("Third Baron Foo of Bar", "3rd Baron Foo of Bar"),
         ("\uff30aris", "Paris"),
         ("Zu\u0308rich", "Z\u00fcrich"),
     ],
@@ -109,6 +114,13 @@ def test_same_answer_written_differently(answer: str, gold: str) -> None:
         ("Super Bowl 50 1999", "Super Bowl 50"),
         ("16 March 1990", "March 1990"),
         ("2013 to 1986", "1986 to 2013"),
+        ("non-fiction book", "fiction book"),
+        ("anti-war film", "war film"),
+        ("co-founder of Apple", "founder of Apple"),
+        ("half-brother of Napoleon", "brother of Napoleon"),
+        ("fiction book", "non-fiction book"),
+        ("2nd Baron Foo of Bar", "first Baron Foo of Bar"),
+        ("1st Baron Foo of Bar", "second Baron Foo of Bar"),
     ],
 )
 def test_different_answers_that_look_alike(answer: str, gold: str) -> None:
@@ -137,6 +149,15 @@ def test_wrong_answers_that_pass(answer: str, gold: str) -> None:
     """Not wanted, but what an F1 of 0.8 allows. docs/method.md lists them; `exact` is False."""
     grade = grade_qa(f"Answer: {answer}", gold)
     assert grade.passed and grade.exact is False
+
+
+@pytest.mark.parametrize(
+    ("answer", "gold"),
+    [("Paris, France", "Paris"), ("two", "2"), ("Zurich", "Z\u00fcrich"), ("Smith", "John Smith")],
+)
+def test_right_answers_that_fail(answer: str, gold: str) -> None:
+    """Too strict, but kept. docs/method.md lists them."""
+    assert not grade_qa(f"Answer: {answer}", gold).passed
 
 
 def test_score_is_token_f1() -> None:

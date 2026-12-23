@@ -1,5 +1,7 @@
 """Reading code out of an answer, and what the grader learns from a test file. Nothing is run."""
 
+import time
+
 import pytest
 
 from goodenough.grade.code import grade_code, read_code, read_tests
@@ -47,6 +49,29 @@ class Other:
 )
 def test_read_code(output: str, code: str) -> None:
     assert read_code(output) == code
+
+
+@pytest.mark.parametrize(
+    "body", ["...", "pass", '"""Square it."""', '"""Square it."""\n    ...', "'x'; pass"]
+)
+def test_an_outline_after_the_answer_is_skipped(body: str) -> None:
+    outline = f"def task_func(n):\n    {body}\n"
+    both = f"```python\n{SOLUTION}```\nIts outline:\n```python\n{outline}```"
+    assert read_code(both) == SOLUTION
+    # With nothing better, the outline is the answer.
+    assert read_code(f"```python\n{outline}```\n```python\nx = 1\n```") == outline
+
+
+def test_a_short_answer_is_not_an_outline() -> None:
+    for real in ("def task_func(n): return\n", "task_func = max\n", "class task_func: pass\n"):
+        assert read_code(f"```python\n{SOLUTION}```\n```python\n{real}```") == real
+
+
+@pytest.mark.parametrize("filler", [" ", "a", "`", " a", "\n"])
+def test_a_broken_fence_takes_no_time(filler: str) -> None:
+    start = time.perf_counter()
+    read_code("```" + filler * 100_000 + "x`")
+    assert time.perf_counter() - start < 2
 
 
 def test_read_tests() -> None:

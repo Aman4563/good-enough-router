@@ -1,9 +1,10 @@
 import json
+import time
 from pathlib import Path
 
 import pytest
 
-from goodenough.grade.extract import grade_extract
+from goodenough.grade.extract import grade_extract, read_spans
 
 GOLDEN = Path(__file__).resolve().parents[1] / "fixtures/golden/extract.jsonl"
 WINDOW = (
@@ -80,6 +81,37 @@ def test_extract_cases(output: str, gold: list[str], passed: bool, reason: str) 
 def test_extract_tricks(output: str, gold: list[str], reason: str) -> None:
     grade = grade_extract(output, WINDOW, gold)
     assert (grade.passed, grade.reason) == (False, reason)
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        "```json" + "\n" * 100_000 + "x",
+        "```json" + " " * 100_000 + "x```",
+        "```json\n{" + "\n" * 100_000 + "``` x",
+        "```" * 100_000,
+        "```" * 100_000 + "x",
+        "\n" * 100_000 + "x",
+        spans("a " * 50_000 + "b"),
+        spans("a" * 50_000),
+        spans("." * 100_000),
+        spans(*["a"] * 20_000),
+    ],
+)
+def test_no_reply_takes_long(output: str) -> None:
+    start = time.perf_counter()
+    assert not grade_extract(output, "a " * 100_000 + "a" * 100_000, ["a c d"]).passed
+    assert time.perf_counter() - start < 2
+
+
+@pytest.mark.parametrize("fence", ["``", "```", "````", "`````", "```json", "```json```x"])
+def test_part_of_a_fence_is_not_json(fence: str) -> None:
+    assert read_spans(fence) is None
+
+
+def test_a_quote_may_start_inside_a_word_and_again_outside() -> None:
+    assert grade_extract(spans("due"), "undue, overdue, due.", ["due"]).passed
+    assert not grade_extract(spans("due"), "undue, overdue, dues.", ["due"]).passed
 
 
 def test_matching_is_the_best_one_to_one() -> None:

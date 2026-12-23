@@ -1,8 +1,10 @@
 """The container command and how its outcome is read. A stand-in `docker` script replaces Docker."""
 
 import io
+import signal
 import sys
 import tarfile
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from itertools import accumulate
@@ -10,8 +12,8 @@ from pathlib import Path
 
 import pytest
 
-from goodenough.grade import code, sandbox
-from goodenough.grade.code import GradingStopped, grade_code
+from goodenough.grade import Grade, code, sandbox
+from goodenough.grade.code import GradingInterrupted, GradingStopped, grade_code
 from goodenough.grade.sandbox import OUTPUT_CAP, SandboxError, docker_command, pack, run_box
 
 
@@ -180,6 +182,54 @@ def test_finished_grades_are_kept(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
         "b": "passed",
         "e": "not_python",
     }
+
+
+ITEMS = {name: ("x = 1", UNIT_TESTS) for name in "abcd"}
+PASSED = Grade(passed=True, score=1.0, reason="passed")
+
+
+@pytest.mark.parametrize("step", ["read_code", "harmless_reads"])
+def test_an_error_on_one_answer_does_not_stop_the_others(
+    step: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake_docker(tmp_path, monkeypatch, box_says("{job[token]} passed"))
+    real = getattr(code, step)
+
+    def odd(text: str) -> object:
+        if "odd" in text:
+            raise RecursionError("too deep")
+        return real(text)
+
+    monkeypatch.setattr(code, step, odd)
+    grades = grade_code(ITEMS | {"b": ("odd = 1", UNIT_TESTS)})
+    assert list(grades) == list("abcd")
+    # Neither right nor wrong, so a mean over the answers can't take it for either.
+    odd_one = grades.pop("b")
+    assert (odd_one.passed, odd_one.score, odd_one.reason) == (None, None, "grader_error")
+    assert "too deep" in odd_one.detail
+    assert all(grade.passed for grade in grades.values())
+
+
+def test_ctrl_c_stops_the_run_and_keeps_finished_grades(monkeypatch: pytest.MonkeyPatch) -> None:
+    started, release = [], threading.Event()
+
+    def grade_one(*_: object) -> Grade:
+        started.append(1)
+        if len(started) == 3:
+            signal.pthread_kill(threading.main_thread().ident or 0, signal.SIGINT)
+            release.wait(10)
+        return PASSED
+
+    monkeypatch.setattr(code, "_grade_one", grade_one)
+    monkeypatch.setattr(code, "MAX_BOXES", 1)
+    try:
+        with pytest.raises(KeyboardInterrupt) as stopped:
+            grade_code(ITEMS)
+    finally:
+        release.set()
+    assert isinstance(stopped.value, GradingInterrupted)
+    assert stopped.value.grades == {"a": PASSED, "b": PASSED}
+    assert len(started) == 3
 
 
 def test_at_most_two_boxes_at_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
