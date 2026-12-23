@@ -43,6 +43,7 @@ def test_fetch_asks_for_the_pinned_revision(tmp_path: Path) -> None:
     assert str(seen[0].url) == (
         f"https://huggingface.co/datasets/example/rows/resolve/{'a' * 40}/data/rows.bin"
     )
+    assert seen[0].headers["user-agent"].startswith("python-httpx/")
     assert [path.name for path in tmp_path.iterdir()] == ["rows.bin"]
 
 

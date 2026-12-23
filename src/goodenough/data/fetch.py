@@ -125,7 +125,7 @@ def _download(source: Source, part: Path, client: httpx.Client) -> None:
     have = part.stat().st_size if part.exists() else 0
     if have >= source.size:
         return
-    headers = {"User-Agent": "good-enough-router", "Accept-Encoding": "identity"}
+    headers = {"Accept-Encoding": "identity"}
     if have:
         headers["Range"] = f"bytes={have}-"
     with client.stream("GET", source.url, headers=headers, follow_redirects=True) as response:

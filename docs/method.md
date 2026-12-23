@@ -197,8 +197,9 @@ split are a random sample of it.
   has no such clause, so the right answer is an empty list. Labels that split one sentence are joined.
 - **Unfamiliar input:** 200 English chat prompts from OASST2. No model answers them.
 
-Rows with something like an email address, a phone number or a secret key are left out. So is the later
-of two problems or contracts that share half of their runs of eight words.
+Rows with something like an email address, a phone number or a secret key are left out. For a contract only
+the window counts: it is placed where there are none. The filter doesn't look for names or postal addresses,
+and contracts have both. Also left out is the later of two problems or contracts that share half of their runs of eight words.
 
 **Limits.** The labels are the sources' own. In the items we read, some HotpotQA questions are oddly
 worded or misspelt, and a CUAD window without a label can still have text close to the question. Both count
