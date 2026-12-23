@@ -10,6 +10,8 @@ of the other two differs from P0 in one way:
 An extraction reply is bare JSON, so it never has an explanation, and P1 can change little there.
 The examples are original text about invented places, people and companies, so they give away
 nothing about a benchmark.
+
+The model tags are the long ones, because each offers a single build. See docs/DATA_TERMS.md.
 """
 
 from goodenough.model import Config, Item, PromptStyle, Workload
@@ -29,13 +31,13 @@ def _config(level: str, model: str, prompt: PromptStyle, *, think: bool = False)
 
 
 CONFIGS: tuple[Config, ...] = (
-    _config("L1", "qwen3.5:4b", "P0"),
-    _config("L1", "qwen3.5:4b", "P1"),
-    _config("L1", "qwen3.5:4b", "P0", think=True),
-    _config("L2", "qwen3.5:9b", "P0"),
-    _config("L2", "qwen3.5:9b", "P2"),
-    _config("L2", "qwen3.5:9b", "P0", think=True),
-    _config("L3", "gemma4:e4b", "P0"),
+    _config("L1", "qwen3.5:4b-q4_K_M", "P0"),
+    _config("L1", "qwen3.5:4b-q4_K_M", "P1"),
+    _config("L1", "qwen3.5:4b-q4_K_M", "P0", think=True),
+    _config("L2", "qwen3.5:9b-q4_K_M", "P0"),
+    _config("L2", "qwen3.5:9b-q4_K_M", "P2"),
+    _config("L2", "qwen3.5:9b-q4_K_M", "P0", think=True),
+    _config("L3", "gemma4:e4b-it-q4_K_M", "P0"),
 )
 
 INCUMBENT = "L2·think·P0"

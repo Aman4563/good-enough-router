@@ -42,7 +42,7 @@ so we don't serve it.
 A model tag can move, and each of these three offers two builds, `llamacpp` and `mlx`, with different
 files. We will use the `llamacpp` builds and pin each one by its full digest when it is downloaded. On
 2026-12-22 the public model pages listed them as follows. The longer tag had the same ID as the
-`llamacpp` build and offered no other build.
+`llamacpp` build and offered no other build, so the configurations use the longer tags.
 
 | Tag | Longer tag | ID of the `llamacpp` build | Size |
 |---|---|---|---|
