@@ -254,7 +254,7 @@ def test_letters_that_grow_in_lower_case_do_not_shift_the_place() -> None:
     assert not grade_extract(_spans(f"{MADE} {NEXT}".lower()), window, ["May 2, 2019"]).passed
 
 
-@pytest.mark.parametrize(("words", "passed"), [(110, True), (111, False)])
+@pytest.mark.parametrize(("words", "passed"), [(150, True), (151, False)])
 def test_the_longest_text_that_counts_as_a_sentence(words: int, passed: bool) -> None:
     text = "May 2, 2019 " + " ".join(f"mill{i}" for i in range(words - 3))
     assert grade_extract(_spans(text), text, ["May 2, 2019"]).passed is passed

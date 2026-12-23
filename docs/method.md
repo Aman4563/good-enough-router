@@ -57,7 +57,8 @@ fence, and the key may be in any case. Line breaks inside a string don't have to
 - Spans are paired one-to-one with the reference spans. A pair must share at least half of all the
   words in either. The F1 over spans must be at least 2/3.
 - A reference span of at most five words, usually a date, also pairs with a quote that contains it and
-  stays within one sentence, of at most 150 words. A quote that runs into a second sentence doesn't.
+  stays within one sentence, of at most 150 words. A quote that runs into a second sentence doesn't. The
+  contract decides where sentences end, so the case and spacing of the quote make no difference.
 - If the reference has no spans, only an empty list passes.
 
 **Strict:** any text around the JSON, a second key, or a straight quote typed as a curly one fails, and
@@ -248,7 +249,12 @@ was refused, and no problem has tests that patch a built-in in their own file an
 - **Some windows may have the clause after all.** We searched the 50 train and development windows that
   should have none for words typical of the clause, and read what was found. Two or three have text that
   could be meant, such as what happens after the contract ends, which the source didn't label. Finding it
-  counts as wrong.
+  counts as wrong. In the test items the same keyword search found about 4 such windows of 62 (6%), and
+  6 at most. A search for words can miss unusual wording. The items stay as they are, and the results
+  will be shown with and without these windows.
+- **A long quote can still pass for a short span.** In tables and lists there may be no full stop to
+  show where a sentence ends. For 4 of the 31 train and development items with a short span, some run of
+  145 words around the answer passes. For the 22 test items, none does.
 - **Some coding tests check things the prompt doesn't ask for,** such as an exact message or title. An answer
   can do what was asked and fail.
 - **These don't hit every setup alike.** One that quotes more, or guesses what a test wants, can gain or lose.

@@ -2,6 +2,7 @@
 
 import json
 import re
+from bisect import bisect_right
 from collections.abc import Sequence
 
 from goodenough.grade import Grade
@@ -105,23 +106,58 @@ def sentence_starts(text: str) -> list[int]:
     return found
 
 
-def _in_one_sentence(span: str, gold: str) -> bool:
+class _Window:
+    """The contract text, to look up where a quote is and where its sentences start."""
+
+    def __init__(self, text: str) -> None:
+        self.starts = sentence_starts(text)
+        # The same as `_squash(text)`, with the place in the text that each character comes from.
+        squashed: list[str] = []
+        self.places: list[int] = []
+        for at, char in enumerate(text):
+            if not char.isspace():
+                folded = char.casefold()
+            elif squashed and squashed[-1] != " ":
+                folded = " "
+            else:
+                continue
+            squashed += folded
+            self.places += [at] * len(folded)
+        self.squashed = "".join(squashed)
+
+    def one_sentence(self, quote: str) -> bool:
+        """Whether some place where the quote is has no new sentence inside it.
+
+        The contract decides where sentences end, not the quote, whose case and spacing may differ.
+        """
+        wanted = _squash(quote)
+        at = self.squashed.find(wanted)
+        while at >= 0:
+            first, last = self.places[at], self.places[at + len(wanted) - 1]
+            if bisect_right(self.starts, first) == bisect_right(self.starts, last):
+                return True
+            at = self.squashed.find(wanted, at + 1)
+        return False
+
+
+def _in_one_sentence(span: str, gold: str, window: _Window) -> bool:
     """Whether the span is one sentence, or a part of one, that holds a short reference span."""
     return (
         len(gold.split()) <= SHORT_WORDS
         and len(span.split()) <= SENTENCE_WORDS
         and _quoted(_squash(gold), _squash(span))
-        and not sentence_starts(span.strip())
+        and window.one_sentence(span)
     )
 
 
-def _matches(spans: Sequence[str], gold: Sequence[str]) -> int:
+def _matches(spans: Sequence[str], gold: Sequence[str], window: str) -> int:
     """The most spans that can be paired one-to-one with references that they match.
 
     They match if they share half of the words, or if the reference is short and the span is one
     sentence that holds it.
     """
     wanted = [_words(text) for text in gold]
+    text = _Window(window)
     fits = []
     for span in spans:
         given = _words(span)
@@ -129,7 +165,7 @@ def _matches(spans: Sequence[str], gold: Sequence[str]) -> int:
             [
                 j
                 for j, g in enumerate(wanted)
-                if 2 * len(given & g) >= len(given | g) or _in_one_sentence(span, gold[j])
+                if 2 * len(given & g) >= len(given | g) or _in_one_sentence(span, gold[j], text)
             ]
         )
     owner: dict[int, int] = {}
@@ -157,7 +193,7 @@ def grade_extract(output: str, window: str, gold: Sequence[str]) -> Grade:
     total = len(spans) + len(gold)
     if total == 0:
         return Grade(passed=True, score=1.0, reason="match")
-    found = _matches(spans, gold)
+    found = _matches(spans, gold, window)
     # Whole numbers, so that exactly 2/3 passes: 2 * found / total >= 2/3.
     passed = 3 * found >= total
     return Grade(passed=passed, score=2 * found / total, reason="match" if passed else "different")
