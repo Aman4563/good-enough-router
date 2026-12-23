@@ -130,9 +130,7 @@ so both can be read and **the counts can be forged**. These ways win, and a test
 - the same from a signal handler, which Python hands the stack, or from an object that imitates an accepted
   read of its own frame and hides the name it uses;
 - reading an expected value that the tests keep as a class attribute, such as `TestCases.expected`;
-- a thread that replaces an assertion and puts it back between two checks;
-- a patch of a built-in that the code starts outside a call, for example in a generator, and never stops. It
-  looks like one that the tests started.
+- a thread that replaces an assertion or a built-in and puts it back between two checks.
 
 Writing to memory through `ctypes` wins too, and has no test here. So should an object equal to everything
 hidden where the search doesn't look, such as in a slot, in an iterator or past the 10,000th item.
@@ -151,6 +149,7 @@ in, because the grader can't tell the two apart:
 | Defines its own version of a built-in that the tests use, such as `open` | The tests would use that version |
 | Uses `inspect.trace()`, even for its own error | It gives frames, which lead to the caller |
 | Uses `trace`, `profile`, `sys.settrace` or `sys.setprofile`, even `sys.setprofile(None)`. `cProfile` is fine | They are handed every stack frame |
+| Is tested by tests that use a built-in, patch it in their own file, as in `patch(f"{__name__}.print")`, and never stop the patch | The code could have made that change itself. Here every setup's answers to that problem are refused |
 | Calls `gc.get_objects()`, even only to count them | The tests are among them |
 | Replaces a function in `builtins`, for example `builtins.print = functools.partial(print, flush=True)` | The tests use it too |
 | Leaves anything running after loading: a thread, a `ThreadPoolExecutor` that has been used and not closed, a `multiprocessing.Manager` | It could be waiting for the tests. A pool thread without work looks the same as one between two jobs |

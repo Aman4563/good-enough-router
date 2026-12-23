@@ -386,7 +386,6 @@ class Watch:
     def __init__(self, modules: list[str]) -> None:
         case = unittest.case
         self.running = False
-        self.active = vars(unittest.mock)["_patch"]._active_patches
         self.shared: tuple[Any, tuple[str, ...]] = ({}.get, ())
         self.at_start: list[object] = []
         self.test: unittest.TestCase | None = None
@@ -444,12 +443,10 @@ class Watch:
         """Whether a test ends with other built-in names than it started with.
 
         The answer can change them outside a call, as from a thread. A patch that the test started
-        and never stopped is still listed as active.
+        and never stopped counts too, because the answer could make its own look the same.
         """
         get, keys = self.shared
-        now = map(get, keys)
-        changed = {k for k, a, b in zip(keys, self.at_start, now, strict=True) if a is not b}
-        return bool(changed) and not changed <= {patch.attribute for patch in self.active}
+        return not all(map(operator.is_, map(get, keys), self.at_start))
 
     def add_class(self, tests: type) -> None:
         self.keep(vars(tests), [n for n, v in vars(tests).items() if callable(v)])
