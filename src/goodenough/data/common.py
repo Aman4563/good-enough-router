@@ -10,7 +10,8 @@ SEED = 20261222
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 PHONE = re.compile(
     r"(?<![\w.-])(?:\+?\d{1,3}[ .-]?)?(?:\(\d{3}\)\s?[ .-]?|\d{3}[ .-])\d{3}[ .-]\d{4}(?![\w-])"
-    r"|(?<!\w)\+\d{1,3}(?:[ .-]?\(?\d{1,4}\)?){2,5}(?!\w)"
+    # An international number has at least eight digits. Fewer is a change, such as +10.8%.
+    r"|(?<!\w)\+(?:[ ().-]{0,2}\d){8}"
     r"|\b(?:tel|telephone|phone|fax|facsimile|mobile)\b\W{0,8}(?:(?:no|number)\b\W{0,5})?"
     r"\+?\(?\d[\d ().-]{5,}\d",
     re.IGNORECASE,

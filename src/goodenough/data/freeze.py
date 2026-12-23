@@ -7,11 +7,12 @@ downloaded source and compared with its hash each time it is loaded.
 import hashlib
 import json
 from collections import Counter
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, get_args
 
+import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from goodenough.data import code, extract, ood, qa
@@ -24,7 +25,6 @@ SIZES: dict[Split, int] = {"train": 120, "dev": 80, "test": 250}
 OOD_SIZE = 200
 ABSENT = 4
 """One extraction item in this many has no such clause in its window."""
-SOURCE_OF: dict[Workload, str] = {"qa": "hotpotqa", "code": "bigcodebench", "extract": "cuad"}
 
 Lock = dict[str, Any]
 
@@ -39,13 +39,18 @@ class Frozen:
     items: dict[Workload, dict[Split, list[Item]]]
 
 
-def _rows(name: str, folder: Path, pins: Mapping[str, Source]) -> list[dict[str, Any]]:
+def _rows(
+    name: str, folder: Path, pins: Mapping[str, Source], only: Mapping[str, Sequence[str]] = {}
+) -> list[dict[str, Any]]:
+    """The rows of a source, or only those with certain values in a column, to save memory."""
     path = checked(pins[name], folder)
     if path.suffix == ".json":
         rows: list[dict[str, Any]] = json.loads(path.read_bytes())["data"]
         return rows
-    # Memory mapping is off, so that a file changed while it is read can't slip past the check.
-    return list(pq.read_table(path, memory_map=False).to_pylist())
+    table = pq.read_table(path)
+    for column, values in only.items():
+        table = table.filter(pc.field(column).isin(values))
+    return list(table.to_pylist())
 
 
 def _sha256(value: object) -> str:
@@ -261,18 +266,24 @@ def _pins(lock: Lock) -> dict[str, Source]:
     return {name: Source.model_validate(pin) for name, pin in lock["sources"].items()}
 
 
-def _makers(workload: Workload, rows: Sequence[dict[str, Any]]) -> Callable[[str], Draft]:
-    """How to build the item of one source row, as named in the lock file."""
+def _drafts(
+    workload: Workload, names: Sequence[str], folder: Path, pins: Mapping[str, Source]
+) -> list[Draft]:
+    """Build the items of certain source rows, as named in the lock file."""
     if workload == "extract":
-
-        def window(name: str) -> Draft:
-            number, clause, start = name.split("/")
-            return extract.make(extract.read(int(number), rows[int(number)]), clause, int(start))
-
-        return window
-    module, key = (qa, "id") if workload == "qa" else (code, "task_id")
-    by_name = {row[key]: row for row in rows}
-    return lambda name: module.make(by_name[name])
+        contracts = _rows("cuad", folder, pins)
+        parts = [name.split("/") for name in names]
+        return [
+            extract.make(extract.read(int(row), contracts[int(row)]), clause, int(start))
+            for row, clause, start in parts
+        ]
+    if workload == "qa":
+        questions = _rows("hotpotqa", folder, pins, {"id": names})
+        found = {row["id"]: qa.make(row) for row in questions}
+    else:
+        problems = _rows("bigcodebench", folder, pins, {"task_id": names})
+        found = {row["task_id"]: code.make(row) for row in problems}
+    return [found[name] for name in names]
 
 
 def load_items(
@@ -285,8 +296,9 @@ def load_items(
     """
     lock = read_lock() if lock is None else lock
     entry = lock["workloads"][workload]["splits"][split]
-    make = _makers(workload, _rows(SOURCE_OF[workload], folder, _pins(lock)))
-    items = [_item(workload, split, make(line["source_row"])) for line in entry["items"]]
+    names = [line["source_row"] for line in entry["items"]]
+    drafts = _drafts(workload, names, folder, _pins(lock))
+    items = [_item(workload, split, draft) for draft in drafts]
     for item, line in zip(items, entry["items"], strict=True):
         if item.id != line["id"] or item_hash(item) != line["sha256"]:
             raise NotFrozen(f"{workload} {split}: {line['id']} isn't the item that was frozen")

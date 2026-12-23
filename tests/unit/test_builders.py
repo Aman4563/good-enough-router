@@ -44,6 +44,9 @@ def test_private_details_are_found(text: str) -> None:
         "@decorator and a @ b",
         "the key is under the mat",
         "[1000, 2000, 3000]",
+        "rose by 172 (+10.8%) from 2010",
+        "worth +1000 or -500 points",
+        "a change of +0.33% and +444",
     ],
 )
 def test_ordinary_text_is_kept(text: str) -> None:
