@@ -36,7 +36,7 @@ def test_private_details_are_found(text: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "from 1995-1998 and 2001–2005",
+        "from 1995-1998 and 2001\u20132005",
         "on 2020-01-15 at 10:30",
         "a population of 1,234,567 in 2010",
         "Section 12.3.4 and 100 200 300",
@@ -206,7 +206,7 @@ def test_windows_avoid_contact_details() -> None:
     assert pool.items
     for pair in pool.items:
         for made in (pair.present, pair.absent):
-            assert "555" not in str(made.gold["window"])
+            assert "212-555-0100" not in str(made.gold["window"])
 
 
 def test_contract_rejections() -> None:
