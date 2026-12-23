@@ -6,7 +6,10 @@ from collections.abc import Sequence
 
 from goodenough.grade import Grade
 
-FENCED = re.compile(r"```[ \t]*(?:json)?\s*(.*?)\s*```", re.IGNORECASE | re.DOTALL)
+FENCE = "```"
+WORD = re.compile(r"\w+")
+INSIDE = re.compile(r"\w\w")
+"""Two characters with no word boundary between them."""
 
 
 def _no_repeated_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -22,11 +25,12 @@ def read_spans(output: str) -> list[str] | None:
     A line break inside a string is accepted, though JSON asks for it to be escaped.
     """
     text = output.lstrip("\ufeff").strip()
-    fenced = FENCED.fullmatch(text)
+    # Not a pattern: with many blank lines, one that fits here takes far too long to fail.
+    if len(text) >= 2 * len(FENCE) and text.startswith(FENCE) and text.endswith(FENCE):
+        text = text.removeprefix(FENCE).removesuffix(FENCE).lstrip(" \t")
+        text = (text[4:] if text[:4].lower() == "json" else text).strip()
     try:
-        data = json.loads(
-            fenced[1] if fenced else text, object_pairs_hook=_no_repeated_keys, strict=False
-        )
+        data = json.loads(text, object_pairs_hook=_no_repeated_keys, strict=False)
     except (ValueError, RecursionError):
         return None
     if not isinstance(data, dict) or list(data) != ["spans"]:
@@ -42,7 +46,22 @@ def _squash(text: str) -> str:
 
 
 def _words(text: str) -> set[str]:
-    return set(re.findall(r"\w+", text.casefold()))
+    return set(WORD.findall(text.casefold()))
+
+
+def _quoted(quote: str, text: str) -> bool:
+    """Whether the quote is in the text without starting or ending inside a word."""
+    at = text.find(quote)
+    while at >= 0:
+        if at and INSIDE.match(text, at - 1):
+            # No later place in this word can do either, so go on after it.
+            word = WORD.match(text, at)
+            at = text.find(quote, word.end() if word else at + 1)
+        elif INSIDE.match(text, at + len(quote) - 1):
+            at = text.find(quote, at + 1)
+        else:
+            return True
+    return False
 
 
 def quote_problem(spans: Sequence[str], window: str) -> str:
@@ -54,10 +73,7 @@ def quote_problem(spans: Sequence[str], window: str) -> str:
     for span in spans:
         if not _words(span):
             return "empty_span"
-        quote = _squash(span)
-        start = r"(?<!\w)" if re.match(r"\w", quote) else ""
-        end = r"(?!\w)" if re.search(r"\w\Z", quote) else ""
-        if not re.search(start + re.escape(quote) + end, text):
+        if not _quoted(_squash(span), text):
             return "not_verbatim"
     return ""
 
