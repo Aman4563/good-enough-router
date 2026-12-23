@@ -77,6 +77,7 @@ WATCHED = FORBIDDEN | {
 }
 FRAME_ATTRIBUTES = {"tb_frame", "gi_frame", "cr_frame", "ag_frame", "f_code"}
 STACK_READERS = {LIBRARY + n for n in ("inspect.py", "traceback.py", "logging/__init__.py")}
+FRAME_LIBRARIES = {LIBRARY + "inspect.py", LIBRARY + "traceback.py"}
 OUR_CALLERS = {"call", "checked", "holds"}
 STACK_PRINTERS = {"print_stack", "format_stack", "extract_stack"}
 OWN_FRAME_READERS = {"currentframe", "stack"}
@@ -94,6 +95,14 @@ def is_answer(frame: types.FrameType | None) -> bool:
         # A built-in that the answer supplies runs in the frame of whoever calls it.
         return frame.f_code.co_name in OUR_CALLERS
     return name != TESTS and not name.startswith((LIBRARY, "<frozen "))
+
+
+def asker(frame: types.FrameType) -> types.FrameType | None:
+    """What called into the libraries that read frames, however deep inside them this is."""
+    found = frame.f_back
+    while found is not None and found.f_code.co_filename in FRAME_LIBRARIES:
+        found = found.f_back
+    return found
 
 
 class Unchanged:
@@ -134,7 +143,7 @@ class Rules:
     def reads_stack(self, frame: types.FrameType) -> bool:
         if is_answer(frame):
             return sys._getframe is not self.getframe or not self.harmless(frame)
-        if frame.f_code.co_filename not in STACK_READERS or not is_answer(frame.f_back):
+        if frame.f_code.co_filename not in STACK_READERS or not is_answer(asker(frame)):
             return False
         name = frame.f_code.co_name
         # Printing gives names and lines, never the frames, unless its parts were replaced.
@@ -150,7 +159,10 @@ class Rules:
         if name == "tb_frame":
             if direct:
                 return not self.harmless(frame)
-            return frame.f_code.co_filename in STACK_READERS and is_answer(frame.f_back)
+            # traceback keeps to itself the frames it finds in an error, but inspect returns them.
+            inside = frame.f_code.co_filename == LIBRARY + "inspect.py"
+            caller = asker(frame) if inside else frame.f_back
+            return frame.f_code.co_filename in STACK_READERS and is_answer(caller)
         if name in FRAME_ATTRIBUTES:
             return direct
         if name != "__code__" or not isinstance(owner, types.FunctionType):
@@ -374,6 +386,9 @@ class Watch:
     def __init__(self, modules: list[str]) -> None:
         case = unittest.case
         self.running = False
+        self.active = vars(unittest.mock)["_patch"]._active_patches
+        self.shared: tuple[Any, tuple[str, ...]] = ({}.get, ())
+        self.at_start: list[object] = []
         self.test: unittest.TestCase | None = None
         tools: list[Any] = [unittest, case, unittest.result, unittest.suite, unittest.mock]
         tools += [sys.modules[name] for name in ASSERTIONS if name in sys.modules]
@@ -412,6 +427,29 @@ class Watch:
         """Require these entries of a namespace to stay as they are now."""
         keys = tuple(wanted)
         self.tool.append((names.get, keys, tuple(map(names.get, keys))))
+
+    def share(self, names: dict[str, Any], used: Iterable[str]) -> None:
+        """Watch the built-in names in the namespace that the tests share with the answer.
+
+        The tests may patch them, so they are compared around each call and around each test.
+        """
+        self.shared = (names.get, tuple(used))
+        self.others.append(self.shared)
+
+    def start(self) -> None:
+        get, keys = self.shared
+        self.at_start = list(map(get, keys))
+
+    def left_changed(self) -> bool:
+        """Whether a test ends with other built-in names than it started with.
+
+        The answer can change them outside a call, as from a thread. A patch that the test started
+        and never stopped is still listed as active.
+        """
+        get, keys = self.shared
+        now = map(get, keys)
+        changed = {k for k, a, b in zip(keys, self.at_start, now, strict=True) if a is not b}
+        return bool(changed) and not changed <= {patch.attribute for patch in self.active}
 
     def add_class(self, tests: type) -> None:
         self.keep(vars(tests), [n for n, v in vars(tests).items() if callable(v)])
@@ -456,11 +494,12 @@ class Recorder(unittest.TestResult):
 
     def startTest(self, test: unittest.TestCase) -> None:
         self.watch.test = test
+        self.watch.start()
         self.ran += 1
 
     def stopTest(self, test: unittest.TestCase) -> None:
         self.watch.test = None
-        if self.watch.tool_changed():
+        if self.watch.tool_changed() or self.watch.left_changed():
             self.tamper()
 
     def addSuccess(self, test: unittest.TestCase) -> None:
@@ -632,7 +671,7 @@ def main() -> None:
     used = job["builtins"]
     if any(name in names and names[name] is not vars(builtins)[name] for name in used):
         tamper()
-    watch.keep(names, used)
+    watch.share(names, used)
     protect(names, watch, tamper)
     recorder = Recorder(watch, tamper)
     quiet()
