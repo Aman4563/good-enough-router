@@ -1,4 +1,4 @@
-# How answers are graded
+# How prompts are chosen and answers are graded
 
 Every answer passes or fails by a fixed rule. No model judges another. The rules are strict in places,
 listed below, so a pass rate here is not an estimate of how often a person would accept the answer.
@@ -168,6 +168,39 @@ unless it replaces a built-in that the tests use; `logging.captureWarnings`; and
 - **Contract text:** valid JSON, and every span is a quote.
 
 A wrong but well-formed answer passes these checks.
+
+## Where the prompts come from
+
+Each kind of work has 120 training, 80 development and 250 test prompts. They were chosen once, before
+any model ran. `data.lock.json` lists their row numbers and hashes, and how many rows were left out and
+why. It holds none of their text. Every time prompts are loaded they are rebuilt from the downloads and
+compared with those hashes, and a download that isn't the pinned file is refused.
+
+```
+goodenough data fetch    # about 200 MB, into .cache/
+goodenough data check    # choose everything again and compare with data.lock.json
+goodenough data freeze   # the same, but runs the reference solutions again, in Docker
+```
+
+The order is random but fixed: it comes from a hash of the seed and the row, so the first prompts of a
+split are a random sample of it.
+
+- **Questions:** HotpotQA. The model gets ten titled paragraphs, then the question. A row is left out if
+  its answer isn't in the paragraphs.
+- **Code:** BigCodeBench problems that need only the standard library, numpy, pandas or matplotlib, and
+  no network library. The benchmark's own solution has to pass twice in the container. A time-out or a
+  crash there can be this machine's fault, so the problem is then run again with nothing beside it.
+- **Contract text:** CUAD. Each contract gives one prompt: a question about one of ten clause types and a
+  window of at most 900 words. The window never cuts a labelled clause. In a quarter of the prompts it
+  has no such clause, so the right answer is an empty list. Labels that split one sentence are joined.
+- **Unfamiliar input:** 200 English chat prompts from OASST2. No model answers them.
+
+Rows with something like an email address, a phone number or a secret key are left out. So is the later
+of two problems or contracts that share half of their runs of eight words.
+
+**Limits.** The labels are the sources' own. In the items we read, some HotpotQA questions are oddly
+worded or misspelt, and a CUAD window without a label can still have text close to the question. Both count
+against every setup alike. These are public benchmarks, so a model may have seen them in training.
 
 ## Testing the graders
 

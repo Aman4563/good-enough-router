@@ -16,8 +16,8 @@ those requests would get an equally good answer from a smaller or faster setup. 
 A setup that can't be shown to keep quality will be reported as "not shown". If choosing per prompt
 doesn't help, this page will say so.
 
-[How answers are graded](docs/method.md) gives the rules, where they are strict, and which ways of
-cheating still beat them.
+[How prompts are chosen and answers are graded](docs/method.md) gives the rules, where they are strict,
+and which ways of cheating still beat them.
 
 ## Licence
 
