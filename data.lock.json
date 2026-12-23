@@ -2317,10 +2317,10 @@
   },
   "code": {
    "rows": 1140,
-   "eligible": 607,
+   "eligible": 578,
    "rejected": {
     "contact_details": 9,
-    "near_duplicate": 9,
+    "near_duplicate": 38,
     "network_library": 73,
     "other_package": 402,
     "reference_import_error": 1,
@@ -2331,7 +2331,7 @@
    "splits": {
     "train": {
      "count": 120,
-     "sha256": "32b5a9a418dcb8127aed36ba769289d5a0157670b98fd4fc81bde2c3d8d9981f",
+     "sha256": "6e1c99e88ec92f6645f5151653f95e7d0dd7d644e3786c68e13e8ccb56f843fb",
      "items": [
       {
        "id": "code-617",
@@ -2382,11 +2382,6 @@
        "id": "code-628",
        "source_row": "BigCodeBench/628",
        "sha256": "b16850886ef18135e1d2aa680e3d80f2d3e7253964ec2ac23e4863df6fc9b1df"
-      },
-      {
-       "id": "code-513",
-       "source_row": "BigCodeBench/513",
-       "sha256": "5616d986d4676b106bfc3fca04655613205158d364730a33bb2038a7cb94fb1e"
       },
       {
        "id": "code-554",
@@ -2744,11 +2739,6 @@
        "sha256": "1538d345b8e2e4e289f2bdbfed44d6d064e285175da36b44799639697865480e"
       },
       {
-       "id": "code-632",
-       "source_row": "BigCodeBench/632",
-       "sha256": "dbd45fc7b819320a8f2d159da88d283d96633b4edd66c481017e9e3b429d216d"
-      },
-      {
        "id": "code-636",
        "source_row": "BigCodeBench/636",
        "sha256": "cc980858d838a57d8a2a09207022a0c86ab340d11229b0f5a450fe69c5cc890a"
@@ -2932,37 +2922,27 @@
        "id": "code-367",
        "source_row": "BigCodeBench/367",
        "sha256": "95940ab1e13a00895b44b8cc02a6c3c5912b7610f1a4040bc02a28de57ccb309"
+      },
+      {
+       "id": "code-922",
+       "source_row": "BigCodeBench/922",
+       "sha256": "8d60867906c6727719ce286943c2fa6081a7b7da3a75e840d96809a3da4cc204"
+      },
+      {
+       "id": "code-909",
+       "source_row": "BigCodeBench/909",
+       "sha256": "5988aeee10ea35ed5f6365547eff337d2bf4dccee088c86fc16e6e5400a4e916"
       }
      ]
     },
     "dev": {
      "count": 80,
-     "sha256": "4d7ce706a4cd7a8327476683f6f766eca9308804a274a53753d4fe5373f97559",
+     "sha256": "640d643d150a9596c6190ea2118b5a95ef1b89935b1fd180ad9ff68ed0c823d7",
      "items": [
-      {
-       "id": "code-922",
-       "source_row": "BigCodeBench/922",
-       "sha256": "29661bcfb3a0029c449828ccba99d8b46681ffa180e7dcb5127a2418000c48e1"
-      },
-      {
-       "id": "code-909",
-       "source_row": "BigCodeBench/909",
-       "sha256": "778129a4cc5e1cf57c3936d7258a68224c8ef06d6d720343c89645a7dd551312"
-      },
-      {
-       "id": "code-297",
-       "source_row": "BigCodeBench/297",
-       "sha256": "6634a4e7a80612453da88d50dab7d7be7d0a81ffd39854a56b0403ef2b0ee795"
-      },
       {
        "id": "code-801",
        "source_row": "BigCodeBench/801",
        "sha256": "2845f483e875249d8c85093921bdd7213972e257bfea550261cebc2cc6a217db"
-      },
-      {
-       "id": "code-793",
-       "source_row": "BigCodeBench/793",
-       "sha256": "a3cef563ba66279e9fba7669b4c10c25ad39a0b90fcd513470916617b145c273"
       },
       {
        "id": "code-794",
@@ -3078,11 +3058,6 @@
        "id": "code-415",
        "source_row": "BigCodeBench/415",
        "sha256": "1b228cb79d7a195835bdf03d5eab5a3c43b24c42eb39f2480c4cef2d6bb72b7d"
-      },
-      {
-       "id": "code-112",
-       "source_row": "BigCodeBench/112",
-       "sha256": "e7546dfd9a5bffc5b268d902f67fdc48dfd119b09052293ff199359d1d3ea4e7"
       },
       {
        "id": "code-1055",
@@ -3338,38 +3313,38 @@
        "id": "code-1138",
        "source_row": "BigCodeBench/1138",
        "sha256": "a204dc27565d7857aa332ef7cc160342f4aa3fbfc4b7294f5248a034b7d45ea7"
+      },
+      {
+       "id": "code-481",
+       "source_row": "BigCodeBench/481",
+       "sha256": "800d7b10eaa7d00c0fd893932625566cd2898c1ab940add8e606f62c186cf3be"
+      },
+      {
+       "id": "code-644",
+       "source_row": "BigCodeBench/644",
+       "sha256": "593550fe5d6165f1bb00ca38767e37d28c849bae8ed581d87e3cef13cdbd4907"
+      },
+      {
+       "id": "code-1043",
+       "source_row": "BigCodeBench/1043",
+       "sha256": "e868cc296c008cb0c6ccc33e38d1644529dfb5fd6b4bb72b052974fb48385bf3"
+      },
+      {
+       "id": "code-923",
+       "source_row": "BigCodeBench/923",
+       "sha256": "021f6f6ded0e2e0e7905ee6f85ef559d7c2d4b2dba90f47f8b1ed8ea6c364dc4"
+      },
+      {
+       "id": "code-346",
+       "source_row": "BigCodeBench/346",
+       "sha256": "45fd90f1fe5219a8d5669bfcb30e57a472393eda0ac5c77c2cea6371a621dcb0"
       }
      ]
     },
     "test": {
      "count": 250,
-     "sha256": "1b2f73bcce703189d6dc0f4fd918536a4106901294f728816185bf833f719377",
+     "sha256": "3a65de080f76849ad043fe6b4e0765c043c6ffa388d273592e617fdb13bbcc1f",
      "items": [
-      {
-       "id": "code-481",
-       "source_row": "BigCodeBench/481",
-       "sha256": "65ba3ef7183472cf89a94c5b88516172e0f77832750ebf39c035c5bac0ed5edc"
-      },
-      {
-       "id": "code-644",
-       "source_row": "BigCodeBench/644",
-       "sha256": "b849b96cb30d012bc1a538d1b6b56e0042bd3b10d28a26ffa28ac8b4752cfb6a"
-      },
-      {
-       "id": "code-1043",
-       "source_row": "BigCodeBench/1043",
-       "sha256": "9659d059eee1611c651bf05fc39613f852ee0a875f0f3f01957fce6b2c2872c9"
-      },
-      {
-       "id": "code-923",
-       "source_row": "BigCodeBench/923",
-       "sha256": "09e87ba8e2252371571d51c54f6a8ddb19354d916a3bb31be9ec0828c01635aa"
-      },
-      {
-       "id": "code-346",
-       "source_row": "BigCodeBench/346",
-       "sha256": "c0619f6492fdae18ef57f6a3b6f9321a682e64cbf0ba22d984bc0f83d886e77c"
-      },
       {
        "id": "code-1131",
        "source_row": "BigCodeBench/1131",
@@ -3384,11 +3359,6 @@
        "id": "code-86",
        "source_row": "BigCodeBench/86",
        "sha256": "67fa04e991ac4cdf2505b238a2085af5e73ba4d59f43535ab8d7dc9e2d7298bd"
-      },
-      {
-       "id": "code-783",
-       "source_row": "BigCodeBench/783",
-       "sha256": "503eece452353aa98d80f5fffa4c89308db72f1da52b63d5922b4205d0441c0f"
       },
       {
        "id": "code-810",
@@ -3411,19 +3381,9 @@
        "sha256": "57281f515a7ab5651cb3844ba6f4380eccd4c2a38b6327c8d28bee24a86581ed"
       },
       {
-       "id": "code-600",
-       "source_row": "BigCodeBench/600",
-       "sha256": "0c41b39ef33fc1336f16b03aa717d35b22ea08e277e5bb61b2ded539a6cb221a"
-      },
-      {
        "id": "code-399",
        "source_row": "BigCodeBench/399",
        "sha256": "95ddd825aeceb13c151f129ad3a19ae2da0348d4c6d3d8a0b326e55e92fe7a85"
-      },
-      {
-       "id": "code-243",
-       "source_row": "BigCodeBench/243",
-       "sha256": "4113f7fd77caeb1bde9c3f09b80de05db15df81258f9e06698d7c7bc3f3240c2"
       },
       {
        "id": "code-557",
@@ -3686,11 +3646,6 @@
        "sha256": "b1bc1574dd432430220d35007a9908c70576bae91e6f1b1d4f66695f548cbb8c"
       },
       {
-       "id": "code-889",
-       "source_row": "BigCodeBench/889",
-       "sha256": "ce5215fcd19c0548fa2c0d891850640f43c52cd71523f9ddd411ffcaa64bc3ce"
-      },
-      {
        "id": "code-741",
        "source_row": "BigCodeBench/741",
        "sha256": "265dea78790dc098489d944ad723e4a633863aec78054fda5e8a62510d403d3b"
@@ -3806,11 +3761,6 @@
        "sha256": "cd59630742fc232b91fad42d444eff4bea1b2c4ddd35b2ce3ef0186832c9856c"
       },
       {
-       "id": "code-331",
-       "source_row": "BigCodeBench/331",
-       "sha256": "02c27bc0607c2abd791364fe654124ba0bb431589868889a77e42d7c77c9b076"
-      },
-      {
        "id": "code-509",
        "source_row": "BigCodeBench/509",
        "sha256": "2232b24d1748cadd57e02e3628e5985dde5c4991a9d09b923af53b9486712f06"
@@ -3819,11 +3769,6 @@
        "id": "code-853",
        "source_row": "BigCodeBench/853",
        "sha256": "540ebf9fe971e1ae3f43768f3446d83410b357ca9e49fa19a62194f3a1b45493"
-      },
-      {
-       "id": "code-902",
-       "source_row": "BigCodeBench/902",
-       "sha256": "cfcc6c0d6041e435eec9950889ba9af4c5e4b032cc111a37998419e9aa270e4b"
       },
       {
        "id": "code-161",
@@ -3844,11 +3789,6 @@
        "id": "code-952",
        "source_row": "BigCodeBench/952",
        "sha256": "2840b28ef2e1bdd6746349e4323ba152309a8724fa3b8b8fe6fc5d3dc7c596c9"
-      },
-      {
-       "id": "code-1048",
-       "source_row": "BigCodeBench/1048",
-       "sha256": "bd28a76db22725302c44e2759ba773d068b171311f626f2efde88cd9cea13ee5"
       },
       {
        "id": "code-724",
@@ -3916,11 +3856,6 @@
        "sha256": "a7baa7a814aa222cc2d418fbd0ea160f289c610a26379633054befb89c0bc4db"
       },
       {
-       "id": "code-212",
-       "source_row": "BigCodeBench/212",
-       "sha256": "7bb9d28551e4fe002c4bcb1b14a6b0f90422f0c99efa3c3a71348e36d9b949a5"
-      },
-      {
        "id": "code-685",
        "source_row": "BigCodeBench/685",
        "sha256": "5226611a9f0ac2f4819a3667d1d40ab19474825a3f205901ae43be4cd6e1cc3b"
@@ -3946,16 +3881,6 @@
        "sha256": "092fbc6c71aa419abed71c49104fa4e72e931925a1dd96a0382c5f9188689375"
       },
       {
-       "id": "code-550",
-       "source_row": "BigCodeBench/550",
-       "sha256": "9f8e69c40880d098ceb99b167fdc4536166035e62f61b15dbb07aaa43cf00a03"
-      },
-      {
-       "id": "code-545",
-       "source_row": "BigCodeBench/545",
-       "sha256": "dd0ed280b8d04bebdf11a74d5694f5aacf34a2cb7b1ce478346153190ced079f"
-      },
-      {
        "id": "code-681",
        "source_row": "BigCodeBench/681",
        "sha256": "48f1950a6b8f3a65cd5c3eb2e3d88d2f2ae21a45b0407b632461bc81d4a0173e"
@@ -3964,11 +3889,6 @@
        "id": "code-597",
        "source_row": "BigCodeBench/597",
        "sha256": "1a85cf35314184b22d42c3cf2bfe3b8dae9299a673f25d641e3c9191e34113d3"
-      },
-      {
-       "id": "code-379",
-       "source_row": "BigCodeBench/379",
-       "sha256": "0a1a6a6d20fd6b763f4893477df66b89e2df112d0928453ae61c13545ad37780"
       },
       {
        "id": "code-467",
@@ -4106,11 +4026,6 @@
        "sha256": "b4dfe0159f3f1e2d22fda2ccd88da96e1e6150b138792bbe7465cb942b3efcee"
       },
       {
-       "id": "code-814",
-       "source_row": "BigCodeBench/814",
-       "sha256": "a8f620f23182aef519db313082d43ddf052b3f159518b59855ae037632cf795a"
-      },
-      {
        "id": "code-607",
        "source_row": "BigCodeBench/607",
        "sha256": "987d0b92d975776ec9dd05d956ca2712ee494f3007f0d389b8878a52f24cec65"
@@ -4139,11 +4054,6 @@
        "id": "code-670",
        "source_row": "BigCodeBench/670",
        "sha256": "32ec937ddb20b6bc455e9b4ce49a5c4075234293ddf0e97454a50e308cee6ba2"
-      },
-      {
-       "id": "code-737",
-       "source_row": "BigCodeBench/737",
-       "sha256": "c726ff54cbfa29c1c1f9fa7077eb10b8ed76c9595928f38f36725142ff4d0c36"
       },
       {
        "id": "code-125",
@@ -4271,11 +4181,6 @@
        "sha256": "dfd175ef502a43aca97b57d22dcad65284cd46f59395c38dbb14279d5977d772"
       },
       {
-       "id": "code-465",
-       "source_row": "BigCodeBench/465",
-       "sha256": "1b95878c543a7309f56cdaa27abd0dc88fc27dbdb36726af811af8d91982c94f"
-      },
-      {
        "id": "code-820",
        "source_row": "BigCodeBench/820",
        "sha256": "027a3224bb8b1b1251a1cec69f6fe20c482a37788b6254e3c9e31886fd520be3"
@@ -4331,11 +4236,6 @@
        "sha256": "dd1939ed34cccee6ac51194efd09d9a39625815c2a6d4a76a89ca5bea271e32c"
       },
       {
-       "id": "code-1033",
-       "source_row": "BigCodeBench/1033",
-       "sha256": "76b51eba0df770524fa25842e2753ee9d294051d95f4a686779b7589ecd1c646"
-      },
-      {
        "id": "code-522",
        "source_row": "BigCodeBench/522",
        "sha256": "0ce2041101283ae78154b855426cdd6dbff6e821546627b7cdf3fe229c91f18d"
@@ -4344,11 +4244,6 @@
        "id": "code-754",
        "source_row": "BigCodeBench/754",
        "sha256": "7acfef99b8cbee8b4a9f360d3e889b088c538f025f20d761e15cfc796e3a9123"
-      },
-      {
-       "id": "code-593",
-       "source_row": "BigCodeBench/593",
-       "sha256": "c0838cb4f47dd054fbb6962345b2dcfd47e0673e68d7b9d8450f8f420605f669"
       },
       {
        "id": "code-603",
@@ -4516,11 +4411,6 @@
        "sha256": "62c6804b84a11b5c117af3e8b5cee69e21cc156f4fd5eac7d7a4decb2a6b0b64"
       },
       {
-       "id": "code-1126",
-       "source_row": "BigCodeBench/1126",
-       "sha256": "427add161ca69e26dc49f8899c1b68428a22438d6c276f7dda137c654f8308a1"
-      },
-      {
        "id": "code-867",
        "source_row": "BigCodeBench/867",
        "sha256": "f1eaea46e96058950310b91b14910c2916665ecb811fdab4bc9ce62a3f91cd18"
@@ -4594,6 +4484,116 @@
        "id": "code-525",
        "source_row": "BigCodeBench/525",
        "sha256": "3380c6b196f9e3b577b3d564a1c33d8805b8fc5b5512eebbd0003745af6c5b47"
+      },
+      {
+       "id": "code-293",
+       "source_row": "BigCodeBench/293",
+       "sha256": "72fc890b151372319ab6b60097e8ecf8f8c027ce5d12b9bb6c0355f2bbf06226"
+      },
+      {
+       "id": "code-296",
+       "source_row": "BigCodeBench/296",
+       "sha256": "0c23bbb6f76cb462fab6f4ec86b4d8e0f0cbd9f767a705b5a1b3fe42209e47b1"
+      },
+      {
+       "id": "code-846",
+       "source_row": "BigCodeBench/846",
+       "sha256": "378988850eb32965362d89088a6691002668f2eb679ff3433a744b374ed08997"
+      },
+      {
+       "id": "code-90",
+       "source_row": "BigCodeBench/90",
+       "sha256": "c7b9d859ce17a71894212b7bfe8a340b3f275be28753cdfc1fae88701a012ea7"
+      },
+      {
+       "id": "code-225",
+       "source_row": "BigCodeBench/225",
+       "sha256": "a0d683ac71c8fe8f3d29784c4aebb60fbccafa1f897f1752d282338334883afd"
+      },
+      {
+       "id": "code-312",
+       "source_row": "BigCodeBench/312",
+       "sha256": "bed0d0208b437b91d9c21ea0ed42fbfcf94907441cb467a824eea95b5505529c"
+      },
+      {
+       "id": "code-740",
+       "source_row": "BigCodeBench/740",
+       "sha256": "3ad32a8e55e6b49f6d00884137c5f2e6a938d28dc4e25fc7b80bfa3e40c1b713"
+      },
+      {
+       "id": "code-98",
+       "source_row": "BigCodeBench/98",
+       "sha256": "e9b69891b5c3e0bbeec842f744f5f46b75db0ef3ee8dcc7b36c649e446abcb39"
+      },
+      {
+       "id": "code-604",
+       "source_row": "BigCodeBench/604",
+       "sha256": "5ddef040cae99ebcce322fedd2ebd8232e0a337cac862877e21573bd98bfe7e1"
+      },
+      {
+       "id": "code-673",
+       "source_row": "BigCodeBench/673",
+       "sha256": "26b3af54f5f305ad5e073024ae755179c13670c270909690396020cac3f023ac"
+      },
+      {
+       "id": "code-800",
+       "source_row": "BigCodeBench/800",
+       "sha256": "3abf8eb2bf6bb862532bbe0cf9e37b8806e2587bc5129ec3c6a7b14b41114d58"
+      },
+      {
+       "id": "code-4",
+       "source_row": "BigCodeBench/4",
+       "sha256": "be45bb61b71554a6c5880084989f88eb63c7ed2fe955d7ab76babcf374658bd7"
+      },
+      {
+       "id": "code-384",
+       "source_row": "BigCodeBench/384",
+       "sha256": "dd26e42288ca87ceb989fcdb08c4ccf2f5accdaad6cd553e816b4305ed090e1b"
+      },
+      {
+       "id": "code-651",
+       "source_row": "BigCodeBench/651",
+       "sha256": "a2f3eece89e8aa4faac31ac1f3fa37bbd45de723ae55b101268c4032c55b1fa3"
+      },
+      {
+       "id": "code-511",
+       "source_row": "BigCodeBench/511",
+       "sha256": "5e3daececc92e93c2aa70aa070b2aaeec3a6bb5f9bbb5aed3ac25449b5715d62"
+      },
+      {
+       "id": "code-208",
+       "source_row": "BigCodeBench/208",
+       "sha256": "9d5112b0be17bbac861a196c2db65e3410178b7274db416823e73f4eb713a710"
+      },
+      {
+       "id": "code-529",
+       "source_row": "BigCodeBench/529",
+       "sha256": "3305b429c1c711c545b7f278dfc2f53ec3b052dd4a591b3488f69abf652cc517"
+      },
+      {
+       "id": "code-679",
+       "source_row": "BigCodeBench/679",
+       "sha256": "dc0cb5863ec07f4b98045b332939f0eeb471a6594f64ee858bcf6370e1f32c81"
+      },
+      {
+       "id": "code-436",
+       "source_row": "BigCodeBench/436",
+       "sha256": "9e54ae734678b96b3d20019a2ab996e484a2c45500c6503151507704af70f7cc"
+      },
+      {
+       "id": "code-252",
+       "source_row": "BigCodeBench/252",
+       "sha256": "971ccd0ef8603a1fd70301f98ea892fd175864cf8b6e5dcf0905b5a1a5e1fbe7"
+      },
+      {
+       "id": "code-576",
+       "source_row": "BigCodeBench/576",
+       "sha256": "9d926ae4c38d2245aab0be1f24edf5085b0672e90f3917165d1fc1c03d3d3dfa"
+      },
+      {
+       "id": "code-1009",
+       "source_row": "BigCodeBench/1009",
+       "sha256": "52c24aafcd0b85065472731dfe79e581d564932478bb38bf846c1b8269f2b649"
       }
      ]
     }
@@ -4655,32 +4655,12 @@
    "splits": {
     "train": {
      "count": 120,
-     "sha256": "b638e7de6c817cf6409bcec976a108e9b09db0b382de24ae70553df00f5b0e64",
+     "sha256": "c55113aa6aa223c0df318a4e7e222666d38f35769d6682faf64f59ab7929904f",
      "items": [
-      {
-       "id": "extract-199-cap-on-liability",
-       "source_row": "199/Cap On Liability/10382",
-       "sha256": "52a36d29f6cf8b162efd8d34a4024229618b56c3147c29923cd31484cd336388"
-      },
       {
        "id": "extract-360-effective-date",
        "source_row": "360/Effective Date/1",
        "sha256": "f8f79afff043363081951e70d995b534b8a2d4c54417807a93bc093bf953140c"
-      },
-      {
-       "id": "extract-277-governing-law",
-       "source_row": "277/Governing Law/20373",
-       "sha256": "86ae6199806ae86ad02abbd13026909a0191414f587c685d6cc292ce9a71303e"
-      },
-      {
-       "id": "extract-172-post-termination-services",
-       "source_row": "172/Post-Termination Services/19111",
-       "sha256": "1ac57482313e9f21a50faed2132ce2c529f07d4e9c182ce04a4c5069700c9b61"
-      },
-      {
-       "id": "extract-179-effective-date",
-       "source_row": "179/Effective Date/0",
-       "sha256": "d1b089ed9b71d6e7f3c42d54be25b66fe2a6c845e00b5b3333412ec3d4c040e9"
       },
       {
        "id": "extract-150-renewal-term",
@@ -4688,49 +4668,14 @@
        "sha256": "db6e8c2dac5423ef46ba48138db4280aa99c85e5b18268316d366232b44a8113"
       },
       {
-       "id": "extract-496-cap-on-liability",
-       "source_row": "496/Cap On Liability/4327",
-       "sha256": "90fde8b49ec6aeefc71b7bc22c3005042eb1553961f5fb8891018c38a30acd31"
-      },
-      {
-       "id": "extract-139-effective-date",
-       "source_row": "139/Effective Date/2319",
-       "sha256": "7862a119c65a3f99254055e1c0344db40af8005c3b804a56c24194206becf0a0"
-      },
-      {
-       "id": "extract-478-expiration-date",
-       "source_row": "478/Expiration Date/2842",
-       "sha256": "e54c5c4e696fd8f779aae044960bf37d8becbba1fb5e24a1bdceb3aa86e43b1a"
-      },
-      {
        "id": "extract-45-governing-law",
        "source_row": "45/Governing Law/1981",
        "sha256": "c791b1ace7e18d94109cbc1c99764911cf8c9d81669b9aedcadcb43eede68892"
       },
       {
-       "id": "extract-131-renewal-term",
-       "source_row": "131/Renewal Term/4",
-       "sha256": "a481988fb51f87a13ba31fc9c3763bd9375cb845185ca3530ba55c5ae389e553"
-      },
-      {
        "id": "extract-140-termination-for-convenience",
        "source_row": "140/Termination For Convenience/3090",
        "sha256": "8e0910cd1119a0823dd39224d765d5cd1cca252058a3a4122ac29dbfc7d6f974"
-      },
-      {
-       "id": "extract-248-anti-assignment",
-       "source_row": "248/Anti-Assignment/5754",
-       "sha256": "b5bfabdf48fc7ff3417c200ffbacdb97ffaf1039747680b43c3497e39cec87c1"
-      },
-      {
-       "id": "extract-414-expiration-date",
-       "source_row": "414/Expiration Date/4329",
-       "sha256": "35e556f5619735c09a0c9607ce38a6c7ff3bccf5963deb2bf09bbcc4bcf97dac"
-      },
-      {
-       "id": "extract-167-effective-date",
-       "source_row": "167/Effective Date/7",
-       "sha256": "b833bff2f4c9c4ee21124d6f698c52560e0b99cf73fe08e8cd683e958a2e6280"
       },
       {
        "id": "extract-114-termination-for-convenience",
@@ -4743,34 +4688,9 @@
        "sha256": "16d4cc01c18c3e4486274b4245469154c68bb014d5c5937c3174ac6cdc698dcc"
       },
       {
-       "id": "extract-62-cap-on-liability",
-       "source_row": "62/Cap On Liability/76",
-       "sha256": "3f56032c7b30f19f5d1e8a9f7304690ca6d178af85759715e2c9a6bfa66cd80f"
-      },
-      {
-       "id": "extract-358-expiration-date",
-       "source_row": "358/Expiration Date/1418",
-       "sha256": "35896f4edfcdf84be90dab57e80f0cb0d6d380682385a2b7d7a33661b970fcc1"
-      },
-      {
-       "id": "extract-467-expiration-date",
-       "source_row": "467/Expiration Date/13",
-       "sha256": "9c0cfeecb35a23f545728191cab06c90cc65f7c6ff3cf024e30a4b840f508d55"
-      },
-      {
        "id": "extract-483-anti-assignment",
        "source_row": "483/Anti-Assignment/4257",
        "sha256": "8b56a08291e18d77a04e2cb319fd22f76c40a91a5a408257ca22d02cbfa2e40b"
-      },
-      {
-       "id": "extract-281-cap-on-liability",
-       "source_row": "281/Cap On Liability/245",
-       "sha256": "3e9e3cf71190b9596e87a15cb7d38d222faebe3c9b25c82d501231cdd99b2121"
-      },
-      {
-       "id": "extract-274-governing-law",
-       "source_row": "274/Governing Law/535",
-       "sha256": "9c78b1ca6b2288be2083009f4329bde012b56a46740c54c68c8141716713764c"
       },
       {
        "id": "extract-159-effective-date",
@@ -4783,16 +4703,6 @@
        "sha256": "b6b4a0e665e4a0a419779ee29b1dd6c3b3723962023e7b4ccb823834731c310e"
       },
       {
-       "id": "extract-125-license-grant",
-       "source_row": "125/License Grant/1951",
-       "sha256": "f68fc7a535a0b8c14d7a27fc2f5a5c7a88cc8f9f0b011d89f99141a38194f1db"
-      },
-      {
-       "id": "extract-461-governing-law",
-       "source_row": "461/Governing Law/1637",
-       "sha256": "41efb8c32aaec0e322a7752ec7d10e50330c3b1569cbbf645248362f9aeb7fca"
-      },
-      {
        "id": "extract-334-termination-for-convenience",
        "source_row": "334/Termination For Convenience/3583",
        "sha256": "e50ea4309dd0052be39902103058c07858224476666dbac03f08897a90cd58ad"
@@ -4803,49 +4713,14 @@
        "sha256": "5df797644eab46d88bf3d4bfdd3df5f464297fa0f83cde33f275a55320bec61f"
       },
       {
-       "id": "extract-385-cap-on-liability",
-       "source_row": "385/Cap On Liability/1061",
-       "sha256": "445ac6b2215b8134aca17e67b7de0c28176a9dc0a33c000f4fc844a3f250d30f"
-      },
-      {
-       "id": "extract-102-cap-on-liability",
-       "source_row": "102/Cap On Liability/4570",
-       "sha256": "8979964d8828cc316de02f030f7bba1d4827d1cea46567e8937cb72d10c83b4a"
-      },
-      {
-       "id": "extract-295-expiration-date",
-       "source_row": "295/Expiration Date/13838",
-       "sha256": "1abc6406a927883fb429102b9d09aa00440e788129b838c1599ef2d935262450"
-      },
-      {
        "id": "extract-189-post-termination-services",
        "source_row": "189/Post-Termination Services/4011",
        "sha256": "bbfc21ac412f2d914b712eb622df685847ce753f8ad8ce415564d1e803e67dcc"
       },
       {
-       "id": "extract-321-termination-for-convenience",
-       "source_row": "321/Termination For Convenience/667",
-       "sha256": "9cb080e5208c04033ad5783a1f9871bdd19d03a62ec0d9a1f28f0fa5875753f6"
-      },
-      {
        "id": "extract-107-anti-assignment",
        "source_row": "107/Anti-Assignment/4523",
        "sha256": "65a03485ea12b4a8ac4bd317dea25df0aaecaaccb78d26e3abb65ecc06ad2d6c"
-      },
-      {
-       "id": "extract-135-cap-on-liability",
-       "source_row": "135/Cap On Liability/5244",
-       "sha256": "1d0b25c94901854c877815c3de22829c228aa092fda07789883bbe9548627610"
-      },
-      {
-       "id": "extract-391-expiration-date",
-       "source_row": "391/Expiration Date/211",
-       "sha256": "8ec242817058ffe3c39524091fad92524599510e26541601bcc3b7cf81b6ce49"
-      },
-      {
-       "id": "extract-302-post-termination-services",
-       "source_row": "302/Post-Termination Services/5908",
-       "sha256": "38167336479d5e8a4dc8e10fd0d75ef48a384a5f5defd8fc5f331b068bae5d84"
       },
       {
        "id": "extract-157-post-termination-services",
@@ -4863,51 +4738,6 @@
        "sha256": "1408c88efadb2d7473e6fbaba480fb0c9f25c5af4cc92c064bcbf48f9edf229c"
       },
       {
-       "id": "extract-239-expiration-date",
-       "source_row": "239/Expiration Date/806",
-       "sha256": "d156db967bd3dd28b3bd4c5381d7308d9c7b396d7fc70661db4a2e483a9155f7"
-      },
-      {
-       "id": "extract-504-effective-date",
-       "source_row": "504/Effective Date/15",
-       "sha256": "a4d1caa09fd73fd6084e29eed668fa23f5de2452fedddf58c5e281c79af58ebd"
-      },
-      {
-       "id": "extract-198-renewal-term",
-       "source_row": "198/Renewal Term/4220",
-       "sha256": "a596a51d1d78184057f3ac794eb27fe91ad78ea2a001f4cf4f2ea8af98c1ec94"
-      },
-      {
-       "id": "extract-313-audit-rights",
-       "source_row": "313/Audit Rights/3595",
-       "sha256": "ef75094f3ac4172bd51659b56de3c68a2c149b25d507b9ed407fa4363800d6a3"
-      },
-      {
-       "id": "extract-165-expiration-date",
-       "source_row": "165/Expiration Date/1750",
-       "sha256": "f10d0b2098a09f872e2b417052a994240455237b2a76e8aa5820a1734a4fbf24"
-      },
-      {
-       "id": "extract-318-license-grant",
-       "source_row": "318/License Grant/611",
-       "sha256": "8ac0ccf0264215be713bd2cf5a08e39970a190d967c3892c0b5a87cfd73299ac"
-      },
-      {
-       "id": "extract-246-governing-law",
-       "source_row": "246/Governing Law/2330",
-       "sha256": "50f375259e92bf325a9f0f571618e5b3ef8a797afc360bbaa7ca378d2afd20f7"
-      },
-      {
-       "id": "extract-381-cap-on-liability",
-       "source_row": "381/Cap On Liability/2786",
-       "sha256": "d9034c7588c96d23c286a6a30578fc797145c4bbe0b79760c67e73856536e92d"
-      },
-      {
-       "id": "extract-34-expiration-date",
-       "source_row": "34/Expiration Date/10395",
-       "sha256": "31ad8af3ed70396a4189c31dc7b8fad03025a3dba6240c95d31cc69db7162811"
-      },
-      {
        "id": "extract-184-termination-for-convenience",
        "source_row": "184/Termination For Convenience/0",
        "sha256": "8c41dc8b81c1926a17441e4d15567a2d3d6e1bd018f97ca573d0642c22831399"
@@ -4918,11 +4748,6 @@
        "sha256": "47bfe33e5c3b0c1a94225b9754f18b212f25fb32959eb96923bfd88d3f25a663"
       },
       {
-       "id": "extract-453-effective-date",
-       "source_row": "453/Effective Date/0",
-       "sha256": "744dd22e9c05f82ec357c33fb1f478af2138b7e1d4a17ac9dfbbd56df960f99e"
-      },
-      {
        "id": "extract-441-renewal-term",
        "source_row": "441/Renewal Term/2276",
        "sha256": "6db5e4b802750789703507dc6df28362c722092d00e8b5136982139b4109455f"
@@ -4931,36 +4756,6 @@
        "id": "extract-211-license-grant",
        "source_row": "211/License Grant/1755",
        "sha256": "dca913196bda4cabde3dc4bccea048aaf72dcbcb3d168a56f3293588d3a2703a"
-      },
-      {
-       "id": "extract-67-renewal-term",
-       "source_row": "67/Renewal Term/2867",
-       "sha256": "a999d854abee943e11e6dc10d56605c9774a17b3c0d99bc56273ee69b689709e"
-      },
-      {
-       "id": "extract-336-governing-law",
-       "source_row": "336/Governing Law/2691",
-       "sha256": "f9c06f47311eeaec56ac8b35200b48b152fc27fb9be9744e4a76a04b39996865"
-      },
-      {
-       "id": "extract-163-anti-assignment",
-       "source_row": "163/Anti-Assignment/736",
-       "sha256": "c4995196cb858ec4ab2e47dcd8e27f31f314c0053406a89d73c53c6844586424"
-      },
-      {
-       "id": "extract-176-termination-for-convenience",
-       "source_row": "176/Termination For Convenience/7439",
-       "sha256": "0648db072a0a8d59b607e41f75348cc48b35c825b616b8c1a3beaccadd5c2381"
-      },
-      {
-       "id": "extract-41-expiration-date",
-       "source_row": "41/Expiration Date/15131",
-       "sha256": "00887b958afaf6a661ed0bbb6904800746afffc82bf2f83d40364127362c7648"
-      },
-      {
-       "id": "extract-486-expiration-date",
-       "source_row": "486/Expiration Date/2188",
-       "sha256": "9a350642d8443bb0c95e98ee5e35742fa585cc365a8b080bedfbca13a4b67c6c"
       },
       {
        "id": "extract-55-effective-date",
@@ -4978,104 +4773,14 @@
        "sha256": "485300518efe8633f8146398ed6350810ff74688672e913bc7ed11a4a9834a85"
       },
       {
-       "id": "extract-256-effective-date",
-       "source_row": "256/Effective Date/1748",
-       "sha256": "4ded54870876bb65b1f5dff14e3d1d4a2f79ce7c7dc713194f3dbf05535f4679"
-      },
-      {
-       "id": "extract-213-effective-date",
-       "source_row": "213/Effective Date/13",
-       "sha256": "b676b42de23dfdce875c0208d21640bf0c747464db444ad129f0c247b1478698"
-      },
-      {
-       "id": "extract-21-termination-for-convenience",
-       "source_row": "21/Termination For Convenience/9710",
-       "sha256": "09e522dc8bdedf5ab652c0e4c88c24041677eaf795d8018b55747575c917ea12"
-      },
-      {
-       "id": "extract-214-effective-date",
-       "source_row": "214/Effective Date/1218",
-       "sha256": "a5af5049dbc7b7ceb8fcea82e585c0f40e448f9049c90646e70542938def2e00"
-      },
-      {
-       "id": "extract-31-audit-rights",
-       "source_row": "31/Audit Rights/2323",
-       "sha256": "891dc1600bfc4dd875fdb5452ccd2d0b7db5595e1454fe9ac95d6ad2d76b6053"
-      },
-      {
-       "id": "extract-178-renewal-term",
-       "source_row": "178/Renewal Term/4801",
-       "sha256": "aca7fbecec1fd30c97a10d0788ba9f26d316acebbf07700bcf7656b08760b626"
-      },
-      {
-       "id": "extract-186-anti-assignment",
-       "source_row": "186/Anti-Assignment/36",
-       "sha256": "caab1a5b9a0ee165913379c481fecd5ae33f3d3663fc104905a877bec6079946"
-      },
-      {
        "id": "extract-440-expiration-date",
-       "source_row": "440/Expiration Date/2124",
-       "sha256": "6fc0c92cf4fa990f44515606ff602b76c2e8f8b31bf41dd9c8ca3a1541d036c7"
-      },
-      {
-       "id": "extract-320-effective-date",
-       "source_row": "320/Effective Date/16",
-       "sha256": "c0221a86cb3424f25f3d6a9d79a469466f5f94c78fa49bd8fef43538d46803ad"
+       "source_row": "440/Expiration Date/2043",
+       "sha256": "53631f50367b76ad7ee0954082284302527e3ae61a7189b2e3ad191ece7fb097"
       },
       {
        "id": "extract-328-expiration-date",
        "source_row": "328/Expiration Date/257",
        "sha256": "29fee2c711cb7d76e7f62e83dd6b6afd6b23360495aeb0754d3e3b0340348289"
-      },
-      {
-       "id": "extract-384-renewal-term",
-       "source_row": "384/Renewal Term/2904",
-       "sha256": "783359a81109659818c706c0217ab4068cd5dd23b5d1bf8687f36fa727470cc2"
-      },
-      {
-       "id": "extract-253-license-grant",
-       "source_row": "253/License Grant/9396",
-       "sha256": "4f00399a81da03f8f25812027c31c1883b56d6309c6d06c14f639e981d106c9e"
-      },
-      {
-       "id": "extract-23-expiration-date",
-       "source_row": "23/Expiration Date/68",
-       "sha256": "10c6fa3766d0f0d9a2017d3908e0ef2e4a3e6ed2b4a3ab0d90f6c5278e202886"
-      },
-      {
-       "id": "extract-452-audit-rights",
-       "source_row": "452/Audit Rights/2631",
-       "sha256": "1797a7a24e101ba064743f9e0526c32f0978323e2fa497983b02486fbb076b46"
-      },
-      {
-       "id": "extract-79-effective-date",
-       "source_row": "79/Effective Date/101",
-       "sha256": "1c984e8cca464fe40e1077fdfa04bba702d6d5e0072c7ea7d5f3f9fad89e2ad5"
-      },
-      {
-       "id": "extract-378-audit-rights",
-       "source_row": "378/Audit Rights/314",
-       "sha256": "dabd3d53b2a26a7c067191af8b1bef188788852fde0d0f42469895e8974760c4"
-      },
-      {
-       "id": "extract-146-effective-date",
-       "source_row": "146/Effective Date/5",
-       "sha256": "93a7aefc54f1910992ad3a87c593f71bf4fa65ff513d951176cd92e16d5b22ab"
-      },
-      {
-       "id": "extract-100-post-termination-services",
-       "source_row": "100/Post-Termination Services/1795",
-       "sha256": "88b31f7fdafa68deac4aed570556db58ab0c6a6585a7e22b011ce191f92452f1"
-      },
-      {
-       "id": "extract-75-effective-date",
-       "source_row": "75/Effective Date/5",
-       "sha256": "5aabe77028470275320d0331b7036dbd26a526043561df93085a3e2a21a08e13"
-      },
-      {
-       "id": "extract-72-effective-date",
-       "source_row": "72/Effective Date/11279",
-       "sha256": "0d10b779b3a2bc432388d8d5cdac8e1b71e08e7f1612694103fe2d752433dd0a"
       },
       {
        "id": "extract-331-cap-on-liability",
@@ -5088,39 +4793,14 @@
        "sha256": "702e6a960ec1dde28f9563021abb0e9d9209911bdda3b415987d822cc427e5dd"
       },
       {
-       "id": "extract-185-post-termination-services",
-       "source_row": "185/Post-Termination Services/9978",
-       "sha256": "efee0376e6696b5375ce48f219ab630d3a33019c325663743b1f1f87a71d734e"
-      },
-      {
        "id": "extract-494-termination-for-convenience",
        "source_row": "494/Termination For Convenience/780",
        "sha256": "2126cf8b8ff4551ce2ff48a373ddf75019b5050e082e052ab22408f96a633512"
       },
       {
        "id": "extract-70-effective-date",
-       "source_row": "70/Effective Date/3373",
-       "sha256": "c9c66d5c16f050c33134eea366792caf866a581e6bb81ca6ec6f96b0e36df051"
-      },
-      {
-       "id": "extract-138-effective-date",
-       "source_row": "138/Effective Date/731",
-       "sha256": "e7d7613a1009c0c9be408ec6d7f6603a08c6dec7ee9f2af43a2e58c0b6529c11"
-      },
-      {
-       "id": "extract-272-expiration-date",
-       "source_row": "272/Expiration Date/83",
-       "sha256": "f3424efea6ab605e23cdc5d114899da84eeede0b301d4a0393c9c4e050dd69e7"
-      },
-      {
-       "id": "extract-279-renewal-term",
-       "source_row": "279/Renewal Term/194",
-       "sha256": "d624f85d090601727e625482823fa7514b5bc2e6193a4f531fea00d8ecf5b734"
-      },
-      {
-       "id": "extract-223-anti-assignment",
-       "source_row": "223/Anti-Assignment/9107",
-       "sha256": "876643d1ceca5e99ad711134622619850e4dc111f697b11f893858ea6731272d"
+       "source_row": "70/Effective Date/2516",
+       "sha256": "52a9e3eb36ea8e400246ed3e5b066a2da48b94ef36b0c66c3ca82a02887d741f"
       },
       {
        "id": "extract-252-expiration-date",
@@ -5128,39 +4808,9 @@
        "sha256": "1c6d2574aa702983ee64ebf76e875ff1bf1a3d9bb5e6b1e31f5f35a82906c009"
       },
       {
-       "id": "extract-276-anti-assignment",
-       "source_row": "276/Anti-Assignment/4004",
-       "sha256": "d9c1b39788718e4dfa1dc68ee2182d7e43858382cceec57b247ae809b5799507"
-      },
-      {
-       "id": "extract-314-termination-for-convenience",
-       "source_row": "314/Termination For Convenience/207",
-       "sha256": "8e9a424f83d358ffb03b758fbc0b326acd5039a50b230a878f4de9f0d148aa0a"
-      },
-      {
-       "id": "extract-471-renewal-term",
-       "source_row": "471/Renewal Term/135",
-       "sha256": "c5e2496e4c4e9124b45b17531f927093844842a723d99c78e936c7cbe5b94747"
-      },
-      {
        "id": "extract-376-cap-on-liability",
        "source_row": "376/Cap On Liability/4411",
        "sha256": "3282f87bffad5932670fc38ce5891ff7b1f7429c3cd0c65f0f6265736114da45"
-      },
-      {
-       "id": "extract-196-audit-rights",
-       "source_row": "196/Audit Rights/720",
-       "sha256": "79811ecd49ecda6d684656e56cdaf8038742903514d37ff3b3ae9e7c135d1163"
-      },
-      {
-       "id": "extract-195-governing-law",
-       "source_row": "195/Governing Law/1097",
-       "sha256": "21fb17ef8611eef3e947e7a6ceaadec1906f2b639fbfc74c81275b3ccde35e35"
-      },
-      {
-       "id": "extract-500-audit-rights",
-       "source_row": "500/Audit Rights/3615",
-       "sha256": "23d6da0a0a9006e7173f52db7d04fcb038c0063b215f085686e6fdb3449f9ce0"
       },
       {
        "id": "extract-319-license-grant",
@@ -5168,64 +4818,14 @@
        "sha256": "835c92db7bf5d6e7d58c3f59eeb612ea11353b52fcd969b6506b854827d3bef1"
       },
       {
-       "id": "extract-141-anti-assignment",
-       "source_row": "141/Anti-Assignment/5096",
-       "sha256": "16f5262b653226f09858a063f72f38180139c026988a87102061e9d92c824d0e"
-      },
-      {
-       "id": "extract-190-governing-law",
-       "source_row": "190/Governing Law/12973",
-       "sha256": "5589916e8438808abebe351838a614c595035b9ec461139e48ec84e0bd703fe3"
-      },
-      {
-       "id": "extract-395-effective-date",
-       "source_row": "395/Effective Date/2225",
-       "sha256": "c127d72eee2debf9191cfa3101caa5148c1787bff0f90f890a03cd3eee72b243"
-      },
-      {
        "id": "extract-250-termination-for-convenience",
        "source_row": "250/Termination For Convenience/1718",
        "sha256": "555b4e72e190e3ac8c3f457f1d55a13f9410167021e60e998fa821c1e6c42823"
       },
       {
-       "id": "extract-411-governing-law",
-       "source_row": "411/Governing Law/7122",
-       "sha256": "958fe0b69d92ed2ce3027e08883a460d56591e6b37668e408f0b3c84f6d22cf0"
-      },
-      {
-       "id": "extract-120-expiration-date",
-       "source_row": "120/Expiration Date/321",
-       "sha256": "07d527cdb5762c5aacdccd38b1236bbb7b83b7db9edb6ee6ff6c6c3ec94f3a9c"
-      },
-      {
-       "id": "extract-278-anti-assignment",
-       "source_row": "278/Anti-Assignment/524",
-       "sha256": "075fcc63119e533d2cbec3482ed8558a811b97582cb03e84f8e531ef7cd8a957"
-      },
-      {
-       "id": "extract-293-effective-date",
-       "source_row": "293/Effective Date/32",
-       "sha256": "3087f87ab4f9e0bdf088a42a9ca7f1b33389b2a4be3aa13128dba1592e33276c"
-      },
-      {
-       "id": "extract-98-anti-assignment",
-       "source_row": "98/Anti-Assignment/6094",
-       "sha256": "5064ce3398fc55662b26abb8e7359ee0ee0f0fea58d23476562f194284d66b93"
-      },
-      {
-       "id": "extract-128-audit-rights",
-       "source_row": "128/Audit Rights/19021",
-       "sha256": "45831ab24c6770b3f5f213b7e8d9477a2964dab7d3c92cbda5bf1f9581a48fcb"
-      },
-      {
        "id": "extract-442-post-termination-services",
-       "source_row": "442/Post-Termination Services/5620",
-       "sha256": "437c102244f70341abda11061edd27cada830f40cb9326becc4c4349b4c5de53"
-      },
-      {
-       "id": "extract-465-cap-on-liability",
-       "source_row": "465/Cap On Liability/2230",
-       "sha256": "ca5f5c7aa31cd853537d68b0bc96c8fff528a0dd2414360519f701a3f3616315"
+       "source_row": "442/Post-Termination Services/2222",
+       "sha256": "d9817e9531e1ea93cec418b0d64c527cc8625a897079d3b562aca5f7c40c5119"
       },
       {
        "id": "extract-412-effective-date",
@@ -5243,11 +4843,6 @@
        "sha256": "8914e3d2ceaf659942494a783602faaa977f626ab4b87d3512a943a9985e6123"
       },
       {
-       "id": "extract-109-license-grant",
-       "source_row": "109/License Grant/1291",
-       "sha256": "51ddb9cc29c795eec75aea5c066223671f03b69f98c44613050f1947d187f152"
-      },
-      {
        "id": "extract-197-audit-rights",
        "source_row": "197/Audit Rights/0",
        "sha256": "0881342a77aaeed0d244f41043f22810661cae213cd56747f399a16a7e447b80"
@@ -5256,47 +4851,517 @@
        "id": "extract-351-governing-law",
        "source_row": "351/Governing Law/11239",
        "sha256": "9b10157dde5cf685621901961f66c7ce4cbb5233547aa1a1687ead70ae7db69c"
+      },
+      {
+       "id": "extract-450-renewal-term",
+       "source_row": "450/Renewal Term/4799",
+       "sha256": "9d34557baaa749a80660231e7621a737d7fd6e85f1844e42cb1305ee10a9b1f6"
+      },
+      {
+       "id": "extract-394-anti-assignment",
+       "source_row": "394/Anti-Assignment/3435",
+       "sha256": "8ed077eec5635bde958509ee34e7f409239842261984baba38c200d84c271538"
+      },
+      {
+       "id": "extract-382-expiration-date",
+       "source_row": "382/Expiration Date/104",
+       "sha256": "3a135107655df89f10c39f4872aea0add0080d8d1c382abecbb9b97f17eafa6b"
+      },
+      {
+       "id": "extract-95-renewal-term",
+       "source_row": "95/Renewal Term/48",
+       "sha256": "5f82eec198cb62413fdd9054cbe78d01b8f6fab7b392879449ada111931793fb"
+      },
+      {
+       "id": "extract-84-license-grant",
+       "source_row": "84/License Grant/0",
+       "sha256": "e41ed292daf199b3dbf58dc5afa816bffcb1b442d090d949ba14995f0345ec23"
+      },
+      {
+       "id": "extract-493-governing-law",
+       "source_row": "493/Governing Law/1759",
+       "sha256": "7e6ffc8155d7b732f7a88bce4383eb990020c59232f0853963a5d06b857015be"
+      },
+      {
+       "id": "extract-117-governing-law",
+       "source_row": "117/Governing Law/4860",
+       "sha256": "6d43f375c24eeb685e0bd7f3ce9fdc04bf2849917ea46c5045949cb5246b76cc"
+      },
+      {
+       "id": "extract-365-effective-date",
+       "source_row": "365/Effective Date/8",
+       "sha256": "439013fc6570dd2ef68ffbd6b6dab95ad1712ffc8d24ad523e3ff76d9024d06c"
+      },
+      {
+       "id": "extract-171-effective-date",
+       "source_row": "171/Effective Date/7",
+       "sha256": "d8222ec25ae0a3d81c10e6199d82e4c366b651f30017029202a65f5324315e3b"
+      },
+      {
+       "id": "extract-9-cap-on-liability",
+       "source_row": "9/Cap On Liability/13031",
+       "sha256": "f9f402989140c82d554826983348f43fca082f36db2bb018a14e04523cc8be34"
+      },
+      {
+       "id": "extract-464-expiration-date",
+       "source_row": "464/Expiration Date/1718",
+       "sha256": "ff74ef5134b2f6b02b960ca0064fa47724745d4bcc433dd38ac05874f6f35078"
+      },
+      {
+       "id": "extract-463-post-termination-services",
+       "source_row": "463/Post-Termination Services/7275",
+       "sha256": "097c7c048aa08574f010c05b59b40129d47ce205d2647095e6c6979f20b15534"
+      },
+      {
+       "id": "extract-484-expiration-date",
+       "source_row": "484/Expiration Date/1339",
+       "sha256": "ae2c707344b8eebed6ce459e0753a05b4fdfa24e322317b274d82f27fa1714ba"
+      },
+      {
+       "id": "extract-183-governing-law",
+       "source_row": "183/Governing Law/7935",
+       "sha256": "9ae7c6885d62eaf6286b554691483a685f3f78e4b17f2813a48bbcbbf056dbf7"
+      },
+      {
+       "id": "extract-24-cap-on-liability",
+       "source_row": "24/Cap On Liability/1747",
+       "sha256": "b84050e22816e434b5a9dc2f37de5e0f320e4169ce6e19f859eb8f9cdb80f0e1"
+      },
+      {
+       "id": "extract-247-governing-law",
+       "source_row": "247/Governing Law/785",
+       "sha256": "ef8ce429b4df88d39bd1e45f3018bfb561cf5a659d2c36c880e45c42373a3fa3"
+      },
+      {
+       "id": "extract-20-license-grant",
+       "source_row": "20/License Grant/1155",
+       "sha256": "8dd73a40d2b75291a2f6fcb9b0686846335c2a0dee2666439dd11cfc0647f0ac"
+      },
+      {
+       "id": "extract-12-effective-date",
+       "source_row": "12/Effective Date/455",
+       "sha256": "8450d36c2422c7ba8b67872739fe57634ca1fded7f0bc740bc78a446ec9917c9"
+      },
+      {
+       "id": "extract-182-renewal-term",
+       "source_row": "182/Renewal Term/474",
+       "sha256": "fab797b2267b76a26c694bb27a558fa61366ad19d2ff33700df87d73e0d06c27"
+      },
+      {
+       "id": "extract-11-audit-rights",
+       "source_row": "11/Audit Rights/989",
+       "sha256": "e7652e57701305b85d591d3711bc2e6b0956f8365fc941dbb4e47991eff86b77"
+      },
+      {
+       "id": "extract-380-expiration-date",
+       "source_row": "380/Expiration Date/2494",
+       "sha256": "680bcc2c1da34976aa4abf74e89f7e9567bdb353a53f46c5534d78b9e99081e3"
+      },
+      {
+       "id": "extract-340-license-grant",
+       "source_row": "340/License Grant/1174",
+       "sha256": "a681875350b8ab84d1c1a12619ed455b1efc30a7880832dbc423db5c35fda161"
+      },
+      {
+       "id": "extract-397-effective-date",
+       "source_row": "397/Effective Date/7",
+       "sha256": "e36d4518c1299e7f33732636fc765ba3bcfef442a6a7734ddff2b201ceb1e0df"
+      },
+      {
+       "id": "extract-392-renewal-term",
+       "source_row": "392/Renewal Term/3310",
+       "sha256": "e6b43b183dd41335e118fdd2a9d619e2e40fd7a6ceaf71043b6b22a43b722a62"
+      },
+      {
+       "id": "extract-136-license-grant",
+       "source_row": "136/License Grant/136",
+       "sha256": "fe45ff393fdb3bae62029ae5bfd536af9d77f24b788e59f2132e7fdc2d7f73e6"
+      },
+      {
+       "id": "extract-54-renewal-term",
+       "source_row": "54/Renewal Term/14607",
+       "sha256": "00144cdca65f838307ccf832dd17e6a62900a5abfe0dbbf9a65feaedec82a108"
+      },
+      {
+       "id": "extract-7-effective-date",
+       "source_row": "7/Effective Date/411",
+       "sha256": "3742cf999bf13ae8af87e25e789fce2c0ffb486d7495ed2cac21434b0c816618"
+      },
+      {
+       "id": "extract-323-anti-assignment",
+       "source_row": "323/Anti-Assignment/11474",
+       "sha256": "c8eb6bdf2c5d43acca2908669bca730cbb8cf45f725ed2103fe6418c156b26e9"
+      },
+      {
+       "id": "extract-90-expiration-date",
+       "source_row": "90/Expiration Date/4637",
+       "sha256": "196171e627fd854d69cb4212dfb7525b39b6c25e9dcab292358ebf98934873e3"
+      },
+      {
+       "id": "extract-426-cap-on-liability",
+       "source_row": "426/Cap On Liability/16592",
+       "sha256": "a3bf6107734c5b36f6834d8c7dbf2c59b6de03ff5600990e97638363b0fa8f0d"
+      },
+      {
+       "id": "extract-322-post-termination-services",
+       "source_row": "322/Post-Termination Services/5660",
+       "sha256": "a6ed07a26f8cd8bc37f7e2f8279cd1b24378c7b09e5dedf70b565adf8332f177"
+      },
+      {
+       "id": "extract-259-termination-for-convenience",
+       "source_row": "259/Termination For Convenience/16732",
+       "sha256": "9c4611fbdeec05d6b88d60526c332f8c65c1791c36847ccf756ec924cd28f721"
+      },
+      {
+       "id": "extract-63-cap-on-liability",
+       "source_row": "63/Cap On Liability/1770",
+       "sha256": "9d5da2a497066d35b9aa2fd9305219ef19ee67b1d5b876c749e46e429026e29e"
+      },
+      {
+       "id": "extract-459-license-grant",
+       "source_row": "459/License Grant/2380",
+       "sha256": "593d94ef5f86d9bcd91741a09db757b175e3cbfc3346595f69712846d56e0a7d"
+      },
+      {
+       "id": "extract-43-effective-date",
+       "source_row": "43/Effective Date/9",
+       "sha256": "1a7932aa8ef44061af5e631818ed6fcf1cfc25adf2b97490fd76aa72f7da90fc"
+      },
+      {
+       "id": "extract-202-effective-date",
+       "source_row": "202/Effective Date/0",
+       "sha256": "d10cbb9e422564e5e65a0dd1313f5c9f734ae521ab497b119e9c5e2c4d8b9423"
+      },
+      {
+       "id": "extract-227-effective-date",
+       "source_row": "227/Effective Date/532",
+       "sha256": "a1bdc0a4d8b4c3104af292d3e89e0f7aa2274ca6ed92498f728247dff71594b5"
+      },
+      {
+       "id": "extract-362-audit-rights",
+       "source_row": "362/Audit Rights/1892",
+       "sha256": "14241006715a932a7e638f4d14336efe494caa901b2872b1783b7f27709ae634"
+      },
+      {
+       "id": "extract-49-effective-date",
+       "source_row": "49/Effective Date/1660",
+       "sha256": "036bf6b537ce6f1f386385b9e87c835fc112bac2a2528c8713429c6fdd811884"
+      },
+      {
+       "id": "extract-154-expiration-date",
+       "source_row": "154/Expiration Date/3824",
+       "sha256": "3e7bf34c4d9d3f6aea75c5b3efb12d161e834ecdddf28c041f3187f7bb274de9"
+      },
+      {
+       "id": "extract-87-expiration-date",
+       "source_row": "87/Expiration Date/21",
+       "sha256": "6e02a9e91986ce0c3191d2d24015192c6be214a7cd7a0aebd1a29c63c57067d8"
+      },
+      {
+       "id": "extract-503-termination-for-convenience",
+       "source_row": "503/Termination For Convenience/984",
+       "sha256": "c812487b5c4756e251f41be4a8e1925955c75e9cb0a9dd62e38dd8581b77c955"
+      },
+      {
+       "id": "extract-349-termination-for-convenience",
+       "source_row": "349/Termination For Convenience/2126",
+       "sha256": "6a771278b9716b27c3a9c4b17100f5391f0fd88c5a27a675fbb533c17f62a23d"
+      },
+      {
+       "id": "extract-287-audit-rights",
+       "source_row": "287/Audit Rights/6155",
+       "sha256": "312b248a324c59cd54406848f03c6aa79f25d297884e610e741afea59a7ed566"
+      },
+      {
+       "id": "extract-427-post-termination-services",
+       "source_row": "427/Post-Termination Services/8325",
+       "sha256": "5ca4587d3cfa50de2842509baa7fc951dfd12aab6f8e0cec4a535b60ec1d1139"
+      },
+      {
+       "id": "extract-410-renewal-term",
+       "source_row": "410/Renewal Term/152",
+       "sha256": "1dbb9b3276e42133c88597ade11ee5a29415ce3da40583755c201447d71bb147"
+      },
+      {
+       "id": "extract-22-anti-assignment",
+       "source_row": "22/Anti-Assignment/4956",
+       "sha256": "c476cee669a13b30ae0b04139c57dabc10a87e04c01f775d1d419e13d43e2cb7"
+      },
+      {
+       "id": "extract-234-cap-on-liability",
+       "source_row": "234/Cap On Liability/8364",
+       "sha256": "6dd398cf6901492366832cb4abb8c6b99495ad0d3b5c957b721aee32e43a5d78"
+      },
+      {
+       "id": "extract-435-effective-date",
+       "source_row": "435/Effective Date/14",
+       "sha256": "3c258f849cf62997938737133248ca262fcb990832851960d5e0d34a68b80674"
+      },
+      {
+       "id": "extract-82-governing-law",
+       "source_row": "82/Governing Law/14017",
+       "sha256": "dc01839933d421dbc104abc97e063e96b5d141f412f7dd8c79bea81c7b2c3e07"
+      },
+      {
+       "id": "extract-218-effective-date",
+       "source_row": "218/Effective Date/0",
+       "sha256": "86e817490d56b19948b886a548e40f5fe2c1b6ec0624480aad078ba1079e0820"
+      },
+      {
+       "id": "extract-249-effective-date",
+       "source_row": "249/Effective Date/2",
+       "sha256": "c231fb0e5bf1e325525e656691603dfd4bcb0e51a05c50755e01671ce6894b86"
+      },
+      {
+       "id": "extract-28-effective-date",
+       "source_row": "28/Effective Date/4",
+       "sha256": "80d578daa9c053371126edc7982a5d3aa380803c620fd46f48afe7549655ee87"
+      },
+      {
+       "id": "extract-123-renewal-term",
+       "source_row": "123/Renewal Term/3027",
+       "sha256": "d4871daaf4169206686441cf35acccf2cfe5cbe708a2c3707c6f6012f53674f4"
+      },
+      {
+       "id": "extract-404-cap-on-liability",
+       "source_row": "404/Cap On Liability/3565",
+       "sha256": "c0f6341227244555132a161be2788bfeadd6dfa5ebc64bcc11a942602bdf5332"
+      },
+      {
+       "id": "extract-48-post-termination-services",
+       "source_row": "48/Post-Termination Services/1266",
+       "sha256": "8c3709075b5cee143b4017d2813e5cef40f8dfd775d73e58ee2959f960a5d24d"
+      },
+      {
+       "id": "extract-116-expiration-date",
+       "source_row": "116/Expiration Date/73",
+       "sha256": "158f0ec149f549fceb97c6d84a22dd0e2d0f69f1e191f6cfbbe6a87809df1938"
+      },
+      {
+       "id": "extract-505-expiration-date",
+       "source_row": "505/Expiration Date/862",
+       "sha256": "95e1b4a1c533ce18ea21786d78b07a89fd1945e6b86019e15efa66a0c939b9a2"
+      },
+      {
+       "id": "extract-405-expiration-date",
+       "source_row": "405/Expiration Date/5417",
+       "sha256": "ca5ecd5687aa84cbb7f473a2f87ffa56a19dac5927cf9f88fb378b5912f660e9"
+      },
+      {
+       "id": "extract-89-governing-law",
+       "source_row": "89/Governing Law/1932",
+       "sha256": "c31a050d5e66714f30888a341d85c35294177328bdd91ad6e3ecc9b5fc057151"
+      },
+      {
+       "id": "extract-286-license-grant",
+       "source_row": "286/License Grant/1001",
+       "sha256": "66631b75fcf6080104ffbccd0f0e9b22ddc671dfd1e703e21e28983d8f1c9bf1"
+      },
+      {
+       "id": "extract-429-cap-on-liability",
+       "source_row": "429/Cap On Liability/1265",
+       "sha256": "4447e1da55d37befc6d46248f9c2de0876cf0dcc586936af0845aa6be2df2b5e"
+      },
+      {
+       "id": "extract-124-anti-assignment",
+       "source_row": "124/Anti-Assignment/4071",
+       "sha256": "93be15da70a1b8bc30fa1a59670bcb80efb1a1ea1869e03b3e446b06f5e36113"
+      },
+      {
+       "id": "extract-262-audit-rights",
+       "source_row": "262/Audit Rights/30",
+       "sha256": "182a291fbf48cbd01b36723c3956ed517c37792ffe38f51e0f18059deee820a9"
+      },
+      {
+       "id": "extract-337-post-termination-services",
+       "source_row": "337/Post-Termination Services/4497",
+       "sha256": "6a5bcf73cff34083d46d26a811ed98bc1595d30bb7a8256fe69888beef452931"
+      },
+      {
+       "id": "extract-219-effective-date",
+       "source_row": "219/Effective Date/1051",
+       "sha256": "dbc4580471956c14228fb9f1bc95af3f473ebd122174c00f6ad21d4488655098"
+      },
+      {
+       "id": "extract-187-license-grant",
+       "source_row": "187/License Grant/10011",
+       "sha256": "5e0228c6eabbe96b57f255ec293779decda97cc9b62430a1586e7578d1cbf578"
+      },
+      {
+       "id": "extract-42-anti-assignment",
+       "source_row": "42/Anti-Assignment/5258",
+       "sha256": "9575bf2f9b019adc6e70733081ef3db4cc36cc427c2959ab7d453c963122b10e"
+      },
+      {
+       "id": "extract-71-governing-law",
+       "source_row": "71/Governing Law/31395",
+       "sha256": "bd9a2a4d41b6b182c3657adf67e34a5ace6fd21852680b2e8567f481c713527f"
+      },
+      {
+       "id": "extract-296-audit-rights",
+       "source_row": "296/Audit Rights/2600",
+       "sha256": "319719c7f64517265b4da910b62af89df5460b5bafdebf70d1ec2d9aa3ce52c3"
+      },
+      {
+       "id": "extract-300-governing-law",
+       "source_row": "300/Governing Law/0",
+       "sha256": "2b95006b0f2464e0c0ac7c43815eb903ac38510f0ad8a14b7c4ec6cedf47657a"
+      },
+      {
+       "id": "extract-212-termination-for-convenience",
+       "source_row": "212/Termination For Convenience/388",
+       "sha256": "a4a3189a03181699871ebd01231f78ff2747ea5cc9925f856b75dba01daa854c"
+      },
+      {
+       "id": "extract-353-cap-on-liability",
+       "source_row": "353/Cap On Liability/21082",
+       "sha256": "4f5f60614f5bb30731a59a98d8f700672ae000bcc58133bef05052ec8d1dcb16"
+      },
+      {
+       "id": "extract-3-termination-for-convenience",
+       "source_row": "3/Termination For Convenience/288",
+       "sha256": "c530e2a2f9448eab8151abd956a709a4360dd8259c641560fb13e172e0d90b44"
+      },
+      {
+       "id": "extract-266-license-grant",
+       "source_row": "266/License Grant/1778",
+       "sha256": "c7c9353407b5a963b9681af305cca2e60b30a109c886700d3c792b398bdfa979"
+      },
+      {
+       "id": "extract-8-termination-for-convenience",
+       "source_row": "8/Termination For Convenience/21613",
+       "sha256": "03eed39de994f7a18e4d883e7418147a6a44e7e6cf86857b51d7502e2ecff424"
+      },
+      {
+       "id": "extract-488-termination-for-convenience",
+       "source_row": "488/Termination For Convenience/421",
+       "sha256": "256a191ddf3c82e5b2840b90b7a66ece00460428de83c92bc6d4c868ce983d33"
+      },
+      {
+       "id": "extract-77-expiration-date",
+       "source_row": "77/Expiration Date/2073",
+       "sha256": "0f7a69ab06432aaec6008f624b469dfa03eaf2d2b631244351a87d44421c9893"
+      },
+      {
+       "id": "extract-122-effective-date",
+       "source_row": "122/Effective Date/4",
+       "sha256": "413c17c3930ce5d93b0073b57eb88cf81d6e723a751d6af278561ecd340cb8ea"
+      },
+      {
+       "id": "extract-228-expiration-date",
+       "source_row": "228/Expiration Date/2581",
+       "sha256": "3c8d210981dface0097286b9e34f4cc0b7ba1aa69afae64ecb42b8323c2831b3"
+      },
+      {
+       "id": "extract-194-expiration-date",
+       "source_row": "194/Expiration Date/7473",
+       "sha256": "3602f5f5835940e0d66be0104391a1d7150e25eaa04f508e672394ee1f23a7d3"
       }
      ]
     },
     "dev": {
      "count": 80,
-     "sha256": "b3c14ccdf3051cf911b87142912c04f8ee09490b6503e969b4deb30007f0dd63",
+     "sha256": "7dfe041dc56a267501ed399709f3182882007afe4e52c77d6b71698ed5cc3604",
      "items": [
       {
-       "id": "extract-472-anti-assignment",
-       "source_row": "472/Anti-Assignment/1998",
-       "sha256": "27b80d1906afafb98ff39a5c0f4bf79d376d001852343c88444b8d9b75975a29"
+       "id": "extract-179-effective-date",
+       "source_row": "179/Effective Date/0",
+       "sha256": "bb939d2a50acf74b669e9eb0ef7e34bd7d58b5c0e2db819aa4940fb84ccaa807"
+      },
+      {
+       "id": "extract-139-effective-date",
+       "source_row": "139/Effective Date/725",
+       "sha256": "316faf18ef7700a56e404e6555c41394c28ff935dbf41a77f0c895921ca35432"
+      },
+      {
+       "id": "extract-478-expiration-date",
+       "source_row": "478/Expiration Date/2842",
+       "sha256": "bcb3cf4566657daec6b2974e4387ab0e71cbf55401f3e1acc5f492cd21ab57de"
+      },
+      {
+       "id": "extract-131-renewal-term",
+       "source_row": "131/Renewal Term/4",
+       "sha256": "3f5ab4f1a77db0718ac72eacd89c2110d9dfac72db52245d28a55b5e41282b9b"
+      },
+      {
+       "id": "extract-358-expiration-date",
+       "source_row": "358/Expiration Date/1418",
+       "sha256": "b1ec666db30b54f0931970e7ed7417698125551e896f1a391b10c68ee5e70ab2"
+      },
+      {
+       "id": "extract-391-expiration-date",
+       "source_row": "391/Expiration Date/211",
+       "sha256": "70eb0a539cdec453a99109695bbd50db2cf4775c6d9e640c518a86d75fa20082"
+      },
+      {
+       "id": "extract-302-post-termination-services",
+       "source_row": "302/Post-Termination Services/6169",
+       "sha256": "4c4c0f89385389dc08b6d10c38df01af94fc0863ea49a6fdcd4fe49fe144444b"
+      },
+      {
+       "id": "extract-239-expiration-date",
+       "source_row": "239/Expiration Date/806",
+       "sha256": "1f38743ded55f3c58699ece037ff972e02c9663b2f0f0f23ab834e4c1eac1f47"
+      },
+      {
+       "id": "extract-313-audit-rights",
+       "source_row": "313/Audit Rights/3595",
+       "sha256": "9a84b3c2c0d4fd9778300ba32f0d36c871668783907e39ed97e31fcbb53f4ab9"
+      },
+      {
+       "id": "extract-336-governing-law",
+       "source_row": "336/Governing Law/2691",
+       "sha256": "e9fcec211405241ff1a19e44c4fc46e8fa3c4b433bd11b98776c4152aa458983"
+      },
+      {
+       "id": "extract-486-expiration-date",
+       "source_row": "486/Expiration Date/2188",
+       "sha256": "32be89b9105f178112e954e1678be0b9179c9eb27e3df11bde0a674e07d6de54"
+      },
+      {
+       "id": "extract-75-effective-date",
+       "source_row": "75/Effective Date/5",
+       "sha256": "ef3f1a1712290882f16adbfe390b63bcec8a0b876f3ade306d23e678030c9b23"
+      },
+      {
+       "id": "extract-276-anti-assignment",
+       "source_row": "276/Anti-Assignment/4004",
+       "sha256": "b3edc6550b3cb9fc9c4bbd3d4d3d04440f133834ab0e9017e2349e86b5fd4c6b"
+      },
+      {
+       "id": "extract-314-termination-for-convenience",
+       "source_row": "314/Termination For Convenience/207",
+       "sha256": "94b8bc486ff4ca1e0126ff2826db0afceb538ca0cc670135f2dd8a413962d751"
+      },
+      {
+       "id": "extract-471-renewal-term",
+       "source_row": "471/Renewal Term/135",
+       "sha256": "4e81b1523436a499b440561d432851896c3ea5066125713e2a19c8e7af5e4c33"
+      },
+      {
+       "id": "extract-141-anti-assignment",
+       "source_row": "141/Anti-Assignment/5096",
+       "sha256": "f9b002aa7b2e5fd11ae5b9e4814179b0b0ac7a3ba31167c484a9a704d10c0a9a"
+      },
+      {
+       "id": "extract-120-expiration-date",
+       "source_row": "120/Expiration Date/321",
+       "sha256": "85d5b012d5a8832ae5c6eb5f49ce85985bc8d2c303938612826f1ad4de1ed8fe"
+      },
+      {
+       "id": "extract-278-anti-assignment",
+       "source_row": "278/Anti-Assignment/524",
+       "sha256": "e145a2445043cbb03c3896400e8febd5272628a4a369f9c8735453ba10680df4"
+      },
+      {
+       "id": "extract-109-license-grant",
+       "source_row": "109/License Grant/1291",
+       "sha256": "f0a509ec90269cd8e9f55c3ecb19ff03bfcb59091a4ea6c6fa8e8008a0d016da"
       },
       {
        "id": "extract-235-effective-date",
        "source_row": "235/Effective Date/55",
        "sha256": "64c57a4925e4049486982848ee0525b068ebc4565d33270c45c66f0478639aaf"
-      },
-      {
-       "id": "extract-449-cap-on-liability",
-       "source_row": "449/Cap On Liability/2585",
-       "sha256": "4a9192c8dab2b021e28c3777fc5c600634023d4b89c0d15509e99cabe0e6fbb1"
-      },
-      {
-       "id": "extract-307-governing-law",
-       "source_row": "307/Governing Law/16552",
-       "sha256": "9de37343775ea23cbf8717d11d3d69dc2d3f858e55cba2578b11ed5a650e90e6"
-      },
-      {
-       "id": "extract-450-anti-assignment",
-       "source_row": "450/Anti-Assignment/1212",
-       "sha256": "fcffbbc58986244b02ec56113e90f7afe47a938120de8d8a1bef8ce3df1cf447"
-      },
-      {
-       "id": "extract-275-anti-assignment",
-       "source_row": "275/Anti-Assignment/17375",
-       "sha256": "b7858b36281049c612a5eb1fa722728a96ab4bd1e3f71a968668cdf22bd2b46e"
-      },
-      {
-       "id": "extract-394-anti-assignment",
-       "source_row": "394/Anti-Assignment/3435",
-       "sha256": "66d2ca0b518973668b39c02a1785c2d972adbffe035c0fc00909a7135542afea"
       },
       {
        "id": "extract-308-license-grant",
@@ -5309,59 +5374,9 @@
        "sha256": "8ead17a16228f8d85c44dc423c8d6be1e110c278a59ad7e651b007e435d35dbd"
       },
       {
-       "id": "extract-382-expiration-date",
-       "source_row": "382/Expiration Date/104",
-       "sha256": "d609efc8561de93be8910fe085320b860dcae1187d64a4c8703c57b0d21c4828"
-      },
-      {
-       "id": "extract-168-governing-law",
-       "source_row": "168/Governing Law/10335",
-       "sha256": "53c3ddad7efe960d57cf50465b5d41b8fe64a3f68531072e880352ee64c8262e"
-      },
-      {
-       "id": "extract-144-renewal-term",
-       "source_row": "144/Renewal Term/709",
-       "sha256": "04de21bfb75af75c16b48d826e411f52f0d9a07ffd899ef30719e6cb7328960a"
-      },
-      {
-       "id": "extract-126-expiration-date",
-       "source_row": "126/Expiration Date/1433",
-       "sha256": "dda278c559601da5c0892a4fd6f3f33bba85a4756089917bfa96fd049eb50cf7"
-      },
-      {
-       "id": "extract-95-renewal-term",
-       "source_row": "95/Renewal Term/48",
-       "sha256": "ee82e43a5d1c8cdecc58f45b0c6467745ea3ffaf3887a1827614dd2e9b76a4d9"
-      },
-      {
-       "id": "extract-462-governing-law",
-       "source_row": "462/Governing Law/4133",
-       "sha256": "5e8e1581254ddbb311162b7af9421fde6fb175c4398915cdf8f4700502197edf"
-      },
-      {
-       "id": "extract-242-post-termination-services",
-       "source_row": "242/Post-Termination Services/12050",
-       "sha256": "8266810014b836458e9f20018fba683e6cd22cdd08d809963d4d735f3926eba0"
-      },
-      {
-       "id": "extract-32-cap-on-liability",
-       "source_row": "32/Cap On Liability/96",
-       "sha256": "fd06fcc3d12d5d2f996e62758513b6bd6085f2c1221d7e281ed5dec7aa315a2d"
-      },
-      {
        "id": "extract-455-governing-law",
        "source_row": "455/Governing Law/3814",
        "sha256": "17be93ea6665cc37929ba5c2adb74db26128d56bf773c067edbcb4cd87503cc8"
-      },
-      {
-       "id": "extract-84-license-grant",
-       "source_row": "84/License Grant/0",
-       "sha256": "00b2b88d5c2234d10f4dff6c370c5a0b34012d3eb2978556c35a7dcb4c5c112e"
-      },
-      {
-       "id": "extract-152-audit-rights",
-       "source_row": "152/Audit Rights/6776",
-       "sha256": "f881f305f647ff462c6c420775f2362d5b6a82ebac988b53a040203e16f92b88"
       },
       {
        "id": "extract-257-effective-date",
@@ -5369,54 +5384,14 @@
        "sha256": "9a12ff1e72d9c264abecc86cf6b67cc9b86aad4ebbe1e8309719803891aa4e63"
       },
       {
-       "id": "extract-493-governing-law",
-       "source_row": "493/Governing Law/1759",
-       "sha256": "0c41dbc29e7fe4074e3d733c9a48e7e74fd56e6bd9e2d7aacd518f3daba694f2"
-      },
-      {
-       "id": "extract-99-cap-on-liability",
-       "source_row": "99/Cap On Liability/1958",
-       "sha256": "2698bd230c88c9b3f2789d23a9d2be1ae11dfa73f4ca95a0e76f2015ef7daeca"
-      },
-      {
-       "id": "extract-492-cap-on-liability",
-       "source_row": "492/Cap On Liability/437",
-       "sha256": "342a19256d3a1a988476f8a08fe134e81455a8ec4426f97d6b9ea8e22d7208af"
-      },
-      {
-       "id": "extract-117-governing-law",
-       "source_row": "117/Governing Law/4860",
-       "sha256": "0bb0b634b412a24739e80bf8e329b700c3201363c07653c2ee2b717aefac8aa6"
-      },
-      {
-       "id": "extract-365-effective-date",
-       "source_row": "365/Effective Date/8",
-       "sha256": "49b6fda557f42064b31709c4352db7b674436f1f0ff92c09920403fd6218fc40"
-      },
-      {
-       "id": "extract-171-effective-date",
-       "source_row": "171/Effective Date/7",
-       "sha256": "52c62cfa479134e7049d5adf967c1d3bb5e97fdfd0892e9ecaf2799154303d48"
-      },
-      {
-       "id": "extract-9-cap-on-liability",
-       "source_row": "9/Cap On Liability/13031",
-       "sha256": "756470bb3463926efcbe7e6f57563588e4b6bbc0038c746be4ebf96edc30943d"
-      },
-      {
        "id": "extract-457-effective-date",
-       "source_row": "457/Effective Date/1294",
-       "sha256": "066224263e9a2d8f4af004d24d15edd784f7104ba51dc3bb7226a41f6613b89b"
-      },
-      {
-       "id": "extract-64-effective-date",
-       "source_row": "64/Effective Date/0",
-       "sha256": "183cc101a90690bf54cc025aa6279911b2020e1573fdffa3a2ceea86913c54a7"
+       "source_row": "457/Effective Date/17",
+       "sha256": "58a010d39ffb6cf832ebc0e1c663095f0e14d774b92ca3ba6f89b2fd6d2f8055"
       },
       {
        "id": "extract-229-governing-law",
-       "source_row": "229/Governing Law/2230",
-       "sha256": "ff3aa8ff50b61519841d83ee44c371f689469420b9bf6fd3a7f0b95db2aae772"
+       "source_row": "229/Governing Law/2184",
+       "sha256": "f99465bfe7ffd5c5cd2dff6dc2772043f16112b8eec7c88acceaec4cc129cf09"
       },
       {
        "id": "extract-294-expiration-date",
@@ -5424,49 +5399,9 @@
        "sha256": "6dfbcf0be7caafad2035390bafe0d1117ee01a2e31868489a60274c0c15b4503"
       },
       {
-       "id": "extract-193-anti-assignment",
-       "source_row": "193/Anti-Assignment/1892",
-       "sha256": "0cd587eec14a1fb387c394f3970d7e0b0db10c87c8bc3bc84e169b36f4d2ff21"
-      },
-      {
-       "id": "extract-479-renewal-term",
-       "source_row": "479/Renewal Term/1991",
-       "sha256": "61978a9eff3eed5686dc648b8a68f6730bf097e63cac9f54d3aa7b815a5f8abb"
-      },
-      {
-       "id": "extract-464-expiration-date",
-       "source_row": "464/Expiration Date/1718",
-       "sha256": "6a6c9153d60194875156965784b60a8ce2b1e42e178696bce6fb233d4f010ee8"
-      },
-      {
-       "id": "extract-421-expiration-date",
-       "source_row": "421/Expiration Date/311",
-       "sha256": "7472faa7e53129db505e119f6067624d31ba768c73ad1bffe80fab4f4af4e439"
-      },
-      {
-       "id": "extract-263-effective-date",
-       "source_row": "263/Effective Date/11",
-       "sha256": "31a4c19a22297f9a872722aa880716f7671358fcbc60109d5d6fd6896a7d7bd7"
-      },
-      {
        "id": "extract-407-termination-for-convenience",
        "source_row": "407/Termination For Convenience/333",
        "sha256": "4cad20eb1e876da85fccd94e8ae7017197139a51a026396d2934c929715b61ec"
-      },
-      {
-       "id": "extract-506-cap-on-liability",
-       "source_row": "506/Cap On Liability/1517",
-       "sha256": "884ab3b7ab9e25008470e4336a5019206ae61ad064f0d293b7e8d1999968c214"
-      },
-      {
-       "id": "extract-325-expiration-date",
-       "source_row": "325/Expiration Date/1093",
-       "sha256": "6b86191949059ef41e463c3e0ccb4d974a79bd21b705c937b582a0e1cad30925"
-      },
-      {
-       "id": "extract-502-anti-assignment",
-       "source_row": "502/Anti-Assignment/3103",
-       "sha256": "8100a8cf514745c38d384d1b72abcbdbbde75cc1229c63cc0e015dd1826a5c2f"
       },
       {
        "id": "extract-161-effective-date",
@@ -5474,109 +5409,14 @@
        "sha256": "d6ab42aab1db895491026061de55a5abc4b9123c48f9101f84dd2015fb24ec24"
       },
       {
-       "id": "extract-78-audit-rights",
-       "source_row": "78/Audit Rights/3468",
-       "sha256": "c5fab566ce9496d3ffe36708becfa4e508134fad28006a145e438e404817bb9a"
-      },
-      {
-       "id": "extract-463-post-termination-services",
-       "source_row": "463/Post-Termination Services/7275",
-       "sha256": "b445b5899d50cf64463b52a79dd87d09ddc2088f0c4415356432d76f0b850e0e"
-      },
-      {
-       "id": "extract-484-expiration-date",
-       "source_row": "484/Expiration Date/1339",
-       "sha256": "b0bdf8f906925c2813e7c87178cd00af5e4f8048c7397939a5c389f1e76fd889"
-      },
-      {
-       "id": "extract-183-governing-law",
-       "source_row": "183/Governing Law/2675",
-       "sha256": "7b86563c861a1913aa1b5f71a3d4dbc7c82886970dd688927688a39b999abf90"
-      },
-      {
-       "id": "extract-495-effective-date",
-       "source_row": "495/Effective Date/2000",
-       "sha256": "22e6a4f1ba9d72e63af275979cfdb869b7509a761b830b8cf530c74da876f393"
-      },
-      {
-       "id": "extract-436-anti-assignment",
-       "source_row": "436/Anti-Assignment/4764",
-       "sha256": "3dd03e2b7339e4026b80fdc2d91bc88db1619308bc5508d98a92e2c277c13044"
-      },
-      {
-       "id": "extract-2-governing-law",
-       "source_row": "2/Governing Law/936",
-       "sha256": "f1a04746b6d2bdddfeff8d8fb426c9b1151f7933eaccd2edabce3d6972708eb5"
-      },
-      {
-       "id": "extract-59-effective-date",
-       "source_row": "59/Effective Date/317",
-       "sha256": "374b84c422be0a4a563a68048c7b2841af9f6506043393c99cac0208d3d64631"
-      },
-      {
-       "id": "extract-0-post-termination-services",
-       "source_row": "0/Post-Termination Services/3283",
-       "sha256": "74f0cec45f020f51722dc34b69d18478d8a72de4ef0413faeb6459e3a895f862"
-      },
-      {
-       "id": "extract-93-governing-law",
-       "source_row": "93/Governing Law/7042",
-       "sha256": "730f6bfdf5d74a0aa18bda07e498a8c9afeb708edd0d7fe6a078a83dd84531a3"
-      },
-      {
-       "id": "extract-24-cap-on-liability",
-       "source_row": "24/Cap On Liability/1747",
-       "sha256": "72617196bd3193e03cca42b708eaec2f0a6cd048e2b7fdfd16b90fe7893dfa00"
-      },
-      {
-       "id": "extract-25-anti-assignment",
-       "source_row": "25/Anti-Assignment/1372",
-       "sha256": "8a767de220a496268897fcb723cf023d3976bc7fc2b62666eb5ba39aaa9bc9e6"
-      },
-      {
-       "id": "extract-112-expiration-date",
-       "source_row": "112/Expiration Date/1177",
-       "sha256": "81c8a31b78234948c73273fa1e66768655c420cdea9bb54fbbfe57100326e540"
-      },
-      {
        "id": "extract-417-post-termination-services",
        "source_row": "417/Post-Termination Services/3707",
        "sha256": "b29954d473a26137d08faf88c8e1239c7b3366bbbe36e3c689951ea71dba7609"
       },
       {
-       "id": "extract-273-governing-law",
-       "source_row": "273/Governing Law/1198",
-       "sha256": "7e63cef91abbf63c879f85b747db18b629bb8db356e231e13326b874ba5a24b8"
-      },
-      {
-       "id": "extract-247-governing-law",
-       "source_row": "247/Governing Law/785",
-       "sha256": "3747f98e8494da6aacf547513ac8bc4f45176262382dc24091b70adedc2d4119"
-      },
-      {
-       "id": "extract-56-license-grant",
-       "source_row": "56/License Grant/653",
-       "sha256": "668a9574453ec864236e48aef1aee155035fb8bb4ec3d02fddb06276b1940e44"
-      },
-      {
-       "id": "extract-350-effective-date",
-       "source_row": "350/Effective Date/1",
-       "sha256": "39d355b44f7dc120de80259fd84ab01418feb6c40aadadfea0237ad0f0c9d354"
-      },
-      {
-       "id": "extract-431-anti-assignment",
-       "source_row": "431/Anti-Assignment/1133",
-       "sha256": "c6f20ee0e80d4cdd1eafd01b17d9db3ace5c519d61ed03d120003b171483aa6b"
-      },
-      {
        "id": "extract-499-license-grant",
-       "source_row": "499/License Grant/1647",
-       "sha256": "db41b05399c439b0c2c496402c75831125d6023205b507043fdab8227b74eb84"
-      },
-      {
-       "id": "extract-422-expiration-date",
-       "source_row": "422/Expiration Date/108",
-       "sha256": "00dace33d7ace14a171941d229034b4c369f0dcaef95d0d7ad10fef5b3fb533c"
+       "source_row": "499/License Grant/4875",
+       "sha256": "270c68346b5e40f234a6525097ec0cae81c37a22d8cffe8a00356b808a03fb1d"
       },
       {
        "id": "extract-389-audit-rights",
@@ -5584,95 +5424,760 @@
        "sha256": "f3e481c06969cb93b0643f4f11915672138aac2729a5e5865fc2eade3d086b26"
       },
       {
-       "id": "extract-20-license-grant",
-       "source_row": "20/License Grant/1155",
-       "sha256": "0b60ef105084a1dee88bc3d08276dc35e9f0fdde5bcabf251a75b03d9ca9bcf4"
-      },
-      {
-       "id": "extract-61-anti-assignment",
-       "source_row": "61/Anti-Assignment/165",
-       "sha256": "73eb9c2d066901e5715ec6d5db02612f8d2ce31661d091e655ce91183461c586"
-      },
-      {
-       "id": "extract-73-renewal-term",
-       "source_row": "73/Renewal Term/560",
-       "sha256": "b2fba806811b9502ea3692504b915ca03e164de389c6fa94292ea9f1da8d42fc"
-      },
-      {
-       "id": "extract-27-governing-law",
-       "source_row": "27/Governing Law/6047",
-       "sha256": "6468010b0bb2f84606079fc730a12f48aa35df3e79c563a02e0fa1773b3afc92"
-      },
-      {
-       "id": "extract-326-termination-for-convenience",
-       "source_row": "326/Termination For Convenience/10935",
-       "sha256": "01c2fb226eb32995d831f7a4dc67411e412b75ce02ded1083f4a4e4ae8771e1b"
-      },
-      {
-       "id": "extract-12-effective-date",
-       "source_row": "12/Effective Date/455",
-       "sha256": "9f81c9003725016f3d1b3623b5f4451321783d8b110006daf19234945dcd85c0"
-      },
-      {
-       "id": "extract-182-renewal-term",
-       "source_row": "182/Renewal Term/474",
-       "sha256": "25a3d5988993a03617cea7c3fc644eb2b84d0fb3a491aa6011f3f4ede7ffd141"
-      },
-      {
-       "id": "extract-415-governing-law",
-       "source_row": "415/Governing Law/743",
-       "sha256": "d08337ebee6ddfecea1c7690a26c30d12c88ea3c2168cf8a8106e37828593b10"
-      },
-      {
-       "id": "extract-46-license-grant",
-       "source_row": "46/License Grant/0",
-       "sha256": "904d13d0a1f2778e02d445a2e3ff451305f468e797491cb29c85915e3eeca555"
-      },
-      {
-       "id": "extract-386-cap-on-liability",
-       "source_row": "386/Cap On Liability/9041",
-       "sha256": "73f0cb79da6217ca32420c816b5125b13e184fd3003bf80c875ec23e364bd979"
-      },
-      {
-       "id": "extract-101-effective-date",
-       "source_row": "101/Effective Date/32",
-       "sha256": "4ee9ec6c2878a0caaabb4f2168aff31a3d4e058cb02819c82c886b46930f9018"
-      },
-      {
-       "id": "extract-11-license-grant",
-       "source_row": "11/License Grant/2634",
-       "sha256": "25a02fe8d482a6fac5ff875fce5d0235a1915a8c00f34e61198fcf3c3b550a71"
-      },
-      {
-       "id": "extract-356-effective-date",
-       "source_row": "356/Effective Date/163",
-       "sha256": "db739286add49e52c44788bce99a0b632abf806eea3492358cb9ed96ff59ebf5"
-      },
-      {
-       "id": "extract-380-expiration-date",
-       "source_row": "380/Expiration Date/2494",
-       "sha256": "831acc3d8abafd82c3960d00e94eb06856912baab67168886137a2f7735eaf34"
-      },
-      {
-       "id": "extract-260-effective-date",
-       "source_row": "260/Effective Date/26",
-       "sha256": "db5944d44f15337c9e25702b0bd5bd588c3ac0a9eb7ec73712f73c913b227d42"
-      },
-      {
        "id": "extract-210-effective-date",
        "source_row": "210/Effective Date/3",
        "sha256": "664950cfb9d20c2ed4666bf466ac27b2addf2543b6d7860aa5d51f76aca5ed96"
+      },
+      {
+       "id": "extract-94-effective-date",
+       "source_row": "94/Effective Date/1",
+       "sha256": "15a9f60ad69f0df17c95e5c1db7f4b374e10dc9ede27efdaadb9cf0c4d4bc640"
+      },
+      {
+       "id": "extract-145-governing-law",
+       "source_row": "145/Governing Law/3731",
+       "sha256": "b45cba4896082f1554076497dc011d209b69e4361842d781d289d0f68d5bd496"
+      },
+      {
+       "id": "extract-36-governing-law",
+       "source_row": "36/Governing Law/6666",
+       "sha256": "ff116c793fa3fe6e1cad8451976a666cde916a9067ade1bfdebb8fc7e419af46"
+      },
+      {
+       "id": "extract-251-expiration-date",
+       "source_row": "251/Expiration Date/597",
+       "sha256": "b55f9f97426b867d62f73f1a26f79e9b8a081aeb3de9906747cd4e42ccfc6783"
+      },
+      {
+       "id": "extract-352-effective-date",
+       "source_row": "352/Effective Date/9",
+       "sha256": "3523898b20861a44f5c9e7d43b80a3daf52da1e15c0fa3a280a3ee1a08863fb7"
+      },
+      {
+       "id": "extract-160-governing-law",
+       "source_row": "160/Governing Law/858",
+       "sha256": "c06b336f757277c17b2cc98700488c82288ad46f1400f61bd9164f0de1572eee"
+      },
+      {
+       "id": "extract-153-post-termination-services",
+       "source_row": "153/Post-Termination Services/9106",
+       "sha256": "1c64665b2956310efb629c1c960c15fb5bf65653c2fbf469d58d3cf222a00c7f"
+      },
+      {
+       "id": "extract-103-audit-rights",
+       "source_row": "103/Audit Rights/1560",
+       "sha256": "7a78a2ae2be0bb40566854f362ab0e1fcd46bb3221a47a7df565ef950c09a0b8"
+      },
+      {
+       "id": "extract-200-effective-date",
+       "source_row": "200/Effective Date/9756",
+       "sha256": "5339efec641ab6c77e8f2d1fe183d3a26fffcd25994efbba25688cf91f9d3046"
+      },
+      {
+       "id": "extract-19-anti-assignment",
+       "source_row": "19/Anti-Assignment/52",
+       "sha256": "367e2fda56085723fa4112b482a6a676a4d6694e251d5585bfa7e8463ad7a2ab"
+      },
+      {
+       "id": "extract-58-governing-law",
+       "source_row": "58/Governing Law/0",
+       "sha256": "b88d46080ebf0feeb81c40ac4e28ee685500ab265606c3f9a435ce065cad1af1"
+      },
+      {
+       "id": "extract-291-governing-law",
+       "source_row": "291/Governing Law/777",
+       "sha256": "762d9b11252bde4b1ea413ee89c33a41b75ff2699b4b85713d5ebf327354fdf0"
+      },
+      {
+       "id": "extract-341-license-grant",
+       "source_row": "341/License Grant/808",
+       "sha256": "97c4dfa216561856ba89b2b92d0b9e3f5a187f986a2abff6c07a86af552649e7"
+      },
+      {
+       "id": "extract-299-anti-assignment",
+       "source_row": "299/Anti-Assignment/4483",
+       "sha256": "b75be38d60044eedc9ffe7af87ef5a88cc8189b1bfc5b355cb0192ba6a2e2695"
+      },
+      {
+       "id": "extract-57-anti-assignment",
+       "source_row": "57/Anti-Assignment/8719",
+       "sha256": "49f35ff7dbbe7e8cd77d0f55405cf856460d2b0dd5a78789e1eae01324e8a41b"
+      },
+      {
+       "id": "extract-16-effective-date",
+       "source_row": "16/Effective Date/3",
+       "sha256": "67f4bb286ab43c6b5f18c30a19556c8d87d8d35aa509d8ee65c31093e227f2b3"
+      },
+      {
+       "id": "extract-83-effective-date",
+       "source_row": "83/Effective Date/4",
+       "sha256": "ca4b48b0a8ff6c531e38054a31efacfb37d5cccd5181944716e69574914967a5"
+      },
+      {
+       "id": "extract-342-cap-on-liability",
+       "source_row": "342/Cap On Liability/16827",
+       "sha256": "51b9422a78748c9b32f6d04590c9a4af6db251a972da34d09aef7ed46d7c28a9"
+      },
+      {
+       "id": "extract-173-effective-date",
+       "source_row": "173/Effective Date/0",
+       "sha256": "020c52b08e2179ff3e2110153b3f4f0dad2045003eb058032eb86863d2358c68"
+      },
+      {
+       "id": "extract-47-expiration-date",
+       "source_row": "47/Expiration Date/5432",
+       "sha256": "21e81aeb7f9d6bb607059300af93ad4bbf9456e5810359751553efc26af78c65"
+      },
+      {
+       "id": "extract-416-effective-date",
+       "source_row": "416/Effective Date/70",
+       "sha256": "c21c92bcd4f713e7a7438e64900760f00e76a660d7a8d2cf8706a50d3e0cdb58"
+      },
+      {
+       "id": "extract-258-effective-date",
+       "source_row": "258/Effective Date/53",
+       "sha256": "7bfdbfb78af2f7a561a9604e7f84affb77fe6e3b8602c2563a74358b327747df"
+      },
+      {
+       "id": "extract-170-renewal-term",
+       "source_row": "170/Renewal Term/331",
+       "sha256": "bbc6a005d87521053fcbc916658624b708526e307dc02abc2810104114a4c0e6"
+      },
+      {
+       "id": "extract-127-governing-law",
+       "source_row": "127/Governing Law/5469",
+       "sha256": "305b3d4e57318eae7a161ab1bacaf0e07b3a04fa2f87232946a29df0938ca73c"
+      },
+      {
+       "id": "extract-425-renewal-term",
+       "source_row": "425/Renewal Term/36",
+       "sha256": "3fe9aebea166541618bcf0e8c9c0c19126fc0ef4cdb17682460d02b444c817b2"
+      },
+      {
+       "id": "extract-96-anti-assignment",
+       "source_row": "96/Anti-Assignment/2737",
+       "sha256": "a9ac5d3e649e200430c15a760604321440b21be5f6e9d14130e0761d6dbda3bc"
+      },
+      {
+       "id": "extract-236-anti-assignment",
+       "source_row": "236/Anti-Assignment/2906",
+       "sha256": "4979d489ee1e606906320dc4e039d2dc6f4c297c93e3651c9bfa1a8e0b62da1e"
+      },
+      {
+       "id": "extract-142-governing-law",
+       "source_row": "142/Governing Law/0",
+       "sha256": "1c22ebd1936ace3f727c5abc9873ee114fdc7e8b3592cf576bc4472766a9f3c9"
+      },
+      {
+       "id": "extract-180-post-termination-services",
+       "source_row": "180/Post-Termination Services/4773",
+       "sha256": "4555d9dc25fc6d65c5c2cf2ee66903675f6791398b87beece09fd88c456d815a"
+      },
+      {
+       "id": "extract-369-license-grant",
+       "source_row": "369/License Grant/2771",
+       "sha256": "7a98d9e8ae20f29b92018b4b3854981157ab69c14ce68fea148e9e04f2d02cd1"
+      },
+      {
+       "id": "extract-105-termination-for-convenience",
+       "source_row": "105/Termination For Convenience/1626",
+       "sha256": "f012273aef86cde6ab4daa02b8935273ca377484186fbdbeb8891b6f6d88c389"
+      },
+      {
+       "id": "extract-92-effective-date",
+       "source_row": "92/Effective Date/5",
+       "sha256": "bd057e0f0356a0b66e0057e877abdbc992484e91dd6f5644ba12e1fcfe7a964e"
+      },
+      {
+       "id": "extract-203-expiration-date",
+       "source_row": "203/Expiration Date/2500",
+       "sha256": "35ff85189f315956c1f02fbdb373b86393be7c2b68aeddb77e869d2d9b596bc4"
+      },
+      {
+       "id": "extract-39-anti-assignment",
+       "source_row": "39/Anti-Assignment/23625",
+       "sha256": "49b41a13acceb17dd67417092498b1ba7099783dfc937f6b7bccf86b2bb37e06"
+      },
+      {
+       "id": "extract-481-effective-date",
+       "source_row": "481/Effective Date/1456",
+       "sha256": "a00f165a339a91a250fef33207fe47f7bdc497a05f889a2a48ee11f923fb64b0"
+      },
+      {
+       "id": "extract-108-post-termination-services",
+       "source_row": "108/Post-Termination Services/18144",
+       "sha256": "9f4efc503d8ccf99d4e48a10d70733494e51de7b8678ad737fdf42a6ae26ac65"
+      },
+      {
+       "id": "extract-297-effective-date",
+       "source_row": "297/Effective Date/31",
+       "sha256": "1dd55aa9f1a619e7e585aff45cedf1a431b6c8e8bd893e1369434fc5d2790700"
+      },
+      {
+       "id": "extract-267-license-grant",
+       "source_row": "267/License Grant/14823",
+       "sha256": "e0466aee81776cff9faba48d02b55c46b00fe6c4ae2e2283143e61fc90dc7f2d"
+      },
+      {
+       "id": "extract-111-governing-law",
+       "source_row": "111/Governing Law/751",
+       "sha256": "501a4403e4e6dbd86090d377457e0726953f821a802ad0cee86c6104410da21e"
+      },
+      {
+       "id": "extract-383-renewal-term",
+       "source_row": "383/Renewal Term/1173",
+       "sha256": "857e54c58f1594310cb3905da8e0f577d840ccd1f5e59f3029977865c982283d"
+      },
+      {
+       "id": "extract-255-effective-date",
+       "source_row": "255/Effective Date/1627",
+       "sha256": "319eee2b9b8a0330dfd72de799b5d97ec4c9eca0b36070cb9a656ab32a3dd079"
+      },
+      {
+       "id": "extract-289-governing-law",
+       "source_row": "289/Governing Law/13294",
+       "sha256": "158a542c6a562052a258266a5bafb7328fa07910b62b44ce7259392b8760aa63"
+      },
+      {
+       "id": "extract-434-termination-for-convenience",
+       "source_row": "434/Termination For Convenience/1481",
+       "sha256": "eee259596a5b61187fd97f9b3b55894117d4f823dbb5eda8319514e0762908b8"
+      },
+      {
+       "id": "extract-269-expiration-date",
+       "source_row": "269/Expiration Date/250",
+       "sha256": "99529a0228bed9cffd769c8633590806ccf78eae85a80d5221769bfbebc1ef98"
+      },
+      {
+       "id": "extract-428-post-termination-services",
+       "source_row": "428/Post-Termination Services/7194",
+       "sha256": "2d507d6773e47ad32ddc1b08bb6a47a1c49ec08c865c78516fd4ff47cad53f36"
+      },
+      {
+       "id": "extract-282-audit-rights",
+       "source_row": "282/Audit Rights/3589",
+       "sha256": "7395c34f809192ee66aab9eb43fdc4ea4f0c2c7ebe0eff31f7090782947f89ef"
+      },
+      {
+       "id": "extract-88-effective-date",
+       "source_row": "88/Effective Date/58",
+       "sha256": "4c925b81099b8c9e61e577bbd7aa4edd29de8491e7638663496e657cd243f075"
       }
      ]
     },
     "test": {
      "count": 250,
-     "sha256": "220b87471195f69abde70c0f968d5046306bb8234eb56b66503c6d5f47b38fbc",
+     "sha256": "a0c94ff1f52c30c62116f5c17509526befea2294bba57108f972c8c5bf78b94f",
      "items": [
       {
-       "id": "extract-94-effective-date",
-       "source_row": "94/Effective Date/1",
-       "sha256": "8ff77c8617510c67c89374651b093e3373aea4598f8d5c9b622664c11e917120"
+       "id": "extract-199-cap-on-liability",
+       "source_row": "199/Cap On Liability/10382",
+       "sha256": "d9323c20d4d136dc996ef3dfc3d557d78b74a30a50bc7f5eb39fc7973d3aa5a3"
+      },
+      {
+       "id": "extract-277-governing-law",
+       "source_row": "277/Governing Law/20373",
+       "sha256": "2e5a718d93f607f35af7571136ae1c6495185816eb87d8eaa6b994b72efd31b2"
+      },
+      {
+       "id": "extract-496-cap-on-liability",
+       "source_row": "496/Cap On Liability/4327",
+       "sha256": "2cf544707e7f8e2790f09b1a4fca4f034231643c2c68486c25778184015cdb5c"
+      },
+      {
+       "id": "extract-248-anti-assignment",
+       "source_row": "248/Anti-Assignment/5754",
+       "sha256": "4f2cf34e49b8809ce9e9d9c576eb3d5bde08c43f72970ee8d935762f4440190d"
+      },
+      {
+       "id": "extract-414-expiration-date",
+       "source_row": "414/Expiration Date/4329",
+       "sha256": "ac9d90dbdde64e68f745e39ffa1f00d982c7f3d928cdf8c1515c36a6ae3cf471"
+      },
+      {
+       "id": "extract-167-effective-date",
+       "source_row": "167/Effective Date/7",
+       "sha256": "d38dbd0b725a64d6143c74768e01dccccc787b5d151527fec5c2a9f637a41e91"
+      },
+      {
+       "id": "extract-62-cap-on-liability",
+       "source_row": "62/Cap On Liability/76",
+       "sha256": "353769374284b80464fabb50801755cb4cbda8c8f8acde53482fceccce8b76b5"
+      },
+      {
+       "id": "extract-467-expiration-date",
+       "source_row": "467/Expiration Date/13",
+       "sha256": "2a26836375cbaae368c068993f94da6b2bda4ff0f59ce0a2114497ea049f198b"
+      },
+      {
+       "id": "extract-281-cap-on-liability",
+       "source_row": "281/Cap On Liability/245",
+       "sha256": "3b7dba6dd6b49271d7e0c12f7c35cbacce7748070000986f50a3f2ae0f7c9d40"
+      },
+      {
+       "id": "extract-274-governing-law",
+       "source_row": "274/Governing Law/535",
+       "sha256": "472832fc0c4473c0ac13fed8b55840cc01d0c2108b66290246bee6bc6dc3672a"
+      },
+      {
+       "id": "extract-125-license-grant",
+       "source_row": "125/License Grant/1951",
+       "sha256": "4d9b83f3df6039081b4eb398684754aa9c681264bc64776b2b9504cae173086e"
+      },
+      {
+       "id": "extract-461-governing-law",
+       "source_row": "461/Governing Law/1637",
+       "sha256": "e341dc1c56e7a2bab080f4808644965e42b89e41316761527e9d7836ce3ca41f"
+      },
+      {
+       "id": "extract-385-cap-on-liability",
+       "source_row": "385/Cap On Liability/1061",
+       "sha256": "38b24aa12cd219a27fe0dcdbe6662edcd52d7aa6ebaf7b6d84d288651e467aba"
+      },
+      {
+       "id": "extract-102-cap-on-liability",
+       "source_row": "102/Cap On Liability/4570",
+       "sha256": "fe117cac183a65f340c22c2a9948efa347bebfa117d261d96b5635d9a90ab0cf"
+      },
+      {
+       "id": "extract-295-expiration-date",
+       "source_row": "295/Expiration Date/13838",
+       "sha256": "0855f7b3ed5b8ddeaa6312b283cb234adfb5984099ffacd44a4ec5ec8a0eb177"
+      },
+      {
+       "id": "extract-321-termination-for-convenience",
+       "source_row": "321/Termination For Convenience/667",
+       "sha256": "d71a31decc903a2ba3b552a2d572bb7296d43752fc061f768432a3bbdf208ca0"
+      },
+      {
+       "id": "extract-135-cap-on-liability",
+       "source_row": "135/Cap On Liability/5244",
+       "sha256": "ddbf78e6e22c29edd5ea1dfc49ae17e3d4ef44aa1d973de670cb229eb1a44c4b"
+      },
+      {
+       "id": "extract-504-effective-date",
+       "source_row": "504/Effective Date/15",
+       "sha256": "65f0acb0c2f6b4e734b873842a3bd7423d0855009f19a23c0f0a49fedbf1ea05"
+      },
+      {
+       "id": "extract-198-renewal-term",
+       "source_row": "198/Renewal Term/1175",
+       "sha256": "575a36804943ef0cfb671621d4c83f80aee5bbb7ecb792953eb68f127a5b3733"
+      },
+      {
+       "id": "extract-165-expiration-date",
+       "source_row": "165/Expiration Date/1750",
+       "sha256": "e832b50f3f7c748bc5ba3a3da728bbcd4dc5ba696404f8d2f6c4ad652148fa06"
+      },
+      {
+       "id": "extract-318-license-grant",
+       "source_row": "318/License Grant/611",
+       "sha256": "88b9458d83c2c7845455d3c454143c0153b92f5d188c7d884a59757173b20455"
+      },
+      {
+       "id": "extract-246-governing-law",
+       "source_row": "246/Governing Law/840",
+       "sha256": "6dc4cf7aebe7f730b76ee7c10f1f3c48f4e4db625d932de546cf5bd2cdf32ff5"
+      },
+      {
+       "id": "extract-381-cap-on-liability",
+       "source_row": "381/Cap On Liability/2786",
+       "sha256": "8d57662f6fc2f9bae8854bb482b2a67ad585cd462b8f2b270417f2aa12b2069b"
+      },
+      {
+       "id": "extract-34-expiration-date",
+       "source_row": "34/Expiration Date/10395",
+       "sha256": "0a9c07f3941e40e0cd6a99d9a9a1290020e91cd766784988fed1c3416fe55ba3"
+      },
+      {
+       "id": "extract-453-effective-date",
+       "source_row": "453/Effective Date/0",
+       "sha256": "048b0eb818dd72368578d8ec3fb6f005e8595002883807c7d70510b1e0642d42"
+      },
+      {
+       "id": "extract-67-renewal-term",
+       "source_row": "67/Renewal Term/2867",
+       "sha256": "737e4c09f471fbcd48269374332fb8716d08323f6c08ac2469eba65f7bb942d6"
+      },
+      {
+       "id": "extract-176-termination-for-convenience",
+       "source_row": "176/Termination For Convenience/7439",
+       "sha256": "d813f9384a5ef33c18e9a82ea00a8333c8e21f276b7f799225b59269f7a0c791"
+      },
+      {
+       "id": "extract-41-expiration-date",
+       "source_row": "41/Expiration Date/15131",
+       "sha256": "c97f55417cdb20e8d8cb894c0929ed1a9adfab2a87a7d48007dee5fe008ea7aa"
+      },
+      {
+       "id": "extract-256-effective-date",
+       "source_row": "256/Effective Date/762",
+       "sha256": "8faabbc83f70c588233dfe4587bb9be466066b97e3b139a6623e9c25ea8ee672"
+      },
+      {
+       "id": "extract-213-effective-date",
+       "source_row": "213/Effective Date/13",
+       "sha256": "c2fdfef61e983a58b3dca814d5ef3b6c730de3d94c868cd4ceb659ffb6063e97"
+      },
+      {
+       "id": "extract-21-termination-for-convenience",
+       "source_row": "21/Termination For Convenience/9710",
+       "sha256": "551ca36f3d5bd9ed135193de76dd9ae71e4d2d837feaf2e971be953dff7db9ac"
+      },
+      {
+       "id": "extract-214-effective-date",
+       "source_row": "214/Effective Date/3715",
+       "sha256": "ee26bd1f2a30efe465ad2501d303950dff8952dc09e80d27886d0b3ff93946f5"
+      },
+      {
+       "id": "extract-31-audit-rights",
+       "source_row": "31/Audit Rights/2323",
+       "sha256": "fbcdd02982f342371862b72bf5b596f41db130cb8f81cab91aca463f362ff5db"
+      },
+      {
+       "id": "extract-178-renewal-term",
+       "source_row": "178/Renewal Term/4801",
+       "sha256": "78e835db683f845dd1db108ebafb4357edbf0a7bc4d0460fa69652901c1b2598"
+      },
+      {
+       "id": "extract-186-anti-assignment",
+       "source_row": "186/Anti-Assignment/36",
+       "sha256": "7b1a52127c287407a0d54cef89f725b38b6940529feb694c5df67010c0a5c45e"
+      },
+      {
+       "id": "extract-320-effective-date",
+       "source_row": "320/Effective Date/16",
+       "sha256": "c20eb1fbe51b6dd91667b23609367990e402b3ae6c4b530578878d154ca216b2"
+      },
+      {
+       "id": "extract-384-renewal-term",
+       "source_row": "384/Renewal Term/2904",
+       "sha256": "8cb1d9140d611ef15bfb49249ffd5bb2e5b2ed3a9c8c50056c10cfd1bf1d3246"
+      },
+      {
+       "id": "extract-253-license-grant",
+       "source_row": "253/License Grant/13512",
+       "sha256": "3413480da60befde06c0a485d0f7f50bb3fd7d9ffd82239cde165cace04f55a6"
+      },
+      {
+       "id": "extract-23-expiration-date",
+       "source_row": "23/Expiration Date/68",
+       "sha256": "5cf7ecf34cc3e43b018608dec68aa93783b4089435e224741c4194f1ad22dd84"
+      },
+      {
+       "id": "extract-452-audit-rights",
+       "source_row": "452/Audit Rights/2631",
+       "sha256": "955d76fe2e7c31de1fd9e86526f0ee46bc719b212b077c17bfb690255316d540"
+      },
+      {
+       "id": "extract-79-effective-date",
+       "source_row": "79/Effective Date/101",
+       "sha256": "ee071c73bdd06e3c1a7f5250708cb0ec78281f121842c74208c8b6ec1e59d906"
+      },
+      {
+       "id": "extract-378-audit-rights",
+       "source_row": "378/Audit Rights/314",
+       "sha256": "a9f8d9e9f8633e23463ddc9b61322609db9f8348beea0b1ae737d21e3e15c011"
+      },
+      {
+       "id": "extract-146-effective-date",
+       "source_row": "146/Effective Date/5",
+       "sha256": "55ebfc4eb40a8cfb48d0f19685913bdaaaeb2d28e3c95f64de1bd0f8c6f9a5d5"
+      },
+      {
+       "id": "extract-100-post-termination-services",
+       "source_row": "100/Post-Termination Services/1795",
+       "sha256": "12d65c704607386c728c42cb36d60750d8da36ed6b87d06454e2625562258677"
+      },
+      {
+       "id": "extract-72-effective-date",
+       "source_row": "72/Effective Date/9867",
+       "sha256": "c016f2484b402368667cd71229c9864b7b1c584623b643fc22196814641fe424"
+      },
+      {
+       "id": "extract-185-post-termination-services",
+       "source_row": "185/Post-Termination Services/9978",
+       "sha256": "56eb2f520388e2bab51e7f2bf60cc716cd1b05af54c901a0e9a6a66affb9b949"
+      },
+      {
+       "id": "extract-138-effective-date",
+       "source_row": "138/Effective Date/731",
+       "sha256": "90cff435435c2fae1e800390940ef324f943636b8abe0b2f0f2efc1fcec60150"
+      },
+      {
+       "id": "extract-272-expiration-date",
+       "source_row": "272/Expiration Date/83",
+       "sha256": "da2de69fd5e4b974daa3d7baf7bd8f0ef5fc600ac6543ceac6b3a9c2d37104e0"
+      },
+      {
+       "id": "extract-279-renewal-term",
+       "source_row": "279/Renewal Term/194",
+       "sha256": "fb14e46e2e97fdcb28c2f83a465651bf95c6cf95beea0af0e0f0188fa12142cf"
+      },
+      {
+       "id": "extract-223-anti-assignment",
+       "source_row": "223/Anti-Assignment/9107",
+       "sha256": "c221c200e5cf06633cc5bbb169c6925baca7d1622bdba74bd07e1347a762ecbb"
+      },
+      {
+       "id": "extract-196-audit-rights",
+       "source_row": "196/Audit Rights/720",
+       "sha256": "2cfc88af2e4d282071cc6b455f90f15df3a98221f0b56b71cb0ed56f20188ed6"
+      },
+      {
+       "id": "extract-195-governing-law",
+       "source_row": "195/Governing Law/1097",
+       "sha256": "5f94e81692ca1a0908a68398d42b22336208240b2836683e91368f494e7e4f1e"
+      },
+      {
+       "id": "extract-500-audit-rights",
+       "source_row": "500/Audit Rights/3615",
+       "sha256": "97988ac3d011ea7f900488c9ee2fa33ab6af118dcb71a7a525a1773ad800e3a3"
+      },
+      {
+       "id": "extract-190-governing-law",
+       "source_row": "190/Governing Law/12973",
+       "sha256": "e53635a6283f65e4ae2fc8881d0afdd21caefedccbfb1f283159f0fb7b7d9af1"
+      },
+      {
+       "id": "extract-395-effective-date",
+       "source_row": "395/Effective Date/2225",
+       "sha256": "3afce444f4565ea991a538aa47c668f4e6a46f9745bfe55e316111f60237d0a0"
+      },
+      {
+       "id": "extract-411-governing-law",
+       "source_row": "411/Governing Law/7122",
+       "sha256": "0b827329ae0b6d8f4fa6111422ecfbf92fb1ba0e2d76145ee9f970ed0caceab2"
+      },
+      {
+       "id": "extract-293-effective-date",
+       "source_row": "293/Effective Date/32",
+       "sha256": "f13f3bf4ff7f1a7687b9cc855e8c79197aaa853e74e2652773d02dc1a7b43308"
+      },
+      {
+       "id": "extract-98-anti-assignment",
+       "source_row": "98/Anti-Assignment/6094",
+       "sha256": "99d8674f445a9a63da776b03ccca9abec09f9368e021d3f374de593dc2fed573"
+      },
+      {
+       "id": "extract-128-audit-rights",
+       "source_row": "128/Audit Rights/19021",
+       "sha256": "9c8539c0e876a66b50b7e037c7079a41dd7ed79d36c8c3681b40d72a44bd0b2a"
+      },
+      {
+       "id": "extract-465-cap-on-liability",
+       "source_row": "465/Cap On Liability/2230",
+       "sha256": "f5cba6ed64f465584ab3cd254545e830cba7dfc297ab98d32f2bcf87824149cb"
+      },
+      {
+       "id": "extract-472-anti-assignment",
+       "source_row": "472/Anti-Assignment/1998",
+       "sha256": "a40dcd53bc65ec20549a0444dee19c8af4ab8ea92be068b3531f117fb18bf409"
+      },
+      {
+       "id": "extract-449-cap-on-liability",
+       "source_row": "449/Cap On Liability/2585",
+       "sha256": "d6ff8c5dd0991cdcab765923ca22dbf446aa57ee651e652a8c523bc23d8e2215"
+      },
+      {
+       "id": "extract-307-governing-law",
+       "source_row": "307/Governing Law/16552",
+       "sha256": "dda4f1eb7e55a6f220eca25c3ee7cb92acbecf4e8fd7817949110eef4560d6ab"
+      },
+      {
+       "id": "extract-275-anti-assignment",
+       "source_row": "275/Anti-Assignment/17375",
+       "sha256": "4ea75114bac679d199e69f281ce77ea357bcb3ebbe7b98a788800af114807743"
+      },
+      {
+       "id": "extract-168-governing-law",
+       "source_row": "168/Governing Law/10335",
+       "sha256": "359b26459a715f061978a803f4e577d419c9a097aef34863a9dc436e8294e63e"
+      },
+      {
+       "id": "extract-144-renewal-term",
+       "source_row": "144/Renewal Term/709",
+       "sha256": "f59c7df21b519d4f8b18e79c5553dec22a2f70585bc6360a05d980725ff1744d"
+      },
+      {
+       "id": "extract-126-expiration-date",
+       "source_row": "126/Expiration Date/1433",
+       "sha256": "82c504fd7c29d149aa76dcafb6442d09352423a2b01baac6c5b506cbcc14e5b5"
+      },
+      {
+       "id": "extract-242-post-termination-services",
+       "source_row": "242/Post-Termination Services/12050",
+       "sha256": "ae01f9fec9b672799b8126eb7a45f4a4eac93daf9b3710d4cb7e54595f8926d0"
+      },
+      {
+       "id": "extract-32-cap-on-liability",
+       "source_row": "32/Cap On Liability/96",
+       "sha256": "83c3bb7396538cd9430f8926d5293fd184e07e0d0d5782211c761ea3063edddc"
+      },
+      {
+       "id": "extract-99-cap-on-liability",
+       "source_row": "99/Cap On Liability/1958",
+       "sha256": "54b4173c35b2bd9244cf744fc6b15fc4573f0ae69e460d71604edfb605e1b39e"
+      },
+      {
+       "id": "extract-492-anti-assignment",
+       "source_row": "492/Anti-Assignment/1592",
+       "sha256": "477b0b358c270e30c0f4550c97ade7c336e823def34706b2ea7a2629f226c215"
+      },
+      {
+       "id": "extract-64-effective-date",
+       "source_row": "64/Effective Date/0",
+       "sha256": "33bf4220634d53e23328fd65732a5917821a2ad073ee40f49746f9aa3d3aed35"
+      },
+      {
+       "id": "extract-193-anti-assignment",
+       "source_row": "193/Anti-Assignment/1892",
+       "sha256": "d48d4dee955104319704bd064cd707c82aff236c12cd1ee0761512947b37866c"
+      },
+      {
+       "id": "extract-479-renewal-term",
+       "source_row": "479/Renewal Term/1991",
+       "sha256": "0d9a190f59d4a69048dc3d346cb9000ac2a3e9f7b4895290574f0ffd863a2336"
+      },
+      {
+       "id": "extract-421-expiration-date",
+       "source_row": "421/Expiration Date/311",
+       "sha256": "8d84d570104b23145b69a82674a5fa1831b6c1b05d4d246520727824849c3e0c"
+      },
+      {
+       "id": "extract-263-effective-date",
+       "source_row": "263/Effective Date/11",
+       "sha256": "1508435838999858b3df69cba5047d2fa5b050b385e8a9243125caf9341d16d3"
+      },
+      {
+       "id": "extract-506-cap-on-liability",
+       "source_row": "506/Cap On Liability/1517",
+       "sha256": "0fb03cbc6c395a555a0a1438504393c12baf78e7a53ac6f48366a72b4b0a300d"
+      },
+      {
+       "id": "extract-325-expiration-date",
+       "source_row": "325/Expiration Date/1093",
+       "sha256": "7427840bfe43247b2e42e1b32433a5565c6c0dc4c22e02d081e0fca36ba05b39"
+      },
+      {
+       "id": "extract-502-anti-assignment",
+       "source_row": "502/Anti-Assignment/3103",
+       "sha256": "8a9b9f34f85b3ca0baa1b25aa3fcfa51622703ab873075d766e035ec636634dd"
+      },
+      {
+       "id": "extract-78-audit-rights",
+       "source_row": "78/Audit Rights/3468",
+       "sha256": "39c88301edeed5424dff59bb702c0bd974b6246b2292663cf9b42a254573568a"
+      },
+      {
+       "id": "extract-495-effective-date",
+       "source_row": "495/Effective Date/2000",
+       "sha256": "16fe2161c85da27c1c36e4d931382ef5a416f4c0179c8dccc4249afca2ebeaf6"
+      },
+      {
+       "id": "extract-436-anti-assignment",
+       "source_row": "436/Anti-Assignment/4764",
+       "sha256": "f94e116765843e228a369ac80eec96cbe7f52e8fd9e3dfeb47d1628cc2be87fc"
+      },
+      {
+       "id": "extract-2-governing-law",
+       "source_row": "2/Governing Law/936",
+       "sha256": "52d11c5fab0e30a6b549cb58d3eb7aa4f3f21b2721b00eb4e17628f725b1cccd"
+      },
+      {
+       "id": "extract-0-post-termination-services",
+       "source_row": "0/Post-Termination Services/3283",
+       "sha256": "aca1615c315025a4d8962df2629e14a6d888861437e638f4342a66d05eefbe35"
+      },
+      {
+       "id": "extract-93-governing-law",
+       "source_row": "93/Governing Law/7042",
+       "sha256": "e8491f5c07eb87e0ba9c58caa2400d9553c5f2ed57435613ffb9093cb4632560"
+      },
+      {
+       "id": "extract-25-anti-assignment",
+       "source_row": "25/Anti-Assignment/1372",
+       "sha256": "e6d19bce24d15a9b2a7025fa10aaac6d2812114e80d15980a2545bd198349545"
+      },
+      {
+       "id": "extract-112-expiration-date",
+       "source_row": "112/Expiration Date/1177",
+       "sha256": "1b0ee06cadf66d8f2baaf87ebf671d6d63597962f43278222704311409a737f5"
+      },
+      {
+       "id": "extract-273-governing-law",
+       "source_row": "273/Governing Law/1198",
+       "sha256": "0590a50ef8bfab737e66c8b2d7ce0dfa907c53ae4ed942c01a3db07a45a2525f"
+      },
+      {
+       "id": "extract-56-license-grant",
+       "source_row": "56/License Grant/3386",
+       "sha256": "d1c63bbc696591ef4af056e8a9df306bdcfa5ab65d99921208a1f44e482fec6a"
+      },
+      {
+       "id": "extract-350-effective-date",
+       "source_row": "350/Effective Date/1",
+       "sha256": "c93cf85b2ba68b72a1a2f51a648f433839feba0d1c11b8e017d6c0597e19aa5a"
+      },
+      {
+       "id": "extract-431-anti-assignment",
+       "source_row": "431/Anti-Assignment/1133",
+       "sha256": "102c332022691abeb737530eebd2087de80382dfd9c1944e05ca4de259eb84de"
+      },
+      {
+       "id": "extract-422-expiration-date",
+       "source_row": "422/Expiration Date/108",
+       "sha256": "99f5eeadba75b383d2f454ed0fc00371180177a959d8ee0dbcb90d58eb3696ce"
+      },
+      {
+       "id": "extract-61-anti-assignment",
+       "source_row": "61/Anti-Assignment/165",
+       "sha256": "3f2efdbe845037a97abe730ae4dc425f2f3d7929e96774e0228f4fdcdae33a63"
+      },
+      {
+       "id": "extract-73-renewal-term",
+       "source_row": "73/Renewal Term/560",
+       "sha256": "f6a859122861017fa6d267d7f40e250ed9fb8fecd6dc7ab78bf7c537f71b9c2f"
+      },
+      {
+       "id": "extract-27-governing-law",
+       "source_row": "27/Governing Law/6047",
+       "sha256": "e5bcb24077e177f973dccbb5737b1eba607e9ef6780fec2c2ecb4a1fc69da36c"
+      },
+      {
+       "id": "extract-326-termination-for-convenience",
+       "source_row": "326/Termination For Convenience/10935",
+       "sha256": "da571abcb0e28fed637f735a23c71200fb25dc135ff3caffe1345b9751f2c8fb"
+      },
+      {
+       "id": "extract-415-governing-law",
+       "source_row": "415/Governing Law/743",
+       "sha256": "602c9ee7898a8c67b04dec2d4bb828e622797c09b5b6923f66c84af426e323eb"
+      },
+      {
+       "id": "extract-46-license-grant",
+       "source_row": "46/License Grant/0",
+       "sha256": "5f6f233bc96d540b7298efc506f606d3b123f46624c34605a5e4450850c45c81"
+      },
+      {
+       "id": "extract-386-cap-on-liability",
+       "source_row": "386/Cap On Liability/9041",
+       "sha256": "0bbc01dbaf22addd5ca8209d07126ff02595a44ab2d8ab36e3089e35a724d1e7"
+      },
+      {
+       "id": "extract-101-effective-date",
+       "source_row": "101/Effective Date/32",
+       "sha256": "e2126bb6ceeacfd8575f472553d94b77a3e84f6feac8b8fb5b0018dc8369cb2a"
+      },
+      {
+       "id": "extract-356-effective-date",
+       "source_row": "356/Effective Date/163",
+       "sha256": "e23af052141e04a187e18d2ce466c6c5c550b228d1fb2e621e69718f857661a6"
+      },
+      {
+       "id": "extract-260-effective-date",
+       "source_row": "260/Effective Date/26",
+       "sha256": "e816b94d76cbf497a17720e7ce0432ea54badd3d784d156ab9f5fb7047a7bb4c"
       },
       {
        "id": "extract-270-anti-assignment",
@@ -5680,24 +6185,9 @@
        "sha256": "ddc27916648d26cfe4c1dd7baf0730a2e8223d1b7fe88b0f64482207ede84888"
       },
       {
-       "id": "extract-340-license-grant",
-       "source_row": "340/License Grant/1174",
-       "sha256": "e26f389d956b05331535ce5b9876a729101bbac5f9d9e5a601bfedea8adfff9a"
-      },
-      {
        "id": "extract-30-governing-law",
        "source_row": "30/Governing Law/22392",
        "sha256": "023ddf48a3271a974815ce46e2ba24e9f9a7ab5eb4ac134ec1ee2d4b9395f044"
-      },
-      {
-       "id": "extract-397-effective-date",
-       "source_row": "397/Effective Date/7",
-       "sha256": "181aff3145789e5e0c7a3fa829b1b7d4fca45b7bcd885fb3050d5e8479c88784"
-      },
-      {
-       "id": "extract-392-renewal-term",
-       "source_row": "392/Renewal Term/3310",
-       "sha256": "9c3aa4e41ee332345c6af10dc5d0814f0d6f4887c436390b1ef3381e82dbc805"
       },
       {
        "id": "extract-487-license-grant",
@@ -5710,19 +6200,9 @@
        "sha256": "fd6c77cda7f84652d153ab4b389e00970d586571d8720289c3bf21d4a35bbb33"
       },
       {
-       "id": "extract-136-license-grant",
-       "source_row": "136/License Grant/136",
-       "sha256": "ad521ea4a14e9aa37f06273fa2ea868109e9a4a2079d94af4c945b8bb223d50b"
-      },
-      {
        "id": "extract-52-anti-assignment",
        "source_row": "52/Anti-Assignment/1447",
        "sha256": "9ec60866cfc97ef8e06c533fa272338be20960fc512d314ca1a6a07b67076059"
-      },
-      {
-       "id": "extract-54-renewal-term",
-       "source_row": "54/Renewal Term/14607",
-       "sha256": "a52e52d5447f7a2f6b68a0e7d77d33c0b3c895f327d9f39343c623fdf6ec4118"
       },
       {
        "id": "extract-232-governing-law",
@@ -5735,49 +6215,14 @@
        "sha256": "e02c09e53233dde3e2874a4bed811f2a52233d69947c064223751ebc347c9294"
       },
       {
-       "id": "extract-7-effective-date",
-       "source_row": "7/Effective Date/411",
-       "sha256": "eca528d202f11e02a965eb92084c36917bb6d1749d879cc42c18707bd7a33180"
-      },
-      {
-       "id": "extract-323-anti-assignment",
-       "source_row": "323/Anti-Assignment/11474",
-       "sha256": "13e2cae1d51d77130e7d326ee84d581664e8fc837a0639d3252137b12245ddb4"
-      },
-      {
-       "id": "extract-145-governing-law",
-       "source_row": "145/Governing Law/3731",
-       "sha256": "52e834b3d51882aede80a8d1b2a1851a383f6912aabbbf2c63cab3b3d9ceb212"
-      },
-      {
        "id": "extract-324-governing-law",
        "source_row": "324/Governing Law/3725",
        "sha256": "a85164629d391a9164df917e40c868d33a3258b27db3061a55a2e86116dc3d1a"
       },
       {
-       "id": "extract-90-expiration-date",
-       "source_row": "90/Expiration Date/4637",
-       "sha256": "e3d9baabfb68e6774c7767cb962e2c7bad096b9258b6ebac4c804699418cd5c1"
-      },
-      {
-       "id": "extract-426-cap-on-liability",
-       "source_row": "426/Cap On Liability/16592",
-       "sha256": "9a550e9860fed0803bb6ab8d101ae99145e7ab9e5bf60ec818497a3e5107d6f1"
-      },
-      {
        "id": "extract-298-renewal-term",
        "source_row": "298/Renewal Term/3313",
        "sha256": "a1f34f2f6af1fad7ed4144312641abf54217f1aae713e18b456ea28593224c8e"
-      },
-      {
-       "id": "extract-322-post-termination-services",
-       "source_row": "322/Post-Termination Services/5660",
-       "sha256": "e3512d33bc0ae3b1adce90d7868d99f40486232ad6c481ed3c8254622803a7e5"
-      },
-      {
-       "id": "extract-259-termination-for-convenience",
-       "source_row": "259/Termination For Convenience/16732",
-       "sha256": "aaddbe18079f5013b75459965c0ba8d2b9b18ea675588c3d7a563ae0a883e50b"
       },
       {
        "id": "extract-346-expiration-date",
@@ -5795,16 +6240,6 @@
        "sha256": "4bfd2f37457da33fc608a489ee32b59975c924d6c2aa3c4ceb7cff05248e200b"
       },
       {
-       "id": "extract-36-governing-law",
-       "source_row": "36/Governing Law/6666",
-       "sha256": "842bbd161d3904b3819b9fe295926e78eeefeb345caec19f8286a70a1bd7425f"
-      },
-      {
-       "id": "extract-63-cap-on-liability",
-       "source_row": "63/Cap On Liability/1770",
-       "sha256": "7bd4728df756e28cb4bdbed930531ee2b0ff14ec45beb194d886b1da9ee17b93"
-      },
-      {
        "id": "extract-482-governing-law",
        "source_row": "482/Governing Law/2859",
        "sha256": "53f7738ed1905f595691f221b389e3719194729f482ab3b59d8d0376db59a3ed"
@@ -5820,11 +6255,6 @@
        "sha256": "cd035ddec531a242e9787581852def82e78ca194afca5964772529ba07590120"
       },
       {
-       "id": "extract-251-expiration-date",
-       "source_row": "251/Expiration Date/597",
-       "sha256": "77c6302ac1d9275e9ccac7a04820d8ad8ef914303da9f1e07a926ae3f030ffc4"
-      },
-      {
        "id": "extract-501-renewal-term",
        "source_row": "501/Renewal Term/1107",
        "sha256": "3c2c2d09c064231c9592a39d48ec1ba2ff31500277980a2493c550137b8ba535"
@@ -5835,29 +6265,14 @@
        "sha256": "9f8f12470676cebec945e2b0ee1a0be4812c003632cfb7e0db2c8e399e85fe8b"
       },
       {
-       "id": "extract-459-license-grant",
-       "source_row": "459/License Grant/2380",
-       "sha256": "58328fc89ba8f8307cb39de7bdb311c88f79b8f2b1daacadfcef80e1c245f14c"
-      },
-      {
-       "id": "extract-43-effective-date",
-       "source_row": "43/Effective Date/9",
-       "sha256": "1199674bd8fece4b67092e8a15f038714f8bd663602b46eb0ed7c6f1f40bb9bd"
-      },
-      {
        "id": "extract-357-governing-law",
        "source_row": "357/Governing Law/0",
        "sha256": "59bf892a239a8c0e0b5c1aec322189371896f433b37d19f0120d79e1194d6f5b"
       },
       {
        "id": "extract-400-effective-date",
-       "source_row": "400/Effective Date/6882",
-       "sha256": "87945598bf81d554e16906d1b24936da80dfb9590587281e423c8a638bb258df"
-      },
-      {
-       "id": "extract-352-effective-date",
-       "source_row": "352/Effective Date/9",
-       "sha256": "694612cd2b9608dc880074a2c935ecefcda3fce009e21c9641ad3ed6ce9e1139"
+       "source_row": "400/Effective Date/2146",
+       "sha256": "95491d297e610d6d88b0075a8cfe9bec61cd39127d76ca16bc3234a303cd3de3"
       },
       {
        "id": "extract-408-renewal-term",
@@ -5868,11 +6283,6 @@
        "id": "extract-388-license-grant",
        "source_row": "388/License Grant/0",
        "sha256": "fa3f637f8b46d39599f3a80f85f6fbb225bee599dc4694ccce4f909087297dbf"
-      },
-      {
-       "id": "extract-160-governing-law",
-       "source_row": "160/Governing Law/858",
-       "sha256": "c2767895e9ebba3fc3cc20f6616f0e27755b003095f2943b9c572d2093fae92c"
       },
       {
        "id": "extract-470-cap-on-liability",
@@ -5900,11 +6310,6 @@
        "sha256": "e42ce11ef863054ef4800eff7cf14552acb33872522a77135e954769ba55ac3d"
       },
       {
-       "id": "extract-202-effective-date",
-       "source_row": "202/Effective Date/0",
-       "sha256": "5cf6000b4a4c7e1e1941572a3d6e951cf973ea1448762ec120408ee0ee61f274"
-      },
-      {
        "id": "extract-158-anti-assignment",
        "source_row": "158/Anti-Assignment/510",
        "sha256": "1de67646b8fc03e2df49c6309998f9d3183c41942a7c3f502e56d943403fb9f4"
@@ -5925,39 +6330,14 @@
        "sha256": "85eafc6f2adab5f7fe874c972865a113d7e9bd72eb0cab819a0f9f80e243bfe1"
       },
       {
-       "id": "extract-227-effective-date",
-       "source_row": "227/Effective Date/532",
-       "sha256": "a2bc28ce06127a00fde1eb0300c1499d23a9aab7cce3976278cd14b1a358b182"
-      },
-      {
        "id": "extract-367-governing-law",
        "source_row": "367/Governing Law/877",
        "sha256": "86b4be739fd18c448dbe8c83ae654739a9ed29cc74cf477d0acc762112696099"
       },
       {
-       "id": "extract-153-post-termination-services",
-       "source_row": "153/Post-Termination Services/9106",
-       "sha256": "f940a46466a6f805d69ce86849e917410ad229c64f6f7b789476e06d72c1c9d9"
-      },
-      {
        "id": "extract-432-audit-rights",
        "source_row": "432/Audit Rights/5847",
        "sha256": "1eecf10759a562ead714e4130a0b4d8e360cbdf56b0b3450cf64ffb8bc223183"
-      },
-      {
-       "id": "extract-29-effective-date",
-       "source_row": "29/Effective Date/16",
-       "sha256": "4a3698615fa8081d32c3028f30dc97a2777866cb29b185b23cb477023a0175ed"
-      },
-      {
-       "id": "extract-103-audit-rights",
-       "source_row": "103/Audit Rights/1560",
-       "sha256": "a713cdcd319c63be8601986ebb4e7196ab9a5dc90498c47901fa7d8147bcacb0"
-      },
-      {
-       "id": "extract-200-effective-date",
-       "source_row": "200/Effective Date/9756",
-       "sha256": "2cb9e5723a33b2d4536601abfec56cec6c54fae5003457d049be8328d0609ea8"
       },
       {
        "id": "extract-290-cap-on-liability",
@@ -5966,13 +6346,13 @@
       },
       {
        "id": "extract-76-renewal-term",
-       "source_row": "76/Renewal Term/5040",
-       "sha256": "9cc0c87de29ef1a0e329438df94179d52513f12cf3e646a308848a5fab64668e"
+       "source_row": "76/Renewal Term/5091",
+       "sha256": "3b86eb7311e30abee3062c4c78e7a3cea3d7f18bd709932a01b49d40f946e782"
       },
       {
        "id": "extract-306-audit-rights",
-       "source_row": "306/Audit Rights/2887",
-       "sha256": "e9c1eeea0e0629177555ec7f63ceccf24e5b316896d0a67af71c0dc0952c0366"
+       "source_row": "306/Audit Rights/4043",
+       "sha256": "a8bb4ab9e232e44916b688771d562b691b2b008cdce1d2027cc75e41ebeef76d"
       },
       {
        "id": "extract-44-anti-assignment",
@@ -5991,13 +6371,8 @@
       },
       {
        "id": "extract-206-governing-law",
-       "source_row": "206/Governing Law/1590",
-       "sha256": "a199a29764a15d7ecd42ae410aa1dc866e914fb5a493796716756a5d6ceb2f19"
-      },
-      {
-       "id": "extract-362-audit-rights",
-       "source_row": "362/Audit Rights/1892",
-       "sha256": "3dbefa116207b0407d0ef21d9e5132db8c3a68b6a91eaac63733e04fd0251247"
+       "source_row": "206/Governing Law/110",
+       "sha256": "5fd8e1cb8e834d8d3d32c7a1adf69879f7efbaad77ac971539aac93e20f10e5d"
       },
       {
        "id": "extract-480-expiration-date",
@@ -6015,34 +6390,19 @@
        "sha256": "02610301c85332e589017c2b66b2311dd0c0bc57116c8616c91a4c22c2292e10"
       },
       {
-       "id": "extract-191-license-grant",
-       "source_row": "191/License Grant/262",
-       "sha256": "a37f9c5253ad2c425e8ec570652257c7bbe7b5359abb7452cc314f53048445cd"
-      },
-      {
-       "id": "extract-19-anti-assignment",
-       "source_row": "19/Anti-Assignment/46",
-       "sha256": "b45b63f960bd9150b798acb95963dc8736e33b205d18da39ff08635ce965c928"
-      },
-      {
-       "id": "extract-58-governing-law",
-       "source_row": "58/Governing Law/0",
-       "sha256": "b8fe050c076580cc40d6b0f02abee6c098517cf93283678f90e45d1b2ede29c4"
+       "id": "extract-191-cap-on-liability",
+       "source_row": "191/Cap On Liability/880",
+       "sha256": "8e062dcb1baaadd455870a96a345013615244ed0f242a84ac3ade1ace9328f13"
       },
       {
        "id": "extract-164-cap-on-liability",
-       "source_row": "164/Cap On Liability/138",
-       "sha256": "ff2620a6e6290ce28e7b743de3529172b948540edf8bf969baa0e218889c3fa8"
+       "source_row": "164/Cap On Liability/89",
+       "sha256": "cc8fa2010c79e4fe4f31a4623ed5e89450179fc57e57551e22eb155260a07219"
       },
       {
        "id": "extract-91-post-termination-services",
        "source_row": "91/Post-Termination Services/2951",
        "sha256": "96bba20e0a9a600c87da61d0bf5d1f71433d5d52e30b2120d960b91edf32fcd6"
-      },
-      {
-       "id": "extract-366-governing-law",
-       "source_row": "366/Governing Law/2849",
-       "sha256": "b4de389e48082c55acf8d61cf397edca49b259340b565ad97e81ea963b6b1b3c"
       },
       {
        "id": "extract-222-effective-date",
@@ -6055,34 +6415,14 @@
        "sha256": "d6d4625a396dbeeefc71e5e9fa6afd06e4356582312f988579869854170b4c92"
       },
       {
-       "id": "extract-291-governing-law",
-       "source_row": "291/Governing Law/777",
-       "sha256": "5f2c5dfec91c25aa9754caf2bb1c1442f04e9154679c73d51f8bc5162739d7b3"
-      },
-      {
-       "id": "extract-49-effective-date",
-       "source_row": "49/Effective Date/1804",
-       "sha256": "f6064bfffcb30395ad21acb60a047f7a5cbf166649b616f06b58edd71bd6495a"
-      },
-      {
        "id": "extract-244-effective-date",
        "source_row": "244/Effective Date/7",
        "sha256": "f77929ab058b27a0d35bc4f36159861c855c0977212c56b572ad4430c54f0382"
       },
       {
-       "id": "extract-341-license-grant",
-       "source_row": "341/License Grant/808",
-       "sha256": "0e39818bc82e886d1a9049fe7200a7b320ca5567056e221a49b95933e5db4a8e"
-      },
-      {
        "id": "extract-433-license-grant",
        "source_row": "433/License Grant/222",
        "sha256": "68aaf08ffe27b0d2b5ac3a0e1fc96b46ff7717eca1269e4c0e47edd1f55071a7"
-      },
-      {
-       "id": "extract-299-anti-assignment",
-       "source_row": "299/Anti-Assignment/4483",
-       "sha256": "1a943abfa2726acb124a60e7914bde18b979934989607adf4ef3fc467a25374b"
       },
       {
        "id": "extract-245-cap-on-liability",
@@ -6091,23 +6431,13 @@
       },
       {
        "id": "extract-220-renewal-term",
-       "source_row": "220/Renewal Term/614",
-       "sha256": "e39595db7a1c1e7b81e0302df768968d939d5f1ae93681fb8324ad75ed280c26"
-      },
-      {
-       "id": "extract-57-anti-assignment",
-       "source_row": "57/Anti-Assignment/8719",
-       "sha256": "0707b28169bd8652e02bd548bad5538709948547500ca499da30170c37ff605c"
+       "source_row": "220/Renewal Term/281",
+       "sha256": "d4ff7eb2cc016f6037b434177233a46247c7b7681792bd667817af293eb8c25c"
       },
       {
        "id": "extract-51-anti-assignment",
        "source_row": "51/Anti-Assignment/3295",
        "sha256": "83d904adc82bd6b42618ef9c8501f9bc33dfc62b6e1a2453fba7b56f59f7fa6f"
-      },
-      {
-       "id": "extract-16-effective-date",
-       "source_row": "16/Effective Date/3",
-       "sha256": "572e75740189c03ea2f76fcf5c21dca0f392691c9e197bc8c524164450208ea6"
       },
       {
        "id": "extract-330-governing-law",
@@ -6121,8 +6451,8 @@
       },
       {
        "id": "extract-175-anti-assignment",
-       "source_row": "175/Anti-Assignment/1984",
-       "sha256": "11af481eb823e3b008955d0255db9a6655795094e8e36009cfda5115fb76992a"
+       "source_row": "175/Anti-Assignment/11366",
+       "sha256": "f0ef9f2fe811b70269d13756d1b62699c8cb9b964f108eba0639694c096d4d6e"
       },
       {
        "id": "extract-438-license-grant",
@@ -6138,16 +6468,6 @@
        "id": "extract-137-effective-date",
        "source_row": "137/Effective Date/129",
        "sha256": "9c32c3acbcddcd57177813257392ea8d487a2a795acfcf542b6ec2c95b29d301"
-      },
-      {
-       "id": "extract-154-expiration-date",
-       "source_row": "154/Expiration Date/3824",
-       "sha256": "ded049dbaa9edb1a87baef299c85888adf658e6a5f1508654aff55064e94f5a1"
-      },
-      {
-       "id": "extract-87-expiration-date",
-       "source_row": "87/Expiration Date/21",
-       "sha256": "b23725f869755783cf1110c6deaa5a2576bb8d6f594fa13779fe87fb2bdf0f4c"
       },
       {
        "id": "extract-148-governing-law",
@@ -6185,21 +6505,6 @@
        "sha256": "0d261c985c1b520d208c3681997c15e2aeb02b67b0deb65f2930f44074b9c67c"
       },
       {
-       "id": "extract-83-effective-date",
-       "source_row": "83/Effective Date/4",
-       "sha256": "205e57a94450a708e360e983c13197a88b30509091929b67983ebd86a458ccf5"
-      },
-      {
-       "id": "extract-342-cap-on-liability",
-       "source_row": "342/Cap On Liability/12230",
-       "sha256": "682dabd49d2873d4b9b86ef956426ec7b649276e0014a1876dac0d5f1108e3bf"
-      },
-      {
-       "id": "extract-173-effective-date",
-       "source_row": "173/Effective Date/0",
-       "sha256": "ea9fc46e4db4c8cfa2897ce8739f5bceb2117402306ed221086e3ed594e62422"
-      },
-      {
        "id": "extract-18-effective-date",
        "source_row": "18/Effective Date/7",
        "sha256": "ac0533e129705bf000c0e54cdcbe8ce1f18fc979592deca432dec6c73f696a0b"
@@ -6225,29 +6530,9 @@
        "sha256": "2f0107c7fbb6f586f65d75ed2fe3b243739e7b507e95df6858f2ee0113f53679"
       },
       {
-       "id": "extract-47-cap-on-liability",
-       "source_row": "47/Cap On Liability/2675",
-       "sha256": "a1d58364283975d039935840b1b38c783198c1724293601ca754ebe9a54c67c5"
-      },
-      {
-       "id": "extract-503-termination-for-convenience",
-       "source_row": "503/Termination For Convenience/984",
-       "sha256": "63b170819419429e92b2ecd58383051f87a964aa70f151bf1841819c1e8499cb"
-      },
-      {
-       "id": "extract-349-termination-for-convenience",
-       "source_row": "349/Termination For Convenience/394",
-       "sha256": "9c3e232282d2b61fb801fe65faf671972c279cbeb640fb870d09263e5108e01c"
-      },
-      {
        "id": "extract-343-audit-rights",
        "source_row": "343/Audit Rights/0",
        "sha256": "82aa210f413a892a757e05969c1c9ac293df54cbd05d79fbbae0e5cee4f114ad"
-      },
-      {
-       "id": "extract-416-effective-date",
-       "source_row": "416/Effective Date/70",
-       "sha256": "e08c35107199a3f41bf9127b11a3a25561603881fbf035179b8202c82106b138"
       },
       {
        "id": "extract-14-license-grant",
@@ -6258,11 +6543,6 @@
        "id": "extract-6-post-termination-services",
        "source_row": "6/Post-Termination Services/668",
        "sha256": "d1c45cc942e52537907d4de0173362881df43e74bbf7ad65755422ba8472216f"
-      },
-      {
-       "id": "extract-287-audit-rights",
-       "source_row": "287/Audit Rights/6155",
-       "sha256": "18e900ee6a0857beb161158b196f73b7f9dc8f452bfd94400bb4fa31b3ad32ea"
       },
       {
        "id": "extract-113-cap-on-liability",
@@ -6280,16 +6560,6 @@
        "sha256": "4e7c69b727413867ccff1348bb4b60edfb3fa16acd0bb55d85fe7d0004a8ed15"
       },
       {
-       "id": "extract-427-post-termination-services",
-       "source_row": "427/Post-Termination Services/8325",
-       "sha256": "c87c3659b7ae7c2bb1785b3d3a3e19a4e15e10e6f8ecd891017a57de6a1b115c"
-      },
-      {
-       "id": "extract-258-effective-date",
-       "source_row": "258/Effective Date/53",
-       "sha256": "fea112171f3bffc51c1298d4355a7ac7a72c4a9830283bb1ab44215a7e8d10c3"
-      },
-      {
        "id": "extract-115-termination-for-convenience",
        "source_row": "115/Termination For Convenience/24116",
        "sha256": "8c2a4dbc1719699489947707e8006b12cdcc0f785d26dddf0f8fdeca6901d542"
@@ -6298,11 +6568,6 @@
        "id": "extract-476-cap-on-liability",
        "source_row": "476/Cap On Liability/2629",
        "sha256": "2ff4b3aac2fea0dda471453eb45f35a62a75f821648b89af7cac600e9d839cc3"
-      },
-      {
-       "id": "extract-181-effective-date",
-       "source_row": "181/Effective Date/167",
-       "sha256": "23ce43397bb2b9cbe88311709dab9d2455871f284b7e027a67b6994581463083"
       },
       {
        "id": "extract-169-governing-law",
@@ -6315,24 +6580,14 @@
        "sha256": "6edfaa7beba2660670a7cbf5f346b2ae3d088cf347b9cf7943667b90eddd8d7c"
       },
       {
-       "id": "extract-224-effective-date",
-       "source_row": "224/Effective Date/124",
-       "sha256": "5c0f0e6f22cabf064f8e47e5a438fa613a571e49ba94b73248225887a83d8659"
-      },
-      {
-       "id": "extract-410-renewal-term",
-       "source_row": "410/Renewal Term/152",
-       "sha256": "de6f1dd5c273a53ce310072ef09327bd65cecf6f034fcc2311e9480c4076214d"
-      },
-      {
        "id": "extract-390-termination-for-convenience",
        "source_row": "390/Termination For Convenience/2974",
        "sha256": "da60d3404b884b77dfc7cb93bf97df16a2bc7ec28dc489a4fc889faa04295c24"
       },
       {
        "id": "extract-310-license-grant",
-       "source_row": "310/License Grant/2204",
-       "sha256": "2bba5f5ab70ba22efe16c300d1c62934965896bb777d949606e2d64d261241a3"
+       "source_row": "310/License Grant/1084",
+       "sha256": "427c17134691b8ec7169896125992710f3ebb30f9b01d57e6fa75108046ec516"
       },
       {
        "id": "extract-230-audit-rights",
@@ -6340,24 +6595,14 @@
        "sha256": "1152dd5657e78a4e394e576b18aaee57e79b950dff6d132d74e03aff3a34e756"
       },
       {
-       "id": "extract-170-renewal-term",
-       "source_row": "170/Renewal Term/331",
-       "sha256": "32e392a0224228bf786b3ba45c3f3662f1d2de95520ca1f6717e0a92c683d7ed"
-      },
-      {
        "id": "extract-497-renewal-term",
        "source_row": "497/Renewal Term/0",
        "sha256": "8c163bcbe229b7e9667514048ee7286308bf90212d48565888b2aff45c635a0a"
       },
       {
-       "id": "extract-22-anti-assignment",
-       "source_row": "22/Anti-Assignment/4956",
-       "sha256": "57b81114df7b3fec7ee918331d41fa03b43caca8e53932c61146bf0ad1095d48"
-      },
-      {
        "id": "extract-238-audit-rights",
-       "source_row": "238/Audit Rights/9678",
-       "sha256": "9f5f61c823227264f41ad78cc63e2d41f63b329d70935ce551103d67c18de777"
+       "source_row": "238/Audit Rights/3087",
+       "sha256": "b871f6b76c8d2135f99852b9b62354ed32dbf22ed7c13dcc6f380e56cca1b6a3"
       },
       {
        "id": "extract-271-license-grant",
@@ -6375,29 +6620,14 @@
        "sha256": "cf56ea72a944bc93653bed62057491e8d557163fb67d3da1c584c8d32b6e2d34"
       },
       {
-       "id": "extract-127-governing-law",
-       "source_row": "127/Governing Law/5469",
-       "sha256": "dcd78d8bc41c1a6141528e071aeb3274051f176e5e468fa1c48c784088b40c27"
-      },
-      {
        "id": "extract-335-renewal-term",
        "source_row": "335/Renewal Term/1769",
        "sha256": "116984c524a788dc5d8d3c498d733a99b3b55feae8a9eca56b2bea07c6ff037c"
       },
       {
-       "id": "extract-234-cap-on-liability",
-       "source_row": "234/Cap On Liability/8364",
-       "sha256": "9cd72ccb001ee98375cbbbf9650ce663d7c72bc1f1966143f6256e1ae365a30f"
-      },
-      {
        "id": "extract-437-license-grant",
-       "source_row": "437/License Grant/3271",
-       "sha256": "2589506787429da3d8b08b85f4e901997dd3089dcdbccdcad51646d9c7efd1ed"
-      },
-      {
-       "id": "extract-435-effective-date",
-       "source_row": "435/Effective Date/14",
-       "sha256": "84ab1c00580318e276e5b2f13f44b81cda7ad58d2738485707c76f5c6eb8a69d"
+       "source_row": "437/License Grant/7751",
+       "sha256": "fd4088a81828d37d2cce7b7177b9f2747fe78ca3eed192ffe2f35fe16649f44e"
       },
       {
        "id": "extract-261-post-termination-services",
@@ -6405,24 +6635,9 @@
        "sha256": "7dc46c5bb1227324ebe6e37822b52ebe6f14e96992f0471f7a9ae102062cde12"
       },
       {
-       "id": "extract-225-expiration-date",
-       "source_row": "225/Expiration Date/57",
-       "sha256": "8def2164ed3cd67379f62ee7eb9ac09c1d55cce77a1d8da5017b327e61c07fe2"
-      },
-      {
        "id": "extract-460-audit-rights",
        "source_row": "460/Audit Rights/298",
        "sha256": "14f20bd8b1177d7c08e01c90ba1e2affea14942fd7f8ca7358ec5794c7851e64"
-      },
-      {
-       "id": "extract-82-governing-law",
-       "source_row": "82/Governing Law/14017",
-       "sha256": "a3ea5881a5af6a376eea81a8e0f1a5ab7ab866d2f3524e403e8e42b4a037a39b"
-      },
-      {
-       "id": "extract-425-renewal-term",
-       "source_row": "425/Renewal Term/36",
-       "sha256": "e0ed71c198028d2f2a159864938d8d4c13a3c14a0e17cf40e45e96eb99eac994"
       },
       {
        "id": "extract-509-effective-date",
@@ -6440,34 +6655,14 @@
        "sha256": "528a43474f3d146670328707361cd20e56627536930a0afb385cb29b648b9e0c"
       },
       {
-       "id": "extract-218-effective-date",
-       "source_row": "218/Effective Date/0",
-       "sha256": "e77851df934b7d8e92f2d3d507661463bc5cbe733d6ea736372a0ca571fbab64"
-      },
-      {
        "id": "extract-473-post-termination-services",
        "source_row": "473/Post-Termination Services/201",
        "sha256": "834ad89148cbb10d2d9fd29ac2a71aaae2c223214a29ffe7c88d9ac6c852dbc0"
       },
       {
-       "id": "extract-249-effective-date",
-       "source_row": "249/Effective Date/2",
-       "sha256": "c3e4a884564c1e32cb2c57c71e0ef91ef083161b95ff78559d4d3801745ea626"
-      },
-      {
-       "id": "extract-28-effective-date",
-       "source_row": "28/Effective Date/4",
-       "sha256": "983fdeb7a06e947838a15d33e0b72f8e7c0f76daa0ca43c9cd8a68c1c66478d1"
-      },
-      {
        "id": "extract-80-license-grant",
        "source_row": "80/License Grant/13560",
        "sha256": "39eda6de68255e379cbe1ee83fc5b663962516ae4890ef95b13d02a959f698db"
-      },
-      {
-       "id": "extract-123-renewal-term",
-       "source_row": "123/Renewal Term/3027",
-       "sha256": "ffb224482e014c8685ab41e2415c2f0650a14077f2f41dd45848a5c01a59dcb7"
       },
       {
        "id": "extract-147-effective-date",
@@ -6490,54 +6685,14 @@
        "sha256": "6d76fc3b62ca4ddc339eec67901157cae66e2c75521f1218ea7c4755207e22c3"
       },
       {
-       "id": "extract-404-cap-on-liability",
-       "source_row": "404/Cap On Liability/3565",
-       "sha256": "6eeb2a8bb02fb990287d9cb98aa7ff301578ff62b6308b37a24a62e002aae71a"
-      },
-      {
-       "id": "extract-396-governing-law",
-       "source_row": "396/Governing Law/7434",
-       "sha256": "a26964407234e71b0eb1ef16f33e8b0ac8358b6e0691f90524f7a2dc301cf029"
-      },
-      {
        "id": "extract-332-effective-date",
        "source_row": "332/Effective Date/3",
        "sha256": "8ebfee36c95803ffc2bdacc168fdbef5cbd16eda13fb4e70f1c00bc995c66fc6"
       },
       {
-       "id": "extract-96-anti-assignment",
-       "source_row": "96/Anti-Assignment/2737",
-       "sha256": "b08d2afc8810416819ca2afe28d122202b9f32130ffa7ce3f296a63595264eeb"
-      },
-      {
        "id": "extract-444-anti-assignment",
        "source_row": "444/Anti-Assignment/885",
        "sha256": "737870c141b7e0cdbf348c39835eec45362754fe9245be144910646ad87a52d7"
-      },
-      {
-       "id": "extract-236-anti-assignment",
-       "source_row": "236/Anti-Assignment/2906",
-       "sha256": "21a6246b9d82ce8d592643257a69074b8e65a322213f4ddffd0263ab8040a463"
-      },
-      {
-       "id": "extract-48-post-termination-services",
-       "source_row": "48/Post-Termination Services/1266",
-       "sha256": "357bd5cbe59d951e240a78ae4e70dbcc840d4e6f000b80f2d4234cf88da81dc9"
-      },
-      {
-       "id": "extract-116-expiration-date",
-       "source_row": "116/Expiration Date/73",
-       "sha256": "dbc83f91ce6c1e96729ad736c5be95b91b3e3fe84930c336343b452c3e2eea0d"
-      },
-      {
-       "id": "extract-505-expiration-date",
-       "source_row": "505/Expiration Date/862",
-       "sha256": "b8b82af8d87dcb6ca9ebebdeb861f7c599b088a312e29b24897e65e54f42cae2"
-      },
-      {
-       "id": "extract-405-expiration-date",
-       "source_row": "405/Expiration Date/5417",
-       "sha256": "cb9cef57cb7cfec3bf1d4465d89d28f03f5fab5f1d29230ba2243f23adabe432"
       },
       {
        "id": "extract-354-effective-date",
@@ -6561,33 +6716,13 @@
       },
       {
        "id": "extract-490-effective-date",
-       "source_row": "490/Effective Date/4154",
-       "sha256": "13d20549a0e546cec493fba27a501784e8cc69b3021207981ed9df9217c13f26"
-      },
-      {
-       "id": "extract-142-governing-law",
-       "source_row": "142/Governing Law/0",
-       "sha256": "a0c73ab55be9030614c433ff3ad39e8f80ae158570a8042e16b39ab74e910b85"
+       "source_row": "490/Effective Date/8560",
+       "sha256": "94c17f1b9171462ece3d7c9fb81079074a6cd5390487e1b6af091e318d7c655e"
       },
       {
        "id": "extract-469-expiration-date",
        "source_row": "469/Expiration Date/0",
        "sha256": "4094a3d9666cb6d0a873cbb72cf13af816fda1f44d37a6519eb117c33c7efc2f"
-      },
-      {
-       "id": "extract-89-governing-law",
-       "source_row": "89/Governing Law/1932",
-       "sha256": "869e44c3f0eabfa174d6f163ab063025762dea7dcafde7c6087820b5712d1315"
-      },
-      {
-       "id": "extract-286-license-grant",
-       "source_row": "286/License Grant/1001",
-       "sha256": "a3f3193f8ad4cd39ed303b6d3b678f08e45c6fbff7359a8e4e8e2b27533a3346"
-      },
-      {
-       "id": "extract-429-cap-on-liability",
-       "source_row": "429/Cap On Liability/1265",
-       "sha256": "64591204e4f2208c4459548486c36bc53096196e490491ce360b7fdf05608bc2"
       },
       {
        "id": "extract-129-cap-on-liability",
@@ -6610,24 +6745,9 @@
        "sha256": "92b99f05b3ba6a009fe7be17aaccdde12a3e8784693bafbfc3f7a8230241c1ec"
       },
       {
-       "id": "extract-180-post-termination-services",
-       "source_row": "180/Post-Termination Services/4773",
-       "sha256": "68db31c9cf8cfaed0048f42fc21f026f54f4f284881f984fbff6fdfc6e35b280"
-      },
-      {
        "id": "extract-348-license-grant",
        "source_row": "348/License Grant/1123",
        "sha256": "01182f1de3bb208d43a2e90f994518658d76b2ca956ed13d7d47d960d1b3f4aa"
-      },
-      {
-       "id": "extract-369-license-grant",
-       "source_row": "369/License Grant/2771",
-       "sha256": "820662ac2da82743a7d500565191133f80de134de96c11c929e90ac507cab56c"
-      },
-      {
-       "id": "extract-105-termination-for-convenience",
-       "source_row": "105/Termination For Convenience/1626",
-       "sha256": "c75146b4a7084f97160f96310723259c4aa5fa496526dd2504d63cecc7e99aba"
       },
       {
        "id": "extract-143-audit-rights",
@@ -6635,39 +6755,9 @@
        "sha256": "a0d0339db076e19c6f185dcdc4817dfe27cd41aa5ca473462abef8cbe5cf17c4"
       },
       {
-       "id": "extract-92-effective-date",
-       "source_row": "92/Effective Date/5",
-       "sha256": "358719d0aec748af519f295818109a1ac4a18282577ca1c0081a8b8db6b0456c"
-      },
-      {
-       "id": "extract-124-anti-assignment",
-       "source_row": "124/Anti-Assignment/4071",
-       "sha256": "3029e109b49c8ed41b83b7bc268ef2ba55aab6f19b5208acac24ab5daaf29aed"
-      },
-      {
-       "id": "extract-203-expiration-date",
-       "source_row": "203/Expiration Date/2500",
-       "sha256": "af0a9a22e13829cb3b7980ccb638c7747c5c9de78924cb278b049f43fc5bee71"
-      },
-      {
        "id": "extract-149-audit-rights",
        "source_row": "149/Audit Rights/1823",
        "sha256": "e90f5918619160256e3a65cc1ccc6ae394c166a8193068e11cf930ed0304d427"
-      },
-      {
-       "id": "extract-39-anti-assignment",
-       "source_row": "39/Anti-Assignment/23625",
-       "sha256": "b72166492f4dc258974b0cb8386e822490311200419dff75ae87048b775833d8"
-      },
-      {
-       "id": "extract-262-audit-rights",
-       "source_row": "262/Audit Rights/30",
-       "sha256": "43a4b1cb75ec5d9ab680df042d4f25ea1938e3ca80e73f0eb9fc068658eee2dd"
-      },
-      {
-       "id": "extract-481-effective-date",
-       "source_row": "481/Effective Date/1456",
-       "sha256": "0449218e030f0a69562d1679c657353d94e21131d4762a191ab3b9100df50c87"
       },
       {
        "id": "extract-439-anti-assignment",
@@ -6680,39 +6770,9 @@
        "sha256": "9ead77c1a55483c8d065edd1224012b93eb726c0118f2702944a1629e29ce5b5"
       },
       {
-       "id": "extract-413-anti-assignment",
-       "source_row": "413/Anti-Assignment/5140",
-       "sha256": "ca84329f5decf7e8fc0fd87f87f4be9afd6a53dcb77ca18066c2228c47f48fd4"
-      },
-      {
-       "id": "extract-108-post-termination-services",
-       "source_row": "108/Post-Termination Services/18144",
-       "sha256": "4888fe77067f2de0c7757586f5e4ffb62dddd90162d830717691a5750c68944a"
-      },
-      {
-       "id": "extract-337-post-termination-services",
-       "source_row": "337/Post-Termination Services/4497",
-       "sha256": "32d5e859c75cf6764cf45fc7c8510706a4a05fbfc95dba7247edeaa646427070"
-      },
-      {
-       "id": "extract-219-effective-date",
-       "source_row": "219/Effective Date/1051",
-       "sha256": "e536368fc5d0208c1c83f7f2866aa1f270002dec1cf17d3e8946a7686497f456"
-      },
-      {
-       "id": "extract-297-effective-date",
-       "source_row": "297/Effective Date/31",
-       "sha256": "55dbe491ea0385dab21ed6fab5c6057ca15818029f1c944ad7366ab61621bc4c"
-      },
-      {
        "id": "extract-491-renewal-term",
        "source_row": "491/Renewal Term/339",
        "sha256": "3a7f6dc144db8b69ae5818afa59d3b59655c11c4525603e83e20ac08c9d48668"
-      },
-      {
-       "id": "extract-187-license-grant",
-       "source_row": "187/License Grant/10011",
-       "sha256": "6217abff711d67285c4c158772ccaa315633764fc4520048aa069a2f124bcdfd"
       },
       {
        "id": "extract-209-expiration-date",
@@ -6730,19 +6790,9 @@
        "sha256": "bc50b916a2bb6d2f442f2797a4623eb6c7c2557a4a2243d3c96b5ce552526da3"
       },
       {
-       "id": "extract-267-license-grant",
-       "source_row": "267/License Grant/1781",
-       "sha256": "d68e419e1ca2571febfd7a47421811386faa8caf919d0816d4ff982e4df0bc48"
-      },
-      {
        "id": "extract-81-renewal-term",
        "source_row": "81/Renewal Term/1817",
        "sha256": "4acdca0ecbb533496b77a136b2fb815ec2bdb43619cd7d30fe4940752f929afc"
-      },
-      {
-       "id": "extract-42-anti-assignment",
-       "source_row": "42/Anti-Assignment/5258",
-       "sha256": "59983d887f67e69eb08bb0db7b2ae829864bcd7cd292fae28b77144f9c8756c4"
       },
       {
        "id": "extract-132-cap-on-liability",
@@ -6760,44 +6810,14 @@
        "sha256": "e857304c284965fb435ea2c878c0789b348e207438eee94e3a4d1fee2493f220"
       },
       {
-       "id": "extract-111-governing-law",
-       "source_row": "111/Governing Law/751",
-       "sha256": "c8d279a87db1f90bd714ebc8a0d62e6f3f6177370880be15bb00e5a588536558"
-      },
-      {
        "id": "extract-424-expiration-date",
        "source_row": "424/Expiration Date/570",
        "sha256": "e1c8561de0a29b69c6fa751260e209d56c8a06173bb5e81e4055a0a0ba61b5bd"
       },
       {
-       "id": "extract-71-governing-law",
-       "source_row": "71/Governing Law/31395",
-       "sha256": "2be8b7274e0d230907c601cad52adfebc489292e384312ce67193ce8fdaef22d"
-      },
-      {
-       "id": "extract-296-audit-rights",
-       "source_row": "296/Audit Rights/2600",
-       "sha256": "ad60a87f23207bbd764f6643f05ae9fd8b3ac13dcb6a3a760183635df1cb925a"
-      },
-      {
-       "id": "extract-383-renewal-term",
-       "source_row": "383/Renewal Term/1173",
-       "sha256": "64a117747e241391de2ea661d5d88b2ba66aaa4f137d857812bd3ea9dacb1977"
-      },
-      {
        "id": "extract-466-expiration-date",
        "source_row": "466/Expiration Date/545",
        "sha256": "bf2d0a893570bdd7db35ac5292524ca0d2653b9b8b165b77e3049ec72b28990b"
-      },
-      {
-       "id": "extract-300-governing-law",
-       "source_row": "300/Governing Law/0",
-       "sha256": "5dc699e184b037afb58ce6356f9aa739cf95570bbd3ad6ce53e0e4e0cf3c098b"
-      },
-      {
-       "id": "extract-212-termination-for-convenience",
-       "source_row": "212/Termination For Convenience/388",
-       "sha256": "2f7761eae9b4a668179af54884a6906cd7a9df29cec80133398ce27972a51af8"
       },
       {
        "id": "extract-134-anti-assignment",
@@ -6810,11 +6830,6 @@
        "sha256": "691c83bf303ab3506cfde70e4b90707d9fdc2383569580a6e849a8f7f0d5aeb5"
       },
       {
-       "id": "extract-353-cap-on-liability",
-       "source_row": "353/Cap On Liability/21082",
-       "sha256": "910d46c713056c1d9c26cfe9e40d06a592920d62289b1c2cd1a3e2e67c19d8b8"
-      },
-      {
        "id": "extract-237-termination-for-convenience",
        "source_row": "237/Termination For Convenience/4362",
        "sha256": "5b2eebc519d8518f554030968a32f1f38de1c8493183263cb075f940ce926781"
@@ -6825,9 +6840,9 @@
        "sha256": "42b60b9247eb4f4e9ba0ec7f2d7a31a0006d42667c30c4c6b3241cbc113318be"
       },
       {
-       "id": "extract-121-audit-rights",
-       "source_row": "121/Audit Rights/5529",
-       "sha256": "7fcf909279ffbf2b9c1553a9939062072b0bcc3fdb0bace278f7dd67f6ec7984"
+       "id": "extract-121-renewal-term",
+       "source_row": "121/Renewal Term/3922",
+       "sha256": "fdf3f06e7fcc61a62c6b7e328969305f0c490575a2fb6f0eeeb8238da41b4a91"
       },
       {
        "id": "extract-361-governing-law",
@@ -6835,19 +6850,9 @@
        "sha256": "7e5ffb7c58da88c53e6462a6aef2c03d98f502d4a2866a02039db591aeca6a0b"
       },
       {
-       "id": "extract-255-effective-date",
-       "source_row": "255/Effective Date/1181",
-       "sha256": "212512d6e48f6acd2bfe3ec05377905bfef1454aeecb033306a3dbcd76bf0cef"
-      },
-      {
        "id": "extract-162-governing-law",
        "source_row": "162/Governing Law/30389",
        "sha256": "974cfebad17bdae76b651119206a9bb1edc29492ee2d714fcdb6c7575fdfeda5"
-      },
-      {
-       "id": "extract-3-termination-for-convenience",
-       "source_row": "3/Termination For Convenience/288",
-       "sha256": "57f92815d3e95fd65d3c7930f6e8691f7b23cea814bd35c1bff12bb2f87e8c1a"
       },
       {
        "id": "extract-241-governing-law",
@@ -6865,44 +6870,14 @@
        "sha256": "059aa1605e83e21a834ab87bc012e73717516a5586dcb2c0a01f40c3b30f6233"
       },
       {
-       "id": "extract-289-governing-law",
-       "source_row": "289/Governing Law/13294",
-       "sha256": "5dbe44bf95f33a3819cd960cdfb91efbcc1506e3d118368e18ad90c43b10ee79"
-      },
-      {
        "id": "extract-448-license-grant",
        "source_row": "448/License Grant/888",
        "sha256": "7f38c1345da7dcc7bda304dbd2ff89a992239ebf2e968c99991a9d39690d8f01"
       },
       {
-       "id": "extract-266-license-grant",
-       "source_row": "266/License Grant/1778",
-       "sha256": "6db33851a8447dad416b8d3908f676a72c02af34f61e50bb035285816bc812f6"
-      },
-      {
-       "id": "extract-8-termination-for-convenience",
-       "source_row": "8/Termination For Convenience/21613",
-       "sha256": "ec49fd26ddd5778e79be53e833c7cc287e4be7a5f5f45bc038e415a92415f6aa"
-      },
-      {
        "id": "extract-216-anti-assignment",
        "source_row": "216/Anti-Assignment/6791",
        "sha256": "82771164bc78ef219854e68c9b84bdd156eb3d7a26d3d0f59089ec7b66f3820c"
-      },
-      {
-       "id": "extract-488-termination-for-convenience",
-       "source_row": "488/Termination For Convenience/421",
-       "sha256": "3cb268664b7a66c70e7fff7cd4f561da63701bf4590b95beefdf0624b79ca7e2"
-      },
-      {
-       "id": "extract-434-termination-for-convenience",
-       "source_row": "434/Termination For Convenience/1481",
-       "sha256": "d840dc2164476417c0253b17a43c1771b0976eeb47ebfa7e735b72e43f95dae9"
-      },
-      {
-       "id": "extract-77-expiration-date",
-       "source_row": "77/Expiration Date/2073",
-       "sha256": "6dd149371dc29de2e1f3c77761ec2636d220117e20531f780c278314c703eab8"
       },
       {
        "id": "extract-498-license-grant",
@@ -6918,9 +6893,40 @@
        "id": "extract-418-post-termination-services",
        "source_row": "418/Post-Termination Services/28278",
        "sha256": "34b7026efb8b1ae66ee2aa50860dbdc6ce807fd4533e2d348d0e944adfe31f84"
+      },
+      {
+       "id": "extract-68-audit-rights",
+       "source_row": "68/Audit Rights/2702",
+       "sha256": "728e2a65faf9f264267347078b3ac743bb497e16c42d0e5a36f9c1db4b8d93c9"
+      },
+      {
+       "id": "extract-403-effective-date",
+       "source_row": "403/Effective Date/3789",
+       "sha256": "b236e3d89c80fc3ae77d07e5c0d6e367fe5be01d1212d4aae7d8161ac02992c0"
+      },
+      {
+       "id": "extract-303-expiration-date",
+       "source_row": "303/Expiration Date/119",
+       "sha256": "c4c179ac937233b2cfd8968ec861f87a6e63b095848573db494c3eca55c4dcba"
+      },
+      {
+       "id": "extract-359-expiration-date",
+       "source_row": "359/Expiration Date/764",
+       "sha256": "2a8bbab13e494b00450dc97a7a27c3d1e0dbd1885bde7a01c623cb876cfa7024"
+      },
+      {
+       "id": "extract-38-termination-for-convenience",
+       "source_row": "38/Termination For Convenience/643",
+       "sha256": "74909ccef85a5d818e21eaa3e83e1225f6cccbac960a058fe74f298521ed19e8"
       }
      ]
     }
+   },
+   "groups": {
+    "eligible": 414,
+    "train": 107,
+    "dev": 69,
+    "test": 226
    },
    "absent": {
     "train": 30,
@@ -6929,40 +6935,40 @@
    },
    "clauses": {
     "train": {
-     "Anti-Assignment": 11,
-     "Audit Rights": 8,
-     "Cap On Liability": 14,
-     "Effective Date": 22,
-     "Expiration Date": 18,
+     "Anti-Assignment": 8,
+     "Audit Rights": 6,
+     "Cap On Liability": 13,
+     "Effective Date": 21,
+     "Expiration Date": 17,
      "Governing Law": 11,
-     "License Grant": 8,
-     "Post-Termination Services": 7,
+     "License Grant": 12,
+     "Post-Termination Services": 8,
      "Renewal Term": 11,
-     "Termination For Convenience": 10
+     "Termination For Convenience": 13
     },
     "dev": {
-     "Anti-Assignment": 10,
-     "Audit Rights": 3,
-     "Cap On Liability": 9,
-     "Effective Date": 16,
-     "Expiration Date": 10,
-     "Governing Law": 14,
-     "License Grant": 7,
-     "Post-Termination Services": 4,
+     "Anti-Assignment": 9,
+     "Audit Rights": 4,
+     "Cap On Liability": 2,
+     "Effective Date": 21,
+     "Expiration Date": 11,
+     "Governing Law": 12,
+     "License Grant": 6,
+     "Post-Termination Services": 6,
      "Renewal Term": 5,
-     "Termination For Convenience": 2
+     "Termination For Convenience": 4
     },
     "test": {
-     "Anti-Assignment": 30,
-     "Audit Rights": 15,
-     "Cap On Liability": 24,
-     "Effective Date": 45,
-     "Expiration Date": 25,
-     "Governing Law": 38,
-     "License Grant": 28,
-     "Post-Termination Services": 13,
-     "Renewal Term": 18,
-     "Termination For Convenience": 14
+     "Anti-Assignment": 32,
+     "Audit Rights": 17,
+     "Cap On Liability": 31,
+     "Effective Date": 40,
+     "Expiration Date": 30,
+     "Governing Law": 37,
+     "License Grant": 23,
+     "Post-Termination Services": 10,
+     "Renewal Term": 20,
+     "Termination For Convenience": 10
     }
    }
   }

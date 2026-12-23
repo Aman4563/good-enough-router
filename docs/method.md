@@ -56,6 +56,8 @@ fence, and the key may be in any case. Line breaks inside a string don't have to
   inside a word.
 - Spans are paired one-to-one with the reference spans. A pair must share at least half of all the
   words in either. The F1 over spans must be at least 2/3.
+- A reference span of at most five words, usually a date, also pairs with a quote that contains it and
+  stays within one sentence, of at most 150 words. A quote that runs into a second sentence doesn't.
 - If the reference has no spans, only an empty list passes.
 
 **Strict:** any text around the JSON, a second key, or a straight quote typed as a curly one fails, and
@@ -182,28 +184,73 @@ goodenough data check    # choose everything again and compare with data.lock.js
 goodenough data freeze   # the same, but runs the reference solutions again, in Docker
 ```
 
+`data check` takes from the lock file which reference solutions passed. It compares them with the log of
+those runs too, but only on a machine that has made them, and it says which of the two it did.
+
 The order is random but fixed: it comes from a hash of the seed and the row, so the first prompts of a
-split are a random sample of it.
+split are close to a random sample of it.
 
 - **Questions:** HotpotQA. The model gets ten titled paragraphs, then the question. A row is left out if
-  its answer isn't in the paragraphs.
+  it doesn't have exactly ten paragraphs, or if its answer isn't in them.
 - **Code:** BigCodeBench problems that need only the standard library, numpy, pandas or matplotlib, and
-  no network library. The benchmark's own solution has to pass twice in the container. A time-out or a
-  crash there can be this machine's fault, so the problem is then run again with nothing beside it.
-  Of the 630 problems run, 616 passed. None was refused, and no problem has tests that patch a built-in
-  in their own file and never stop it.
+  no network library. A problem is also left out if only its tests need another package. The benchmark's
+  own solution has to pass twice in the container.
 - **Contract text:** CUAD. Each contract gives one prompt: a question about one of ten clause types and a
   window of at most 900 words. The window never cuts a labelled clause. In a quarter of the prompts it
-  has no such clause, so the right answer is an empty list. Labels that split one sentence are joined.
+  has no such clause, so the right answer is an empty list. Such a window holds no part of a sentence
+  with a label. A contract is used only if it could give both kinds of window, so that which kind it
+  gives says nothing about it. Labels that split one sentence are joined.
 - **Unfamiliar input:** 200 English chat prompts from OASST2. No model answers them.
 
 Rows with something like an email address, a phone number or a secret key are left out. For a contract only
 the window counts: it is placed where there are none. The filter doesn't look for names or postal addresses,
-and contracts have both. Also left out is the later of two problems or contracts that share half of their runs of eight words.
+and contracts have both.
 
-**Limits.** The labels are the sources' own. In the items we read, some HotpotQA questions are oddly
-worded or misspelt, and a CUAD window without a label can still have text close to the question. Both count
-against every setup alike. These are public benchmarks, so a model may have seen them in training.
+**Keeping the splits apart.** Two coding problems are near duplicates if half of the shorter prompt's runs of
+five words or signs are in the other, or 60% of the shorter solution's. Two contracts are if half of the
+runs of eight words are shared. Only the first of them is used. Contracts by one filer, or with a quarter
+of their runs of five words in common, are alike but not the same, so they all go into one split. Prompts
+within a split are therefore not all independent.
+
+### The coding problems are not all of BigCodeBench
+
+Of 1,140 problems, 402 were left out because they need another package, 73 because they use a network
+library and 26 because their tests need another package. That changes the mix:
+
+| | All 1,140 | The 450 used |
+|---|---|---|
+| Only the standard library | 29% | 46% |
+| Plots with matplotlib or seaborn | 30% | 24% |
+| Median length of the solution | 12 lines | 12 lines |
+
+So results here **don't stand for BigCodeBench as a whole**, and can't be compared with its published scores.
+
+Of the 630 solutions run, 616 passed twice. The 14 others were dropped mostly because **our container
+lacks something, not because the benchmark is wrong**:
+
+| Problems | What happens in our container |
+|---|---|
+| 360, 361, 362, 409, 410 | No openpyxl, which their Excel files need |
+| 352, 394 | Their tests use methods that Python 3.12 no longer has |
+| 459, 460 | They write a script to `/tmp` and run it, and nothing there may be run |
+| 14 | No `unzip` |
+| 1028 | No `top` |
+| 220 | `turtle` doesn't load, probably because there is no graphics toolkit |
+| 195, 1104 | Their tests sleep for longer in all than our limit of 30 seconds |
+
+A time-out can be this machine's fault, so those two were run again with nothing beside them. No solution
+was refused, and no problem has tests that patch a built-in in their own file and never stop it.
+
+### Limits
+
+- **The labels are the sources' own.** Some HotpotQA questions are oddly worded or misspelt.
+- **Some windows may have the clause after all.** We read the 50 train and development windows that should
+  have none. Two or three have text that could be meant, such as what happens after the contract ends,
+  which the source didn't label. Finding it counts as wrong.
+- **Some coding tests check things the prompt doesn't ask for,** such as an exact message or title. An answer
+  can do what was asked and fail.
+- **These don't hit every setup alike.** One that quotes more, or guesses what a test wants, can gain or lose.
+- These are public benchmarks, so a model may have seen them in training.
 
 ## Testing the graders
 
