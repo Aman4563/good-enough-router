@@ -240,6 +240,30 @@ def test_repeated_and_overlapping_labels_are_one_span() -> None:
     assert all(found == [law] for found in spans)
 
 
+@pytest.mark.parametrize(
+    ("first", "gap", "second", "joined"),
+    [
+        ("Hesk Mills may", "\n   ", "inspect the books.", True),
+        ("Hesk Mills may inspect", ", ", "once a year, the books.", True),
+        ("Hesk Mills may inspect the books.", " ", "It must ask first.", False),
+        ('Hesk Mills may "inspect the books."', "\n", "It must ask first.", False),
+        ("Hesk Mills may inspect the books", ". ", "It must ask first.", False),
+        ("Hesk Mills may", " never ", "inspect the books.", False),
+    ],
+)
+def test_a_sentence_labelled_in_two_parts_is_one_span(
+    first: str, gap: str, second: str, joined: bool
+) -> None:
+    row = contract(5, law=f"{first}{gap}{second}")
+    page = row["paragraphs"][0]
+    page["qas"][0]["answers"] = [
+        {"text": text, "answer_start": page["context"].index(text)} for text in (first, second)
+    ]
+    book = extract.read(5, row)
+    expected = [f"{first}{gap}{second}"] if joined else [first, second]
+    assert extract.make(book, "Governing Law", 0).gold["spans"] == expected
+
+
 def test_a_label_that_cuts_a_word_is_never_used() -> None:
     row = contract(6)
     page = row["paragraphs"][0]

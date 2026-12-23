@@ -29,6 +29,8 @@ RUN_WORDS = 8
 SAME_SHARE = 0.5
 """Two contracts are near duplicates if they share this part of the shorter one's runs of words."""
 
+SENTENCE_END = re.compile(r"[.;:!?][^\w.;:!?]*$")
+
 Span = tuple[int, int]
 
 
@@ -40,7 +42,7 @@ class Contract:
     """Where each word starts and ends."""
     questions: dict[str, str]
     labels: dict[str, list[Span]]
-    """Where the labelled text of each clause type is. Labels that overlap are joined."""
+    """Where the labelled text of each clause type is, with parts of one sentence joined."""
 
 
 @dataclass(frozen=True)
@@ -52,13 +54,22 @@ class Pair:
     absent: Draft
 
 
-def _joined(spans: Iterable[Span]) -> list[Span]:
+def _joined(text: str, spans: Iterable[Span]) -> list[Span]:
+    """Join labels that overlap, and labels that are parts of one sentence with nothing between.
+
+    The source often labels a sentence in two parts where a line or page ends. Someone who quotes
+    the sentence whole would then find only one of two answers.
+    """
     found: list[Span] = []
     for start, end in sorted(spans):
-        if found and start < found[-1][1]:
-            found[-1] = (found[-1][0], max(end, found[-1][1]))
-        else:
-            found.append((start, end))
+        if found:
+            before = found[-1]
+            between = text[before[1] : start]
+            unfinished = not SENTENCE_END.search(text[before[0] : max(start, before[1])])
+            if start < before[1] or (unfinished and not re.search(r"\w", between)):
+                found[-1] = (before[0], max(end, before[1]))
+                continue
+        found.append((start, end))
     return found
 
 
@@ -77,7 +88,7 @@ def read(row: int, entry: Mapping[str, Any]) -> Contract:
                 raise ValueError(f"contract {row}: a label isn't where the source says it is")
             spans.append((start, end))
         questions[clause] = " ".join(asked["question"].split())
-        labels[clause] = _joined(spans)
+        labels[clause] = _joined(text, spans)
     words = [match.span() for match in re.finditer(r"\S+", text)]
     return Contract(row, text, words, questions, labels)
 
