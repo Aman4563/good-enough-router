@@ -18,6 +18,8 @@ RANGES = (
 )
 ARTICLES = {"a", "an", "the"}
 YES_NO = (["yes"], ["no"])
+ORDINALS = {"first": "1st", "second": "2nd", "third": "3rd", "fourth": "4th", "fifth": "5th"}
+ORDINALS |= {"sixth": "6th", "seventh": "7th", "eighth": "8th", "ninth": "9th", "tenth": "10th"}
 NEGATIONS = {"no", "not", "never", "neither", "nor", "none", "cannot", "without"}
 NEGATIONS |= {"isnt", "wasnt", "arent", "werent", "didnt", "doesnt", "dont", "cant", "wont"}
 
@@ -75,6 +77,11 @@ def _numbers(found: list[str]) -> set[str]:
     return {word for word in found if any(char.isdigit() for char in word)}
 
 
+def _like(found: list[str], other: list[str]) -> list[str]:
+    """The words, with "first" written as 1st if the other side writes it so."""
+    return [short if (short := ORDINALS.get(word, word)) in other else word for word in found]
+
+
 def _compare(given: list[str], wanted: list[str]) -> Grade:
     shared = (Counter(wanted) & Counter(given)).total()
     total = len(wanted) + len(given)
@@ -97,10 +104,11 @@ def grade_qa(answer: str, gold: str) -> Grade:
         same = given == wanted
         reason = "match" if same else "not_yes_no"
         return Grade(passed=same, score=float(same), reason=reason, exact=same)
-    # Spider-Man can be written as one word or two, so each side is read both ways.
-    grades = [
-        _compare(words(text, hyphen=one), words(gold, hyphen=other))
-        for one in ("", " ")
-        for other in ("", " ")
-    ]
-    return max(grades, key=lambda grade: (grade.passed, grade.exact, grade.score))
+    given, wanted = _like(given, wanted), _like(wanted, given)
+    # Spider-Man can be written as two words, but only if the whole answer is then the same.
+    # Otherwise "non-fiction book" would share enough words with "fiction book".
+    split_given, split_wanted = words(text, hyphen=" "), words(gold, hyphen=" ")
+    for one, other in ((split_given, split_wanted), (split_given, wanted), (given, split_wanted)):
+        if one == other:
+            return _compare(one, other)
+    return _compare(given, wanted)
