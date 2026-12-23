@@ -31,7 +31,10 @@ def test_every_split_has_its_size_and_no_row_is_used_twice(workload: str) -> Non
     rows = [line["source_row"] for line in lines(workload)]
     rows = [row.split("/")[0] for row in rows] if workload == "extract" else rows
     assert len(set(rows)) == sum(SIZES.values())
-    assert rows == sorted(rows, key=lambda row: rank("order", workload, row))
+    for split in SIZES:
+        items = [line["source_row"] for line in entry["splits"][split]["items"]]
+        items = [row.split("/")[0] for row in items] if workload == "extract" else items
+        assert items == sorted(items, key=lambda row: rank("order", workload, row))
 
 
 def test_no_dropped_problem_is_used() -> None:

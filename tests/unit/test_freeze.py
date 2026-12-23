@@ -10,6 +10,7 @@ from source_rows import contract, problem, question, write_sources
 from goodenough.data import freeze as frozen
 from goodenough.data.fetch import Source, SourceChanged
 from goodenough.data.freeze import Frozen, NotFrozen, freeze, load_items, load_ood
+from goodenough.data.reference import Log, Run
 from goodenough.model import Item, Split, Workload
 
 SIZES: dict[Split, int] = {"train": 8, "dev": 4, "test": 12}
@@ -58,6 +59,27 @@ def test_one_item_per_contract(tmp_path: Path, pins: dict[str, Source]) -> None:
     assert len(set(contracts)) == sum(SIZES.values())
     for split, items in splits.items():
         assert sum(not item.gold["spans"] for item in items) == SIZES[split] // 4
+
+
+def test_a_filer_is_never_in_two_splits(tmp_path: Path) -> None:
+    names = {n: f"Filer {n // 4}" for n in range(16)}
+    rows = [contract(n, filer=names.get(n, "")) for n in range(30)]
+    lock = build(tmp_path, write_sources(tmp_path, contracts=rows)).lock
+    where: dict[str, set[str]] = {}
+    for split, items in every(tmp_path, lock, "extract").items():
+        assert len(items) == SIZES[split]
+        for item in items:
+            row = int(item.source_row.split("/")[0])
+            where.setdefault(names.get(row, str(row)), set()).add(split)
+    assert all(len(splits) == 1 for splits in where.values())
+    assert lock["workloads"]["extract"]["groups"]["eligible"] == 4 + 14
+
+
+def test_problems_with_the_same_solution_count_once(tmp_path: Path) -> None:
+    rows = [problem(n) for n in range(30)]
+    rows[10]["canonical_solution"] = rows[3]["canonical_solution"]
+    lock = build(tmp_path, write_sources(tmp_path, problems=rows)).lock
+    assert lock["workloads"]["code"]["rejected"] == {"near_duplicate": 1}
 
 
 def test_freeze_is_deterministic(tmp_path: Path) -> None:
@@ -193,3 +215,58 @@ def test_near_duplicate_problems_count_once(tmp_path: Path) -> None:
     assert code["reference_check"]["outcomes"]["passed"] == 29
     used = {i.source_row for items in every(tmp_path, lock, "code").values() for i in items}
     assert "BigCodeBench/10" not in used
+
+
+def logged(folder: Path, pins: dict[str, Source], failed: dict[str, str]) -> Path:
+    """A log in which every problem ran twice, and these failed."""
+    path = folder / "runs.jsonl"
+    log = Log(path, "box 1")
+    for draft in frozen.candidates(folder, pins):
+        for _ in range(2):
+            log.add(draft, Run(failed.get(draft.source_row, "passed"), alone=False))
+    return path
+
+
+def test_check_accepts_what_the_log_says(tmp_path: Path, pins: dict[str, Source]) -> None:
+    failed = {"BigCodeBench/4": "wrong_answer", "BigCodeBench/9": "import_error"}
+    lock = build(tmp_path, pins, failed).lock
+    assert "30 problems" in frozen.verify(tmp_path, lock, logged(tmp_path, pins, failed))
+
+
+def test_check_says_when_there_is_no_log(tmp_path: Path, pins: dict[str, Source]) -> None:
+    note = frozen.verify(tmp_path, build(tmp_path, pins).lock, tmp_path / "none.jsonl")
+    assert "not compared" in note
+
+
+@pytest.mark.parametrize(
+    ("claimed", "match"),
+    [
+        # Each lock is built from the false claim, so all of its counts agree with each other.
+        ({"BigCodeBench/4": "wrong_answer", "BigCodeBench/7": "timeout"}, "BigCodeBench/7"),
+        ({"BigCodeBench/4": "import_error"}, "BigCodeBench/4"),
+        ({}, "BigCodeBench/4"),
+    ],
+)
+def test_check_refuses_verdicts_that_the_log_contradicts(
+    tmp_path: Path, pins: dict[str, Source], claimed: dict[str, str], match: str
+) -> None:
+    path = logged(tmp_path, pins, {"BigCodeBench/4": "wrong_answer"})
+    lock = build(tmp_path, pins, claimed).lock
+    assert frozen.rebuild(tmp_path, lock) == lock
+    with pytest.raises(NotFrozen, match=match):
+        frozen.verify(tmp_path, lock, path)
+
+
+def test_check_refuses_another_box(tmp_path: Path, pins: dict[str, Source]) -> None:
+    path = logged(tmp_path, pins, {})
+    lock = build(tmp_path, pins).lock
+    lock["workloads"]["code"]["reference_check"]["box"] = "box 2"
+    with pytest.raises(NotFrozen, match="box 2"):
+        frozen.verify(tmp_path, lock, path)
+
+
+def test_check_refuses_other_choices(tmp_path: Path, pins: dict[str, Source]) -> None:
+    lock = build(tmp_path, pins).lock
+    lock["workloads"]["qa"]["eligible"] -= 1
+    with pytest.raises(NotFrozen, match="differ"):
+        frozen.verify(tmp_path, lock, tmp_path / "none.jsonl")

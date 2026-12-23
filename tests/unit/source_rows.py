@@ -48,7 +48,9 @@ def problem(n: int, **changes: Any) -> dict[str, Any]:
             f"Add {n} to a number. {' '.join(f'Note{n}n{i}' for i in range(20))}\n"
             "```\nimport math\ndef task_func(x):\n```"
         ),
-        "canonical_solution": f"    return x + {n}\n",
+        "canonical_solution": (
+            f"    steps = [{', '.join(f'step{n}n{i}' for i in range(9))}]\n    return x + {n}\n"
+        ),
         "code_prompt": "import math\ndef task_func(x):\n",
         "test": (
             "import unittest\nclass TestCases(unittest.TestCase):\n"
@@ -66,7 +68,7 @@ RENEWAL = "The term renews for {} years at a time."
 
 
 def contract(
-    n: int, *, filler: int = 700, law: str | None = None, extra: str = ""
+    n: int, *, filler: int = 700, law: str | None = None, extra: str = "", filer: str = ""
 ) -> dict[str, Any]:
     """A contract with a Governing Law clause in the middle and a Renewal Term clause at the end."""
     law = LAW.format(f"{PLACES[n % 10]} {n}") if law is None else law
@@ -88,7 +90,8 @@ def contract(
 
     clauses = {"Governing Law": law, "Renewal Term": renewal, "Audit Rights": "", "Parties": ""}
     asked = [ask(clause, text) for clause, text in clauses.items()]
-    return {"title": f"CONTRACT {n}", "paragraphs": [{"context": context, "qas": asked}]}
+    title = f"{filer or f'Contract{n}'}, INC_01_02_2003-EX-10.{n}-CONTRACT"
+    return {"title": title, "paragraphs": [{"context": context, "qas": asked}]}
 
 
 def message(n: int, **changes: Any) -> dict[str, Any]:

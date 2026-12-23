@@ -296,3 +296,90 @@ def test_unfamiliar_input_is_english_first_prompts() -> None:
     chosen = ood.choose(rows)
     assert [row.source_row for row in chosen.items] == ["m0001", "m0007"]
     assert chosen.rejected == {"duplicate": 1, "empty": 1, "not_an_english_first_prompt": 3}
+
+
+@pytest.mark.parametrize(
+    "library", ["requests", "urllib", "socket", "http", "smtplib", "ftplib", "ssl", "bs4"]
+)
+def test_every_network_library_is_named_as_the_reason(library: str) -> None:
+    assert code.choose([problem(1, libs=f"['{library}']")]).rejected == {"network_library": 1}
+
+
+WORDS = [f"word{i}" for i in range(40)]
+
+
+def _alike(share: float) -> list[str]:
+    """Two texts of 40 words that share about this part of their runs of five words."""
+    same = round(share * 36) + 4
+    return [" ".join(WORDS), " ".join([*WORDS[:same], *(f"other{i}" for i in range(40 - same))])]
+
+
+@pytest.mark.parametrize(("share", "dropped"), [(0.55, True), (0.45, False)])
+def test_problems_with_half_of_the_prompt_in_common_are_duplicates(
+    share: float, dropped: bool
+) -> None:
+    solutions = ["a = 1", "b = 2"]
+    assert code.near_duplicates(_alike(share), solutions) == ({1} if dropped else set())
+
+
+@pytest.mark.parametrize(("share", "dropped"), [(0.65, True), (0.55, False)])
+def test_problems_with_most_of_the_solution_in_common_are_duplicates(
+    share: float, dropped: bool
+) -> None:
+    prompts = ["Add up the mills of Ostrel.", "Count the boats that lie in Port Velmar."]
+    assert code.near_duplicates(prompts, _alike(share)) == ({1} if dropped else set())
+
+
+def test_a_problem_like_a_dropped_one_is_kept() -> None:
+    first, second = _alike(0.55)
+    third = " ".join([*(f"new{i}" for i in range(18)), *second.split()[18:]])
+    solutions = ["a = 1", "b = 2", "c = 3"]
+    assert code.near_duplicates([second, third], solutions[:2]) == {1}
+    assert code.near_duplicates([first, second, third], solutions) == {1}
+
+
+def test_contracts_of_one_filer_or_template_are_one_group() -> None:
+    template = " ".join(f"clause{i}" for i in range(700))
+    rows = [
+        contract(1, filer="HESK MILLS"),
+        contract(2, filer="HeskMills"),
+        contract(3),
+        contract(4, extra=template),
+        contract(5, extra=template),
+        contract(6, filer="CONTRACT5"),
+        contract(7, filer="Hesk Mills Trading"),
+    ]
+    found = extract.groups(rows)
+    assert found[0] == found[1]
+    assert found[3] == found[4] == found[5]
+    assert len(set(found)) == 4
+
+
+@pytest.mark.parametrize(
+    "title",
+    [
+        "HeskMills_20191209_F-1_EX-10.16_11917878_EX-10.16_Supply Agreement",
+        "HESK MILLS, INC. - A_R SUPPLY AGREEMENT ",
+        "HESKMILLS,INC_11_08_2011-EX-10.26-SUPPLY AGREEMENT",
+        "Hesk Mills Inc_20180101_EX-1",
+    ],
+)
+def test_the_filer_is_read_from_the_title(title: str) -> None:
+    assert extract.filer(title) == "heskmills"
+
+
+def test_a_window_without_the_clause_touches_no_part_of_its_sentence() -> None:
+    """The label is only the date, and a window must not stop just before it."""
+    date = "May 2, 2019"
+    row = contract(
+        8, law=f"Then it ends. This Agreement is effective on {date} at noon. All agree."
+    )
+    page = row["paragraphs"][0]
+    page["qas"][0]["answers"] = [{"text": date, "answer_start": page["context"].index(date)}]
+    book = extract.read(8, row)
+    windows = [
+        str(extract.make(book, "Governing Law", start).gold["window"])
+        for start in extract.starts(book, "Governing Law", present=False)
+    ]
+    assert any(window.startswith("All agree.") for window in windows)
+    assert not any("This Agreement" in window or "at noon" in window for window in windows)

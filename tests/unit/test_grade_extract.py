@@ -145,3 +145,54 @@ def test_golden() -> None:
         if grade_extract(r["output"], r["window"], r["gold"]).passed != r["passed"]
     ]
     assert wrong == []
+
+
+LEASE = (
+    "This Lease is made on May 2, 2019 between Harrow Mills, Inc. and Ida B. Tolquist (the "
+    '"Tenant"). Rent is due on Mondays. The Tenant keeps the keys.'
+)
+MADE = LEASE.partition(" Rent")[0]
+
+
+def _spans(*spans: str) -> str:
+    return json.dumps({"spans": spans})
+
+
+@pytest.mark.parametrize(
+    ("quote", "passed"),
+    [
+        ("May 2, 2019", True),
+        ("made on May 2, 2019 between Harrow Mills", True),
+        (MADE, True),
+        (MADE.upper(), True),
+        (f"{MADE} Rent is due on Mondays.", False),
+        (LEASE, False),
+        ("Rent is due on Mondays.", False),
+    ],
+)
+def test_a_short_span_may_be_quoted_with_its_sentence(quote: str, passed: bool) -> None:
+    assert grade_extract(_spans(quote), LEASE, ["May 2, 2019"]).passed is passed
+
+
+def test_the_sentence_counts_as_one_span() -> None:
+    assert grade_extract(_spans(MADE), LEASE, ["May 2, 2019", "Mondays"]).passed
+    assert not grade_extract(_spans(MADE), LEASE, ["May 2, 2019", "Mondays", "the keys"]).passed
+    many = _spans(MADE, "Rent is due on Mondays.", "The Tenant keeps the keys.")
+    assert not grade_extract(many, LEASE, ["May 2, 2019"]).passed
+
+
+def test_a_long_span_needs_half_of_the_words_as_before() -> None:
+    six = "made on May 2, 2019 between"
+    assert len(six.split()) == 6
+    assert not grade_extract(_spans(MADE), LEASE, [six]).passed
+    assert grade_extract(_spans(MADE), LEASE, ["made on May 2, 2019"]).passed
+
+
+def test_a_span_inside_a_longer_word_is_not_held() -> None:
+    text = "The term runs until 12 May 20190 at the mill in Ostrel, by the lake and the road."
+    assert not grade_extract(_spans(text), text, ["May 2019"]).passed
+
+
+def test_endless_text_without_a_full_stop_is_not_a_sentence() -> None:
+    text = "May 2, 2019 " + " ".join(f"mill{i}" for i in range(300))
+    assert not grade_extract(_spans(text), text, ["May 2, 2019"]).passed
