@@ -245,9 +245,10 @@ was refused, and no problem has tests that patch a built-in in their own file an
 
 - **The labels are the sources' own.** Some HotpotQA questions are oddly worded or misspelt, and some
   reference answers look wrong: two of the last ten we read.
-- **Some windows may have the clause after all.** We read the 50 train and development windows that should
-  have none. Two or three have text that could be meant, such as what happens after the contract ends,
-  which the source didn't label. Finding it counts as wrong.
+- **Some windows may have the clause after all.** We searched the 50 train and development windows that
+  should have none for words typical of the clause, and read what was found. Two or three have text that
+  could be meant, such as what happens after the contract ends, which the source didn't label. Finding it
+  counts as wrong.
 - **Some coding tests check things the prompt doesn't ask for,** such as an exact message or title. An answer
   can do what was asked and fail.
 - **These don't hit every setup alike.** One that quotes more, or guesses what a test wants, can gain or lose.
