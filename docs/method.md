@@ -243,7 +243,8 @@ was refused, and no problem has tests that patch a built-in in their own file an
 
 ### Limits
 
-- **The labels are the sources' own.** Some HotpotQA questions are oddly worded or misspelt.
+- **The labels are the sources' own.** Some HotpotQA questions are oddly worded or misspelt, and some
+  reference answers look wrong: two of the last ten we read.
 - **Some windows may have the clause after all.** We read the 50 train and development windows that should
   have none. Two or three have text that could be meant, such as what happens after the contract ends,
   which the source didn't label. Finding it counts as wrong.
