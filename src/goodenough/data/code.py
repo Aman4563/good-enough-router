@@ -4,10 +4,10 @@ import ast
 import builtins
 import re
 import sys
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
-from goodenough.data.common import Draft, Pool, private_detail
+from goodenough.data.common import Draft, Pool, private_detail, share_of_runs
 from goodenough.grade.code import ENTRY_POINT, parse
 
 PACKAGES = {"numpy", "pandas", "matplotlib", "mpl_toolkits"}
@@ -15,6 +15,11 @@ PACKAGES = {"numpy", "pandas", "matplotlib", "mpl_toolkits"}
 COME_WITH_THEM = {"pytz", "dateutil"}
 """Pandas needs these, so the box has them, and a test may use them."""
 NETWORK = {"requests", "urllib", "socket", "http", "smtplib", "ftplib", "ssl", "bs4"}
+
+RUN_TOKENS = 5
+SAME_PROMPT = 0.5
+SAME_SOLUTION = 0.6
+"""Two problems are near duplicates if they share this part of the shorter one's runs of tokens."""
 
 OWN_NAME = re.compile(r"(?:__main__|__test__|\{__name__\})\.(\w+)$")
 
@@ -65,6 +70,25 @@ def never_stops_a_patch(tests: str) -> bool:
             if isinstance(node, ast.Call)
         )
     )
+
+
+def _runs(text: str) -> set[tuple[str, ...]]:
+    tokens = re.findall(r"\w+|[^\w\s]", text.casefold())
+    return {tuple(tokens[i : i + RUN_TOKENS]) for i in range(len(tokens) - RUN_TOKENS + 1)}
+
+
+def near_duplicates(prompts: Sequence[str], solutions: Sequence[str]) -> set[int]:
+    """The problems whose prompt or solution is close to that of an earlier one that is kept."""
+    texts = [(_runs(a), _runs(b)) for a, b in zip(prompts, solutions, strict=True)]
+    kept: list[int] = []
+    for i, (prompt, solution) in enumerate(texts):
+        if not any(
+            share_of_runs(prompt, texts[j][0]) >= SAME_PROMPT
+            or share_of_runs(solution, texts[j][1]) >= SAME_SOLUTION
+            for j in kept
+        ):
+            kept.append(i)
+    return set(range(len(texts))) - set(kept)
 
 
 def make(row: Mapping[str, Any]) -> Draft:

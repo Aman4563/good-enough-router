@@ -16,8 +16,9 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from goodenough.data import code, extract, ood, qa
-from goodenough.data.common import SEED, Draft, Pool, near_duplicates, rank
+from goodenough.data.common import SEED, Draft, Pool, rank
 from goodenough.data.fetch import CACHE, ROOT, SOURCES, Source, checked
+from goodenough.data.reference import LOG, Log
 from goodenough.grade import GRADER_ERROR
 from goodenough.grade.code import REASONS
 from goodenough.model import Item, Split, Workload
@@ -105,6 +106,31 @@ def _draw[T: (Draft, extract.Pair)](
         found[split] = order[at : at + size]
         at += size
     return found
+
+
+def _draw_groups(
+    name: str, rows: Sequence[extract.Pair], group_of: Mapping[str, int], sizes: Mapping[Split, int]
+) -> dict[Split, list[extract.Pair]]:
+    """Like `_draw`, but each group of rows is in one split.
+
+    Groups come in a fixed random order. Each goes to the first split with room for all of it, and
+    is left out if none has.
+    """
+    members: dict[int, list[extract.Pair]] = {}
+    for row in rows:
+        members.setdefault(group_of[row.source_row], []).append(row)
+    found: dict[Split, list[extract.Pair]] = {split: [] for split in sizes}
+    for group in sorted(members, key=lambda group: rank("group", name, group)):
+        for split, size in sizes.items():
+            if len(found[split]) + len(members[group]) <= size:
+                found[split] += members[group]
+                break
+    if any(len(found[split]) < size for split, size in sizes.items()):
+        raise ValueError(f"{name}: {len(rows)} eligible rows don't fill the splits by whole groups")
+    return {
+        split: sorted(chosen, key=lambda row: rank("order", name, row.source_row))
+        for split, chosen in found.items()
+    }
 
 
 def _one_of_each(pairs: Sequence[extract.Pair]) -> list[Draft]:
@@ -197,7 +223,10 @@ def freeze(
         else:
             dropped.setdefault(reason, []).append(draft.source_row)
             problems.rejected[f"reference_{reason}"] += 1
-    copies = near_duplicates([draft.body for draft in passed])
+    bodies = {row["task_id"]: row["canonical_solution"] for row in problem_rows}
+    copies = code.near_duplicates(
+        [draft.body for draft in passed], [bodies[draft.source_row] for draft in passed]
+    )
     different = [draft for i, draft in enumerate(passed) if i not in copies]
     if copies:
         problems.rejected["near_duplicate"] = len(copies)
@@ -225,14 +254,21 @@ def freeze(
         },
     )
 
-    contracts = extract.choose(_rows("cuad", folder, pins))
-    pairs = _draw("extract", contracts.items, sizes)
+    contract_rows = _rows("cuad", folder, pins)
+    contracts = extract.choose(contract_rows)
+    group_of = {str(row): group for row, group in enumerate(extract.groups(contract_rows))}
+    pairs = _draw_groups("extract", contracts.items, group_of, sizes)
+    counts: dict[str, int] = {"eligible": len({group_of[p.source_row] for p in contracts.items})}
+    counts |= {
+        split: len({group_of[p.source_row] for p in found}) for split, found in pairs.items()
+    }
     drafts = {split: _one_of_each(found) for split, found in pairs.items()}
     add(
         "extract",
         contracts,
         len(contracts.items),
         drafts,
+        groups=counts,
         absent={split: sum(not d.gold["spans"] for d in found) for split, found in drafts.items()},
         clauses={
             split: dict(sorted(Counter(str(d.gold["clause"]) for d in found).items()))
@@ -252,21 +288,48 @@ def freeze(
     return Frozen(lock, built)
 
 
-def rebuild(folder: Path, lock: Lock) -> Lock:
-    """Do all of it again with the verdicts that the lock file holds, so without Docker."""
-    pins = _pins(lock)
-    check = lock["workloads"]["code"]["reference_check"]
-    box = check["box"]
+def _verdicts(lock: Lock, problems: Sequence[Draft]) -> dict[str, str]:
+    """What the lock file says about each problem's reference solution, as the box put it."""
     # A problem that was refused for its tests is recognised again from its tests.
     reasons = {
         row: "tampered" if reason == "tests_never_stop_a_patch" else reason
-        for reason, rows in check["rejected_rows"].items()
+        for reason, rows in lock["workloads"]["code"]["reference_check"]["rejected_rows"].items()
         for row in rows
     }
-    verdicts = {d.source_row: reasons.get(d.source_row, "passed") for d in candidates(folder, pins)}
+    return {draft.source_row: reasons.get(draft.source_row, "passed") for draft in problems}
+
+
+def rebuild(folder: Path, lock: Lock) -> Lock:
+    """Do all of it again with the verdicts that the lock file holds, so without Docker."""
+    pins = _pins(lock)
+    box = lock["workloads"]["code"]["reference_check"]["box"]
+    verdicts = _verdicts(lock, candidates(folder, pins))
     splits = lock["workloads"]["qa"]["splits"]
     sizes = {split: splits[split]["count"] for split in get_args(Split)}
     return freeze(folder, pins, verdicts, box, sizes=sizes, ood_size=lock["ood"]["count"]).lock
+
+
+def verify(folder: Path, lock: Lock, log_path: Path = LOG) -> str:
+    """Compare the lock file with a new build, and its verdicts with the log of the runs.
+
+    A build can't tell whether a verdict is true, because it takes the verdicts from the lock file.
+    Only the log can, and it exists only where the reference solutions were run. Raises `NotFrozen`
+    if anything differs. Returns a sentence about what the verdicts were compared with.
+    """
+    if rebuild(folder, lock) != lock:
+        raise NotFrozen("The prompts chosen now differ from data.lock.json.")
+    if not log_path.exists():
+        return "Verdicts on the reference solutions: not compared, because this machine has no log."
+    check = lock["workloads"]["code"]["reference_check"]
+    problems = candidates(folder, _pins(lock))
+    logged = Log(log_path, check["box"]).verdicts(problems)
+    if not logged:
+        raise NotFrozen(f"the log has no runs in the box that data.lock.json names, {check['box']}")
+    claimed = _verdicts(lock, problems)
+    wrong = [row for row, reason in claimed.items() if logged.get(row) != reason]
+    if wrong:
+        raise NotFrozen(f"the log of the runs has other verdicts for {', '.join(wrong)}")
+    return f"Verdicts on the reference solutions: the same as in the log, {len(problems)} problems."
 
 
 def save(lock: Lock, path: Path = LOCK) -> None:

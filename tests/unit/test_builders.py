@@ -339,7 +339,7 @@ def test_a_problem_like_a_dropped_one_is_kept() -> None:
 
 
 def test_contracts_of_one_filer_or_template_are_one_group() -> None:
-    template = " ".join(f"clause{i}" for i in range(700))
+    template = " ".join(f"clause{i}" for i in range(1400))
     rows = [
         contract(1, filer="HESK MILLS"),
         contract(2, filer="HeskMills"),

@@ -67,13 +67,17 @@ def data_freeze(
 def data_check() -> None:
     """Choose the prompts again from the downloads and compare with data.lock.json.
 
-    Needs no Docker: which reference solutions passed is read from the lock file.
+    Needs no Docker: which reference solutions passed is read from the lock file. If the log of
+    those runs is on this machine, the verdicts are compared with it too.
     """
     lock = freeze.read_lock()
-    if freeze.rebuild(fetch.CACHE, lock) != lock:
-        typer.echo("The prompts chosen now differ from data.lock.json.", err=True)
-        raise typer.Exit(1)
+    try:
+        note = freeze.verify(fetch.CACHE, lock)
+    except freeze.NotFrozen as error:
+        typer.echo(str(error), err=True)
+        raise typer.Exit(1) from None
     _show_counts(lock)
+    typer.echo(note)
 
 
 def _show_counts(lock: freeze.Lock) -> None:

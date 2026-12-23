@@ -44,6 +44,11 @@ def rank(*key: object) -> int:
     return int.from_bytes(hashlib.sha256(text.encode()).digest())
 
 
+def share_of_runs[T](one: set[T], other: set[T]) -> float:
+    """How much of the shorter text's runs of words is in the other text too."""
+    return len(one & other) / min(len(one), len(other)) if one and other else 0.0
+
+
 def near_duplicates(texts: Sequence[str]) -> set[int]:
     """The texts that share half of their runs of eight words with an earlier one that is kept."""
     kept_with: dict[tuple[str, ...], list[int]] = defaultdict(list)

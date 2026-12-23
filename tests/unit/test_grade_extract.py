@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from goodenough.grade.extract import grade_extract, read_spans
+from goodenough.grade.extract import grade_extract, read_spans, sentence_starts
 
 GOLDEN = Path(__file__).resolve().parents[1] / "fixtures/golden/extract.jsonl"
 WINDOW = (
@@ -196,3 +196,18 @@ def test_a_span_inside_a_longer_word_is_not_held() -> None:
 def test_endless_text_without_a_full_stop_is_not_a_sentence() -> None:
     text = "May 2, 2019 " + " ".join(f"mill{i}" for i in range(300))
     assert not grade_extract(_spans(text), text, ["May 2, 2019"]).passed
+
+
+@pytest.mark.parametrize("piece", ["_", ".", ". ", " ", ".' ", "a.", '"', ".)"])
+def test_finding_sentences_takes_linear_time(piece: str) -> None:
+    text = f"May 2, 2019 {piece * 200_000} x"
+    started = time.monotonic()
+    sentence_starts(text)
+    assert time.monotonic() - started < 2
+
+
+def test_where_sentences_start() -> None:
+    text = (
+        'Mr. J. Hesk of Merrin Inc. (U.S. Division) agrees. See Section 5. "Mill" is defined. x. y'
+    )
+    assert [text[at:][:6] for at in sentence_starts(text)] == ["See Se", '"Mill"']

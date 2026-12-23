@@ -3,12 +3,20 @@
 import json
 import re
 from bisect import bisect_left, bisect_right
+from collections import Counter
 from collections.abc import Iterable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from goodenough.data.common import PRIVATE, Draft, Pool, near_duplicates, private_detail, rank
-from goodenough.grade.extract import grade_extract, quote_problem
+from goodenough.data.common import (
+    PRIVATE,
+    Draft,
+    Pool,
+    near_duplicates,
+    private_detail,
+    rank,
+)
+from goodenough.grade.extract import grade_extract, quote_problem, sentence_starts
 
 CLAUSES = (
     "Governing Law",
@@ -24,6 +32,13 @@ CLAUSES = (
 )
 WINDOW_WORDS = 900
 ROUTER_WORDS = 60
+
+GROUP_RUN_WORDS = 5
+SAME_TEMPLATE = 0.25
+"""Contracts that share this part of the shorter one's runs of words are of one group."""
+COMPANY_FORM = re.compile(
+    r"(?:incorporated|inc|corporation|corp|company|co|limited|ltd|llc|plc|lp|sa|ag|nv)$"
+)
 
 SENTENCE_END = re.compile(r"[.;:!?][^\w.;:!?]*$")
 
@@ -67,6 +82,55 @@ def _joined(text: str, spans: Iterable[Span]) -> list[Span]:
                 continue
         found.append((start, end))
     return found
+
+
+def filer(title: str) -> str:
+    """The company that a contract's title starts with, without its legal form."""
+    name = "".join(re.findall(r"[^\W_]", re.split(r"_|\s-\s", title)[0].casefold()))
+    while (shorter := COMPANY_FORM.sub("", name)) and shorter != name:
+        name = shorter
+    return name
+
+
+def groups(entries: Sequence[Mapping[str, Any]]) -> list[int]:
+    """The group of each contract, named by its first row.
+
+    Contracts of one filer or from one template are alike, so a group must stay in one split.
+    """
+    leader = list(range(len(entries)))
+
+    def find(row: int) -> int:
+        while leader[row] != row:
+            row = leader[row]
+        return row
+
+    def join(one: int, other: int) -> None:
+        first, second = sorted((find(one), find(other)))
+        leader[second] = first
+
+    first_of: dict[str, int] = {}
+    texts: list[set[tuple[str, ...]]] = []
+    for row, entry in enumerate(entries):
+        join(row, first_of.setdefault(filer(entry["title"]), row))
+        words = re.findall(r"\w+", entry["paragraphs"][0]["context"].casefold())
+        ends = range(GROUP_RUN_WORDS, len(words) + 1)
+        texts.append({tuple(words[end - GROUP_RUN_WORDS : end]) for end in ends})
+    uses = Counter(run for runs in texts for run in runs)
+    place = {run: at for at, run in enumerate(run for run, count in uses.items() if count > 1)}
+    # Each contract as one long number, a bit for each run that is also elsewhere. Comparing two
+    # of these is much faster than comparing two sets.
+    bits = []
+    for runs in texts:
+        marks = bytearray(len(place) // 8 + 1)
+        for run in runs & place.keys():
+            marks[place[run] >> 3] |= 1 << (place[run] & 7)
+        bits.append(int.from_bytes(marks, "little"))
+    for row, theirs in enumerate(bits):
+        for other in range(row):
+            shorter = min(len(texts[row]), len(texts[other]))
+            if (theirs & bits[other]).bit_count() >= SAME_TEMPLATE * max(1, shorter):
+                join(row, other)
+    return [find(row) for row in range(len(entries))]
 
 
 def read(row: int, entry: Mapping[str, Any]) -> Contract:
@@ -117,6 +181,13 @@ def _copies(contract: Contract, spans: Iterable[Span]) -> Iterator[Span]:
                 yield match.span()
 
 
+def _sentences(contract: Contract, spans: Iterable[Span]) -> Iterator[Span]:
+    """The whole sentences that the spans are in."""
+    edges = [0, *sentence_starts(contract.text), len(contract.text)]
+    for start, end in spans:
+        yield edges[bisect_right(edges, start) - 1], edges[bisect_left(edges, end)]
+
+
 def _private(contract: Contract) -> list[Span]:
     return [match.span() for pattern in PRIVATE for match in pattern.finditer(contract.text)]
 
@@ -127,7 +198,7 @@ def starts(
     """The windows that can be used, by their first word.
 
     With the clause: at least one label is inside, and none crosses the edge or cuts a word.
-    Without it: no label touches the window, and no copy of a label's words does either.
+    Without it: no part of a sentence with a label is inside, nor is a copy of a label's words.
     """
     labels = contract.labels[clause]
     private = _private(contract) if private is None else private
@@ -142,7 +213,8 @@ def starts(
                 bad |= inside
     else:
         good = set(range(max(0, len(contract.words) - WINDOW_WORDS) + 1))
-        bad |= _touching(contract, labels) | _touching(contract, _copies(contract, labels))
+        bad |= _touching(contract, _sentences(contract, labels))
+        bad |= _touching(contract, _copies(contract, labels))
     return sorted(good - bad)
 
 
