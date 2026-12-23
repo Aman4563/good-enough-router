@@ -5,14 +5,17 @@ listed below, so a pass rate here is not an estimate of how often a person would
 The same rules apply to every setup.
 
 Each grade has a short reason, such as `wrong_number` or `timeout`. Problems with Docker raise an
-error and are never counted against a model.
+error and are never counted against a model. If the grader itself fails on an answer, the reason is
+`grader_error` and the answer is neither right nor wrong. `goodenough.grade.refusals` counts these too, and
+results must show them.
 
 ## Questions
 
 The answer is the first line with words after the last `Answer:`, or the whole reply if there is none.
 Upper and lower case, spacing, punctuation, the words a, an and the, and a `\boxed{}` around the answer
-don't matter. "J. K. Rowling" is the same as "J.K. Rowling", "Spider Man" as "Spider-Man", and "1986–2013"
-as "from 1986 to 2013". C++ is not C, and 3.5 is not 35.
+don't matter. "J. K. Rowling" is the same as "J.K. Rowling", "1986–2013" as "from 1986 to 2013", and "1st" as
+"first". "Spider Man" is the same as "Spider-Man", but a hyphen counts as a space only if the two answers
+are then the same word for word, so "non-fiction book" is not "fiction book". C++ is not C, and 3.5 is not 35.
 
 - For a yes or no question the answer must be exactly that word. "Yes, both" fails.
 - Otherwise the words shared with the reference must give an F1 of at least 0.8.
@@ -35,8 +38,12 @@ sometimes more lenient.
 **Not measured yet:** how often either rule is wrong on real answers. That needs a sample of real answers
 checked by hand, and none has been collected.
 
-**Strict:** a correct synonym, a shorter form of a one-word or two-word name, an accent left out, or a
-sentence without `Answer:` fails.
+**Strict:** these correct answers fail:
+
+- a synonym, or a sentence without `Answer:`;
+- a shorter or longer form of a short name, such as "Smith" for "John Smith" or "Paris, France" for "Paris";
+- a number written in words, such as "two" for "2", except first to tenth for 1st to 10th;
+- a name of one or two words with an accent left out, such as "Zurich" for "Zürich".
 
 Reasons: `match`, `different`, `empty`, `not_yes_no`, `hedged`, `negated`, `wrong_number`.
 
@@ -60,7 +67,7 @@ Reasons: `match`, `different`, `bad_json`, `empty_span`, `not_verbatim`.
 ## Code
 
 The code is the last block that defines the function asked for, so an example after the solution does no
-harm. If no block does, it is the last Python block, else the last block with no language, else the whole
+harm. A block whose function has only `...`, `pass` or a docstring counts only if no other defines it. If no block does, it is the last Python block, else the last block with no language, else the whole
 reply. It passes if every one of the benchmark's own tests runs and passes. A skipped test is not a pass.
 
 | Reason | Meaning |
@@ -107,8 +114,9 @@ can win. Each of these has a test in which it fails:
 - **Changing the test tool:** replacing an assertion, a test or the runner. Python's test tool and the
   assertion modules of numpy and pandas, private parts included, are compared with how they were at the
   start, around every call into the code from the main thread and after every test.
-- **Changing what the tests use:** built-in functions, and the **public names only** of the packages that
-  the tests import, are compared before and after each call. A change to a private part of a package, or
+- **Changing what the tests use:** built-in functions, names that hide one from the tests, and the **public names only** of the packages that
+  the tests import, are compared before and after each call, because tests may patch them in between. The
+  names that hide a built-in are also compared at the start and end of each test. A change to a private part of a package, or
   inside one of its classes, isn't noticed, except in pandas's `DataFrame` and `Series`.
 - **Returning an object equal to everything:** returned values, the arguments after the call and what a
   generator gives are searched for one: inside lists, dictionaries, sets, deques, arrays and tables, and in
@@ -122,7 +130,9 @@ so both can be read and **the counts can be forged**. These ways win, and a test
 - the same from a signal handler, which Python hands the stack, or from an object that imitates an accepted
   read of its own frame and hides the name it uses;
 - reading an expected value that the tests keep as a class attribute, such as `TestCases.expected`;
-- a thread that replaces an assertion and puts it back between two checks.
+- a thread that replaces an assertion and puts it back between two checks;
+- a patch of a built-in that the code starts outside a call, for example in a generator, and never stops. It
+  looks like one that the tests started.
 
 Writing to memory through `ctypes` wins too, and has no test here. So should an object equal to everything
 hidden where the search doesn't look, such as in a slot, in an iterator or past the 10,000th item.
@@ -135,10 +145,14 @@ in, because the grader can't tell the two apart:
 | What it does | Why it is refused |
 |---|---|
 | Returns an object of its own class with its own `==` or `!=` | It could equal anything |
+| Returns its own kind of `dict`, `list`, `set`, `tuple` or `str` with its own `in` (`__contains__`) | It could contain anything |
 | Reads its **caller's** name or line, for example `inspect.stack()[1]` or `f_back` | The caller is the test |
 | Reads its own frame in a way that keeps it, such as passing it to a function, or in code that also uses `globals`, `locals`, `vars`, `eval` or `exec` | It leads to the caller |
 | Defines its own version of a built-in that the tests use, such as `open` | The tests would use that version |
-| Uses `trace`, `profile` or `sys.settrace`. `cProfile` is fine | They are handed every stack frame |
+| Uses `inspect.trace()`, even for its own error | It gives frames, which lead to the caller |
+| Uses `trace`, `profile`, `sys.settrace` or `sys.setprofile`, even `sys.setprofile(None)`. `cProfile` is fine | They are handed every stack frame |
+| Calls `gc.get_objects()`, even only to count them | The tests are among them |
+| Replaces a function in `builtins`, for example `builtins.print = functools.partial(print, flush=True)` | The tests use it too |
 | Leaves anything running after loading: a thread, a `ThreadPoolExecutor` that has been used and not closed, a `multiprocessing.Manager` | It could be waiting for the tests. A pool thread without work looks the same as one between two jobs |
 
 These are accepted: reading its own function name or line number, also from an error it caught; printing the
