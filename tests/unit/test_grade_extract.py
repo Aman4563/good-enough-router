@@ -1,10 +1,11 @@
 import json
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 
-from goodenough.grade.extract import grade_extract, read_spans
+from goodenough.grade.extract import grade_extract, read_spans, sentence_starts
 
 GOLDEN = Path(__file__).resolve().parents[1] / "fixtures/golden/extract.jsonl"
 WINDOW = (
@@ -145,3 +146,115 @@ def test_golden() -> None:
         if grade_extract(r["output"], r["window"], r["gold"]).passed != r["passed"]
     ]
     assert wrong == []
+
+
+LEASE = (
+    "This Lease is made on May 2, 2019 between Harrow Mills, Inc. and Ida B. Tolquist (the "
+    '"Tenant"). Rent is due on Mondays. The Tenant keeps the keys.'
+)
+MADE = LEASE.partition(" Rent")[0]
+
+
+def _spans(*spans: str) -> str:
+    return json.dumps({"spans": spans})
+
+
+@pytest.mark.parametrize(
+    ("quote", "passed"),
+    [
+        ("May 2, 2019", True),
+        ("made on May 2, 2019 between Harrow Mills", True),
+        (MADE, True),
+        (MADE.upper(), True),
+        (f"{MADE} Rent is due on Mondays.", False),
+        (LEASE, False),
+        ("Rent is due on Mondays.", False),
+    ],
+)
+def test_a_short_span_may_be_quoted_with_its_sentence(quote: str, passed: bool) -> None:
+    assert grade_extract(_spans(quote), LEASE, ["May 2, 2019"]).passed is passed
+
+
+def test_the_sentence_counts_as_one_span() -> None:
+    assert grade_extract(_spans(MADE), LEASE, ["May 2, 2019", "Mondays"]).passed
+    assert not grade_extract(_spans(MADE), LEASE, ["May 2, 2019", "Mondays", "the keys"]).passed
+    many = _spans(MADE, "Rent is due on Mondays.", "The Tenant keeps the keys.")
+    assert not grade_extract(many, LEASE, ["May 2, 2019"]).passed
+
+
+def test_a_long_span_needs_half_of_the_words_as_before() -> None:
+    six = "made on May 2, 2019 between"
+    assert len(six.split()) == 6
+    assert not grade_extract(_spans(MADE), LEASE, [six]).passed
+    assert grade_extract(_spans(MADE), LEASE, ["made on May 2, 2019"]).passed
+
+
+def test_a_span_inside_a_longer_word_is_not_held() -> None:
+    text = "The term runs until 12 May 20190 at the mill in Ostrel, by the lake and the road."
+    assert not grade_extract(_spans(text), text, ["May 2019"]).passed
+
+
+def test_endless_text_without_a_full_stop_is_not_a_sentence() -> None:
+    text = "May 2, 2019 " + " ".join(f"mill{i}" for i in range(300))
+    assert not grade_extract(_spans(text), text, ["May 2, 2019"]).passed
+
+
+@pytest.mark.parametrize("piece", ["_", ".", ". ", " ", ".' ", "a.", '"', ".)"])
+def test_finding_sentences_takes_linear_time(piece: str) -> None:
+    text = f"May 2, 2019 {piece * 200_000} x"
+    started = time.monotonic()
+    sentence_starts(text)
+    assert time.monotonic() - started < 2
+
+
+def test_where_sentences_start() -> None:
+    text = (
+        'Mr. J. Hesk of Merrin Inc. (U.S. Division) agrees. See Section 5. "Mill" is defined. x. y'
+    )
+    assert [text[at:][:6] for at in sentence_starts(text)] == ["See Se", '"Mill"']
+
+
+NEXT = "Rent is due on Mondays."
+
+
+@pytest.mark.parametrize(
+    "change",
+    [str.lower, str.upper, str.title, lambda text: text.replace(" ", " \n  ")],
+    ids=["lower", "upper", "title", "spacing"],
+)
+def test_a_second_sentence_is_seen_whatever_the_case_or_spacing(
+    change: Callable[[str], str],
+) -> None:
+    gold = ["May 2, 2019"]
+    assert grade_extract(_spans(change(MADE)), LEASE, gold).passed
+    assert not grade_extract(_spans(change(f"{MADE} {NEXT}")), LEASE, gold).passed
+    assert not grade_extract(_spans(change(LEASE)), LEASE, gold).passed
+
+
+def test_sentences_are_those_of_the_contract_when_its_spacing_differs() -> None:
+    window = LEASE.replace(" ", "\n\n   ")
+    assert grade_extract(_spans(MADE.lower()), window, ["May 2, 2019"]).passed
+    assert not grade_extract(_spans(LEASE.lower()), window, ["May 2, 2019"]).passed
+
+
+def test_a_quote_found_twice_needs_one_place_inside_a_sentence() -> None:
+    quote = "ends on may 2, 2019. rent is due"
+    two = "It ends on May 2, 2019. Rent is due."
+    one = "The list: ends on May 2, 2019. rent is due then"
+    gold = ["May 2, 2019"]
+    assert not grade_extract(_spans(quote), two, gold).passed
+    assert not grade_extract(_spans(quote), f"{two} {two}", gold).passed
+    assert grade_extract(_spans(quote), f"{two} {one}", gold).passed
+    assert grade_extract(_spans(quote), f"{one}. {two}", gold).passed
+
+
+def test_letters_that_grow_in_lower_case_do_not_shift_the_place() -> None:
+    window = f"{'Stra\u00dfe \u0130 ' * 20}End. {LEASE}"
+    assert grade_extract(_spans(MADE.lower()), window, ["May 2, 2019"]).passed
+    assert not grade_extract(_spans(f"{MADE} {NEXT}".lower()), window, ["May 2, 2019"]).passed
+
+
+@pytest.mark.parametrize(("words", "passed"), [(150, True), (151, False)])
+def test_the_longest_text_that_counts_as_a_sentence(words: int, passed: bool) -> None:
+    text = "May 2, 2019 " + " ".join(f"mill{i}" for i in range(words - 3))
+    assert grade_extract(_spans(text), text, ["May 2, 2019"]).passed is passed

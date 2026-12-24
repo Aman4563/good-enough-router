@@ -2,8 +2,12 @@
 
 This page lists the licence and revision that each source stated when we read it on **2026-12-22**.
 Two points could not be confirmed: the licence of the contracts in CUAD, and which card revision each
-local model was built from. Both are marked below. No dataset or model had been downloaded at that
-point, so the last column says what this project intends to publish.
+local model was built from. Both are marked below. The last column says what this project intends to
+publish.
+
+The datasets and the original embedder were downloaded on 2026-12-23, at the revisions below.
+`data.lock.json` and `models.lock.json` hold the SHA-256 of each file. The three local models have not
+been downloaded yet.
 
 ## Datasets
 
@@ -11,8 +15,8 @@ point, so the last column says what this project intends to publish.
 |---|---|---|---|---|
 | [HotpotQA](https://huggingface.co/datasets/hotpotqa/hotpot_qa), distractor validation set | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), stated on the card and on the [project site](https://hotpotqa.github.io/) | `1908d6afbbead072334abe2965f91bd2709910ab` | 2026-12-22 | Row IDs, the questions used, and model answers, in files of their own under CC BY-SA 4.0. Not the passages |
 | [BigCodeBench](https://huggingface.co/datasets/bigcode/bigcodebench) v0.1.4 | Apache-2.0, stated on the card | `b74c0d0bf70d2c0bc459be537895cca163007f1a` | 2026-12-22 | Row IDs, the instructions used, and model answers. Not the reference solutions or tests |
-| [CUAD](https://huggingface.co/datasets/theatticusproject/cuad) v1 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), stated on the card, in the readme and on the [project site](https://www.atticusprojectai.org/cuad). The contracts' own licence is **not confirmed**, see below | `a3c393f5d103fd0c516374e4fdff676c8176dcb1` | 2026-12-22 | Counts and row IDs only, with credit to The Atticus Project. No contract text, and no model answers, because they quote it |
-| [OASST2](https://huggingface.co/datasets/OpenAssistant/oasst2), validation set | Apache-2.0, stated in the card's metadata only | `179dd21fc55192153d94adb0e0ce8f69e222bf75` | 2026-12-22 | Counts only. No text |
+| [CUAD](https://huggingface.co/datasets/theatticusproject/cuad) v1 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), stated on the card, in the readme and on the [project site](https://www.atticusprojectai.org/cuad). The contracts' own licence is **not confirmed**, see below | `a3c393f5d103fd0c516374e4fdff676c8176dcb1` | 2026-12-22 | Counts, hashes, and row IDs (a contract's position in the file, the clause type and where the window starts), with credit to The Atticus Project. No contract text, and no model answers, because they quote it |
+| [OASST2](https://huggingface.co/datasets/OpenAssistant/oasst2), validation set | Apache-2.0, stated in the card's metadata only | `179dd21fc55192153d94adb0e0ce8f69e222bf75` | 2026-12-22 | Counts, and one hash of the whole selection. No text |
 
 **Not confirmed: the licence of the contracts in CUAD.** The dataset and its labels are CC BY 4.0, but
 the contracts were written by the companies that filed them with the US Securities and Exchange
@@ -33,7 +37,8 @@ text embedder to visitors' browsers.
 | [`gemma4:e4b`](https://ollama.com/library/gemma4:e4b), from [google/gemma-4-E4B-it](https://huggingface.co/google/gemma-4-E4B-it) | Apache-2.0: card, the [licence page](https://ai.google.dev/gemma/docs/gemma_4_license) it links to, and the licence text in the download | Card `4ecc2ba63bcac23ba4a767fc87025b1450f84c9c`. Download: see below | 2026-12-22 | Its token counts, and its answers except on CUAD |
 | [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5), the text embedder | MIT, stated on the card, which links to the [licence file](https://github.com/FlagOpen/FlagEmbedding/blob/master/LICENSE) | `5c38ec7c405ec4b44b94cc5a9bb96e735b38267a` | 2026-12-22 | Vectors computed from the prompts, and our own ONNX export of the model, with its MIT notice |
 
-We will export the embedder ourselves from the original. A ready-made conversion exists at
+The original repository also holds an ONNX file at full precision. We pin that file and its tokenizer, and
+will make the smaller file that we serve from it. A ready-made conversion exists at
 [Xenova/bge-small-en-v1.5](https://huggingface.co/Xenova/bge-small-en-v1.5), but it states no licence,
 so we don't serve it.
 
