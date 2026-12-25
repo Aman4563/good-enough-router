@@ -2,6 +2,7 @@
 
 Only files under result/ are opened. For each recorded answer the program keeps whether it is there, whether it is an
 error message of the runner, and whether token counts are there. No answer, token count or grade is kept or printed.
+An empty answer is not counted apart: where no call is needed it is the right one, so that would count grades.
 """
 
 import collections
@@ -40,10 +41,6 @@ def failed(x: object) -> bool:
     return False
 
 
-def empty(x: object) -> bool:
-    return x is None or x == "" or x == [] or (isinstance(x, list) and all(empty(y) for y in x))
-
-
 def main() -> None:
     wanted = {
         "live": ids("aed2de1fd9a2cc3f510e928952e19242a088ce63", "v4", LIVE),
@@ -77,7 +74,7 @@ def main() -> None:
                     twice[(date, kind)] += 1
                 a = o.get("result")
                 rows[key][o["id"]] = (
-                    empty(a),
+                    a is None,
                     failed(a) or "traceback" in o,
                     has_number(o.get("input_token_count")) and has_number(o.get("output_token_count")),
                 )
@@ -87,7 +84,7 @@ def main() -> None:
         c = {
             "absent": len(wanted[kind] - got.keys()),
             "absent_but_asked_of_others": len(asked_here - got.keys()),
-            "empty": sum(v[0] for v in got.values()),
+            "null": sum(v[0] for v in got.values()),
             "failed": sum(v[1] for v in got.values()),
             "no_tokens": sum(not v[2] for v in got.values()),
         }
@@ -102,7 +99,7 @@ def main() -> None:
                 "| set-ups with every id", sum(c["absent"] == 0 for c in s),
                 "| every asked id", sum(c["absent_but_asked_of_others"] == 0 for c in s),
                 "| sums: absent-but-asked", sum(c["absent_but_asked_of_others"] for c in s),
-                "failed", sum(c["failed"] for c in s), "empty", sum(c["empty"] for c in s),
+                "failed", sum(c["failed"] for c in s), "null", sum(c["null"] for c in s),
                 "no tokens", sum(c["no_tokens"] for c in s),
                 "| rows for other ids", extra[(date, kind)], "twice", twice[(date, kind)], flush=True,
             )

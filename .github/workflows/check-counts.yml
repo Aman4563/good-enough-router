@@ -8,20 +8,6 @@ permissions:
   contents: read
 
 jobs:
-  traces:
-    runs-on: ubuntu-24.04-arm
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-      - run: uv run --no-project --python 3.12 --with pyarrow python checks/count_usage.py checks/trace_files.txt
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: check-usage
-          path: usage.json
-          retention-days: 14
   answers:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
