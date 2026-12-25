@@ -60,7 +60,7 @@ def day(good: Good) -> tuple[list[RunFile], dict[str, bytes], dict[str, Any]]:
         answers = [
             {"id": t, "result": "" if solved(good, m, n) else "f()", "input_token_count": 5}
             | {"output_token_count": 0 if solved(good, m, n) else 9, "latency": 1.0}
-            for n, t in enumerate(names)
+            for n, t in enumerate(names[:36])  # a gap large enough to be named, the same in every world
         ]
         lost = [{"id": t, "valid": False} for n, t in enumerate(names) if not solved(good, m, n)]
         head = {"accuracy": good[m], "correct_count": len(names) - len(lost), "total_count": len(names)}
