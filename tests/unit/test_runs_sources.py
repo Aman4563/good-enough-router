@@ -140,6 +140,61 @@ def test_a_short_break_is_tried_again(
     assert calls == 2
 
 
+def test_a_second_fetch_in_the_same_folder_is_told_to_wait(
+    archive: Archive, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Two at once would spoil each other's files, and one of them would blame the source.
+    real, cache, refused = sources.git, tmp_path / "cache", []
+
+    def meanwhile(folder: Path, *args: str, ask: bytes = b"") -> bytes:
+        if "--stdin" in args:
+            with pytest.raises(sources.Busy, match=r"cache\. Wait .* run this again") as error:
+                sources.fetch_day(archive, DAY, cache)
+            refused.append(error)
+        return real(folder, *args, ask=ask)
+
+    monkeypatch.setattr(sources, "git", meanwhile)
+    assert len(sources.fetch_day(archive, DAY, cache)) == 4
+    assert len(refused) == 1
+    # Once the first is done, or has been killed, the next one may start.
+    assert len(sources.fetch_day(archive, DAY, cache)) == 4
+
+
+def test_what_a_broken_download_left_behind_is_cleared(
+    archive: Archive, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # On a full disk git leaves up to some GB there and never looks at them again.
+    cache, real = tmp_path / "cache", sources.git
+    sources.fetch_day(archive, DAY, cache)
+    pack = cache / "objects" / "pack"
+    before = sorted(pack.iterdir())
+    (pack / "tmp_pack_x1").write_bytes(b"half a file")
+    sources.fetch_day(archive, DAY, cache)
+    assert before and sorted(pack.iterdir()) == before
+
+    def full(folder: Path, *args: str, ask: bytes = b"") -> bytes:
+        if "--stdin" in args:
+            (folder / "objects" / "pack" / "tmp_pack_x2").write_bytes(b"half a file")
+            raise ArchiveError("No space left on device")
+        return real(folder, *args, ask=ask)
+
+    monkeypatch.setattr(sources, "git", full)
+    with pytest.raises(ArchiveError, match="No space"):
+        sources.fetch_day(archive, DAY, tmp_path / "other", tries=2, pause_s=0)
+    assert not list((tmp_path / "other").rglob("tmp_*"))
+
+
+def test_a_fetch_that_was_stopped_at_its_start_goes_on(archive: Archive, tmp_path: Path) -> None:
+    cache = tmp_path / "cache"
+    cache.mkdir()
+    # Stopped right after this, the folder doesn't know yet where to ask.
+    git(cache, "init", "--quiet", "--bare")
+    assert len(sources.fetch_day(archive, DAY, cache)) == 4
+    git(cache, "config", "remote.origin.url", "https://example.com/another")
+    sources.fetch_day(archive, DAY, cache)
+    assert git(cache, "config", "remote.origin.url") == archive.repo
+
+
 def test_a_day_with_other_content_is_refused(archive: Archive, tmp_path: Path) -> None:
     changed = archive.model_copy(update={"trees": {DAY: "0" * 40}})
     with pytest.raises(SourceChanged, match=DAY):
@@ -176,28 +231,52 @@ def test_a_day_is_only_listed_once_all_of_it_is_there(
     assert sources.day_files(archive, DAY, cache) == fetched
 
 
+CONTENT = b"one line\n"
+PIN = GitHubFile(
+    repo="owner/name",
+    revision="b" * 40,
+    path="data/rows.json",
+    file="rows.json",
+    size=len(CONTENT),
+    sha256=hashlib.sha256(CONTENT).hexdigest(),
+)
+
+
 def test_a_github_file_is_asked_for_by_revision_and_checked(tmp_path: Path) -> None:
-    content = b"one line\n"
-    pin = GitHubFile(
-        repo="owner/name",
-        revision="b" * 40,
-        path="data/rows.json",
-        file="rows.json",
-        size=len(content),
-        sha256=hashlib.sha256(content).hexdigest(),
-    )
     seen: list[str] = []
 
     def answer(request: httpx.Request) -> httpx.Response:
         seen.append(str(request.url))
-        return httpx.Response(200, content=content)
+        with pytest.raises(sources.Busy, match="Wait"):
+            sources.fetch_files([PIN], tmp_path, client)
+        return httpx.Response(200, content=CONTENT)
 
     client = httpx.Client(transport=httpx.MockTransport(answer))
-    assert sources.fetch_files([pin], tmp_path, client)[0].read_bytes() == content
+    assert sources.fetch_files([PIN], tmp_path, client)[0].read_bytes() == CONTENT
     assert seen == [f"https://raw.githubusercontent.com/owner/name/{'b' * 40}/data/rows.json"]
-    (tmp_path / "rows.json").write_bytes(b"two lines")
-    with pytest.raises(SourceChanged, match=r"rows\.json"):
-        sources.checked(pin, tmp_path)
+    assert sources.fetch_files([PIN], tmp_path, client)[0].read_bytes() == CONTENT
+    assert len(seen) == 1
+
+
+def test_a_wrong_file_in_the_cache_is_named_with_what_to_do(tmp_path: Path) -> None:
+    path = tmp_path / "rows.json"
+    path.write_bytes(b"two lines")
+    with pytest.raises(SourceChanged, match=r"rows\.json: .*Delete it and fetch again\."):
+        sources.checked(PIN, tmp_path)
+    client = httpx.Client(transport=httpx.MockTransport(lambda _: pytest.fail("it asked for it")))
+    with pytest.raises(SourceChanged, match=r"rows\.json: .*Delete it and fetch again\."):
+        sources.fetch_files([PIN], tmp_path, client)
+    # It may be all that somebody has, so only they delete it.
+    assert path.read_bytes() == b"two lines"
+
+
+def test_a_source_that_sends_another_file_is_named_and_nothing_is_kept(tmp_path: Path) -> None:
+    client = httpx.Client(
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, content=b"two lines"))
+    )
+    with pytest.raises(SourceChanged, match=r"rows\.json.* Nothing of it was kept\. Fetch again"):
+        sources.fetch_files([PIN], tmp_path, client)
+    assert not list(tmp_path.glob("rows*"))
 
 
 def test_a_missing_file_names_the_command(tmp_path: Path) -> None:

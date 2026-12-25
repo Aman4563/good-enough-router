@@ -4,6 +4,7 @@ import re
 from collections.abc import Mapping
 from pathlib import Path
 
+import httpx
 import pytest
 from recorded_rows import openhands
 from source_rows import problem, write_sources
@@ -108,10 +109,48 @@ def test_count_shows_and_writes_no_mark_and_no_cost(recorded: Path) -> None:
     assert again.exit_code == 0 and "openhands: as recorded" in again.output
 
 
-def test_count_refuses_a_file_that_isnt_the_pinned_one(recorded: Path) -> None:
+def test_count_and_fetch_refuse_a_file_that_isnt_the_pinned_one(recorded: Path) -> None:
     openhands(recorded.parent / "openhands" / "instances.parquet", seed=2)
-    result = CliRunner().invoke(app, ["runs", "count", "openhands"])
-    assert result.exit_code == 1 and isinstance(result.exception, fetch.SourceChanged)
+    for command in ("count", "fetch"):
+        result = CliRunner().invoke(app, ["runs", command, "openhands"])
+        assert result.exit_code == 1 and isinstance(result.exception, SystemExit)
+        assert re.search(r"instances\.parquet: .*Delete it and fetch again", result.output)
+        assert "7391" not in result.output
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        httpx.ConnectError("[Errno 8] nodename nor servname provided, or not known"),
+        httpx.ReadTimeout(""),
+        sources.ArchiveError("git fetch: could not resolve host: github.com"),
+        OSError(28, "No space left on device"),
+    ],
+)
+def test_a_fetch_that_fails_shows_the_reason_and_what_to_do(
+    monkeypatch: pytest.MonkeyPatch, error: Exception
+) -> None:
+    def fails(*_: object) -> None:
+        raise error
+
+    monkeypatch.setattr(sources, "fetch_files", fails)
+    monkeypatch.setattr(sources, "fetch_day", fails)
+    for name in ("openhands", "bfcl"):
+        result = CliRunner().invoke(app, ["runs", "fetch", name])
+        assert result.exit_code == 1 and isinstance(result.exception, SystemExit)
+        reason, what_to_do = result.output.splitlines()
+        assert reason.startswith(f"{name}") and (str(error) or "ReadTimeout") in reason
+        assert "the connection and the free disk space" in what_to_do
+
+
+def test_a_second_fetch_gets_one_plain_line(monkeypatch: pytest.MonkeyPatch) -> None:
+    def busy(*_: object) -> None:
+        raise sources.Busy("Another fetch is at work. Wait.")
+
+    monkeypatch.setattr(sources, "fetch_files", busy)
+    result = CliRunner().invoke(app, ["runs", "fetch"])
+    assert result.exit_code == 1
+    assert result.output.splitlines() == ["Another fetch is at work. Wait."]
 
 
 def test_fetch_takes_only_the_small_files_unless_told(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -18,6 +18,10 @@ app.add_typer(runs, name="runs")
 
 UNFINISHED = 75
 """Exit code for work that stopped at its time limit. Running the command again goes on."""
+TRY_AGAIN = (
+    "Check the connection and the free disk space, then run the same command again. "
+    "It goes on where it stopped."
+)
 
 
 def _print_version(value: bool) -> None:
@@ -115,6 +119,14 @@ def _chosen(names: list[str] | None, days: list[str] | None) -> list[tuple[str, 
     ]
 
 
+def _fetch(name: str, day: str) -> int:
+    """Download one collection, or one day of the answers to tool requests. Tells how many files."""
+    if name == "bfcl":
+        return len(sources.fetch_day(sources.archive(), day, sources.CACHE / "bfcl.git"))
+    with httpx.Client(timeout=60) as client:
+        return len(sources.fetch_files(sources.files(name), sources.CACHE, client))
+
+
 @runs.command("fetch")
 def runs_fetch(names: Names = None, day: Days = None) -> None:
     """Download recorded runs at the pinned revisions and check them. A stopped download goes on.
@@ -123,13 +135,16 @@ def runs_fetch(names: Names = None, day: Days = None) -> None:
     unpacked, and 45 GB in all.
     """
     for name, one_day in _chosen(names, day):
-        if name == "bfcl":
-            found = sources.fetch_day(sources.archive(), one_day, sources.CACHE / "bfcl.git")
-            typer.echo(f"ok bfcl {one_day}: {len(found)} files")
-        else:
-            with httpx.Client(timeout=60) as client:
-                paths = sources.fetch_files(sources.files(name), sources.CACHE, client)
-            typer.echo(f"ok {name}: {len(paths)} files")
+        title = f"{name} {one_day}".strip()
+        try:
+            typer.echo(f"ok {title}: {_fetch(name, one_day)} files")
+        except (sources.Busy, fetch.SourceChanged) as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from None
+        except (httpx.HTTPError, sources.ArchiveError, OSError) as error:
+            typer.echo(f"{title}: {str(error) or type(error).__name__}", err=True)
+            typer.echo(TRY_AGAIN, err=True)
+            raise typer.Exit(1) from None
 
 
 @runs.command("count")
@@ -142,7 +157,7 @@ def runs_count(names: Names = None, day: Days = None) -> None:
         try:
             counts = count.count(name, sources.CACHE, one_day)
             state = count.record(f"bfcl/{one_day}" if one_day else name, counts, sources.LOCK)
-        except (count.CountChanged, FileNotFoundError) as error:
+        except (count.CountChanged, fetch.SourceChanged, FileNotFoundError) as error:
             typer.echo(str(error), err=True)
             raise typer.Exit(1) from None
         for line in count.summary(f"{name} {one_day}".strip(), counts):

@@ -5,12 +5,14 @@ repository of 108 GB. Of that only the wanted files of one day are asked for, an
 of them with the pinned commit.
 """
 
+import fcntl
 import json
 import os
 import re
 import subprocess
 import time
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Literal
 
@@ -73,6 +75,10 @@ class ArchiveError(RuntimeError):
     """Git could not do what it was asked."""
 
 
+class Busy(RuntimeError):
+    """Another fetch is at work in the same folder."""
+
+
 def read_lock() -> dict[str, Any]:
     lock: dict[str, Any] = json.loads(LOCK.read_text(encoding="utf-8"))
     return lock
@@ -96,12 +102,41 @@ def checked(pin: Source, folder: Path, name: str = "") -> Path:
     """The path of a downloaded file, once its content has been compared with the pin."""
     if not (folder / pin.file).is_file():
         raise FileNotFoundError(f"{pin.file} is missing. Run: goodenough runs fetch {name}".strip())
-    return download.checked(pin, folder)
+    try:
+        return download.checked(pin, folder)
+    except SourceChanged as error:
+        raise SourceChanged(f"{error}. Delete it and fetch again.") from None
+
+
+@contextmanager
+def _alone(folder: Path) -> Iterator[None]:
+    """Keep other fetches out of a folder. However this program ends, the folder is free again."""
+    folder.mkdir(parents=True, exist_ok=True)
+    with (folder / "fetch.lock").open("w") as file:
+        try:
+            fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Busy(
+                f"Another fetch is at work in {folder}. Wait until it is done, then run this again."
+            ) from None
+        yield
 
 
 def fetch_files(pins: Iterable[Source], folder: Path, client: httpx.Client) -> list[Path]:
     """Download these files, or go on with a download that stopped."""
-    return [download.fetch(pin, folder, client) for pin in pins]
+    with _alone(folder):
+        return [_fetch_file(pin, folder, client) for pin in pins]
+
+
+def _fetch_file(pin: Source, folder: Path, client: httpx.Client) -> Path:
+    if (folder / pin.file).exists():
+        return checked(pin, folder)
+    try:
+        return download.fetch(pin, folder, client)
+    except SourceChanged as error:
+        raise SourceChanged(
+            f"{error}. Nothing of it was kept. Fetch again. If the same comes, the source changed."
+        ) from None
 
 
 def git(folder: Path, *args: str, ask: bytes = b"") -> bytes:
@@ -161,11 +196,6 @@ def fetch_day(
     """Download one day's wanted files, or those of them that aren't there yet, and list them."""
     if day not in source.trees:
         raise KeyError(day)
-    if not (folder / "HEAD").exists():
-        folder.mkdir(parents=True, exist_ok=True)
-        git(folder, "init", "--quiet", "--bare")
-        url = source.repo if "://" in source.repo else f"https://github.com/{source.repo}"
-        git(folder, "remote", "add", "origin", url)
     quiet = ("--quiet", "--no-tags", "--no-write-fetch-head", "--filter=blob:none")
 
     def ask_for(*args: str, ask: bytes = b"") -> None:
@@ -174,22 +204,35 @@ def fetch_day(
                 git(folder, *args, ask=ask)
                 return
             except ArchiveError:
+                _clear(folder)
                 if attempt == tries:
                     raise
                 time.sleep(pause_s)
 
-    if _missing(folder, [source.revision]):
-        ask_for("fetch", *quiet, "--depth=1", "origin", source.revision)
-    runs = _names(source, day, folder)
-    missing = _missing(folder, [run.blob for run in runs])
-    for start in range(0, len(missing), AT_ONCE):
-        ask = "\n".join(missing[start : start + AT_ONCE]).encode()
-        # What git itself does for a file it lacks, only for many files at once.
-        noop = ("-c", "fetch.negotiationAlgorithm=noop")
-        ask_for(*noop, "fetch", *quiet, "--stdin", "origin", ask=ask)
-    if left := _missing(folder, [run.blob for run in runs]):
-        raise ArchiveError(f"{day}: {len(left)} files didn't come")
-    return runs
+    with _alone(folder):
+        # All of this every time, because the last fetch may have been stopped anywhere.
+        git(folder, "init", "--quiet", "--bare")
+        url = source.repo if "://" in source.repo else f"https://github.com/{source.repo}"
+        git(folder, "config", "--replace-all", "remote.origin.url", url)
+        _clear(folder)
+        if _missing(folder, [source.revision]):
+            ask_for("fetch", *quiet, "--depth=1", "origin", source.revision)
+        runs = _names(source, day, folder)
+        missing = _missing(folder, [run.blob for run in runs])
+        for start in range(0, len(missing), AT_ONCE):
+            ask = "\n".join(missing[start : start + AT_ONCE]).encode()
+            # What git itself does for a file it lacks, only for many files at once.
+            noop = ("-c", "fetch.negotiationAlgorithm=noop")
+            ask_for(*noop, "fetch", *quiet, "--stdin", "origin", ask=ask)
+        if left := _missing(folder, [run.blob for run in runs]):
+            raise ArchiveError(f"{day}: {len(left)} files didn't come")
+        return runs
+
+
+def _clear(folder: Path) -> None:
+    """Remove what a broken download left. Git never looks at it again, and it can be some GB."""
+    for left in (folder / "objects" / "pack").glob("tmp_*"):
+        left.unlink()
 
 
 def read(folder: Path, run: RunFile) -> bytes:
