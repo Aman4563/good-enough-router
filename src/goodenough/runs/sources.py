@@ -135,11 +135,32 @@ def _missing(folder: Path, blobs: Iterable[str]) -> list[str]:
     return [line.split()[0] for line in lines if line.endswith(" missing")]
 
 
+def _names(source: Archive, day: str, folder: Path) -> list[RunFile]:
+    """One day's wanted files by name, whether their content has been downloaded or not."""
+    tree = source.trees[day]
+    found = git(folder, "rev-parse", f"{source.revision}:{day}").decode().strip()
+    if found != tree:
+        raise SourceChanged(f"{day}: expected the folder {tree}, found {found}")
+    listing = git(folder, "ls-tree", "-r", "-z", tree).decode().split("\0")
+    entries = [entry.split("\t", 1) for entry in listing if entry]
+    return [run for about, path in entries if (run := run_file(day, path, about.split()[2]))]
+
+
+def day_files(source: Archive, day: str, folder: Path) -> list[RunFile]:
+    """One day's files if all of them have been downloaded. Never asks for any."""
+    if (folder / "HEAD").exists() and not _missing(folder, [source.revision]):
+        runs = _names(source, day, folder)
+        if not _missing(folder, [run.blob for run in runs]):
+            return runs
+    raise FileNotFoundError(f"{day} is missing. Run: goodenough runs fetch bfcl --day {day}")
+
+
 def fetch_day(
     source: Archive, day: str, folder: Path, *, tries: int = download.TRIES, pause_s: float = 5
 ) -> list[RunFile]:
     """Download one day's wanted files, or those of them that aren't there yet, and list them."""
-    tree = source.trees[day]
+    if day not in source.trees:
+        raise KeyError(day)
     if not (folder / "HEAD").exists():
         folder.mkdir(parents=True, exist_ok=True)
         git(folder, "init", "--quiet", "--bare")
@@ -159,12 +180,7 @@ def fetch_day(
 
     if _missing(folder, [source.revision]):
         ask_for("fetch", *quiet, "--depth=1", "origin", source.revision)
-    found = git(folder, "rev-parse", f"{source.revision}:{day}").decode().strip()
-    if found != tree:
-        raise SourceChanged(f"{day}: expected the folder {tree}, found {found}")
-    listing = git(folder, "ls-tree", "-r", "-z", tree).decode().split("\0")
-    entries = [entry.split("\t", 1) for entry in listing if entry]
-    runs = [run for about, path in entries if (run := run_file(day, path, about.split()[2]))]
+    runs = _names(source, day, folder)
     missing = _missing(folder, [run.blob for run in runs])
     for start in range(0, len(missing), AT_ONCE):
         ask = "\n".join(missing[start : start + AT_ONCE]).encode()

@@ -55,7 +55,8 @@ many of the new issues no set-up solved.
   missing, and 500 costs are zero, which we also count as missing. One model has almost no marks for
   writing tests, and one lacks 99 of those 433 tasks. The models ran on different versions of the agent.
   For one model the price list has a wrong output price, so its costs are shared out wrongly between
-  tasks. Nine of the 34 release dates differ from the date in the maker's own announcement.
+  tasks. By the makers' own pages 8 of the 34 release dates aren't the day from which customers could call
+  the model. Two of these are about a month off, the others up to five days.
 - **SWE-rebench.** One set-up carries the name of a model other than the one that ran. One ended in a technical
   error in 510 of 546 runs, and another in 129 of 547. Token counts don't mean the same in every agent
   program: some count cached input as part of the input and some beside it. The effort level is mostly not

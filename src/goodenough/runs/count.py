@@ -239,7 +239,7 @@ def count(name: str, folder: Path, day: str = "") -> Counts:
         return bfcl_requests(asked(folder, [name]))
     if name == "bfcl":
         repository = folder / "bfcl.git"
-        runs = sources.fetch_day(sources.archive(), day, repository)
+        runs = sources.day_files(sources.archive(), day, repository)
         return bfcl_day(runs, lambda run: sources.read(repository, run), asked(folder))
     paths = [sources.checked(pin, folder, name) for pin in sources.files(name)]
     return openhands(paths[0]) if name == "openhands" else rebench(paths)

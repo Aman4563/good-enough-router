@@ -139,10 +139,10 @@ def runs_count(names: Names = None, day: Days = None) -> None:
     Shows rows, gaps and how the tasks are split. It never shows how a model did on a task.
     """
     for name, one_day in _chosen(names, day):
-        counts = count.count(name, sources.CACHE, one_day)
         try:
+            counts = count.count(name, sources.CACHE, one_day)
             state = count.record(f"bfcl/{one_day}" if one_day else name, counts, sources.LOCK)
-        except count.CountChanged as error:
+        except (count.CountChanged, FileNotFoundError) as error:
             typer.echo(str(error), err=True)
             raise typer.Exit(1) from None
         for line in count.summary(f"{name} {one_day}".strip(), counts):

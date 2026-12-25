@@ -127,6 +127,14 @@ def test_fetch_takes_only_the_small_files_unless_told(monkeypatch: pytest.Monkey
     assert asked == ["2024-12-06"]
 
 
+def test_counting_a_day_downloads_nothing(recorded: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    # One day is up to 5 GB, so it must be asked for.
+    monkeypatch.setattr(sources, "fetch_day", lambda *_: pytest.fail("it went to fetch the day"))
+    result = CliRunner().invoke(app, ["runs", "count", "bfcl", "--day", "2024-12-06"])
+    assert result.exit_code == 1 and "runs fetch bfcl --day 2024-12-06" in result.output
+    assert "counts" not in recorded.read_text()
+
+
 @pytest.mark.parametrize("args", [["other"], ["bfcl", "--day", "2024-12-07"]])
 def test_a_name_or_day_that_isnt_there_is_refused(args: list[str]) -> None:
     result = CliRunner().invoke(app, ["runs", "fetch", *args])

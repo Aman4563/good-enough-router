@@ -151,6 +151,31 @@ def test_a_day_that_isnt_pinned_is_refused(archive: Archive, tmp_path: Path) -> 
         sources.fetch_day(archive, "2025-02-09", tmp_path / "cache")
 
 
+def test_a_day_is_only_listed_once_all_of_it_is_there(
+    archive: Archive, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cache, command = tmp_path / "cache", f"goodenough runs fetch bfcl --day {DAY}"
+    with pytest.raises(FileNotFoundError, match=command):
+        sources.day_files(archive, DAY, cache)
+    assert not cache.exists()
+
+    def breaks(folder: Path, *args: str, ask: bytes = b"") -> bytes:
+        if "--stdin" in args:
+            raise ArchiveError("the line went dead")
+        return real(folder, *args, ask=ask)
+
+    real = sources.git
+    with monkeypatch.context() as patch, pytest.raises(ArchiveError, match="dead"):
+        patch.setattr(sources, "git", breaks)
+        sources.fetch_day(archive, DAY, cache, tries=1)
+    # The names have come, the files haven't. Listing them must not go and get them.
+    with pytest.raises(FileNotFoundError, match=command):
+        sources.day_files(archive, DAY, cache)
+    fetched = sources.fetch_day(archive, DAY, cache)
+    git(tmp_path / "remote", "update-ref", "-d", "HEAD")
+    assert sources.day_files(archive, DAY, cache) == fetched
+
+
 def test_a_github_file_is_asked_for_by_revision_and_checked(tmp_path: Path) -> None:
     content = b"one line\n"
     pin = GitHubFile(
