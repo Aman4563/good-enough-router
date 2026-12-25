@@ -121,6 +121,19 @@ def test_the_same_cost_for_all_tasks_is_missing_in_looked_at_rows_too(tmp_path: 
     ]
 
 
+@pytest.mark.parametrize("name", ["resolved", "steps"])
+def test_nothing_but_an_amount_is_compared_between_tasks(tmp_path: Path, name: str) -> None:
+    # With marks as 0 and 1 the tasks with the same amount would be the solved ones.
+    rows = [
+        {"language_model": "model-a", "benchmark": "swe-bench", name: number % 2}
+        for number in range(6)
+    ]
+    path = tmp_path / "a.parquet"
+    pq.write_table(pa.Table.from_pylist(rows), path)
+    with pytest.raises(veil.Hidden, match=name):
+        veil.flat(path, name)
+
+
 def test_a_mark_isnt_an_amount(tmp_path: Path) -> None:
     # A failed task would read as zero.
     path = table(tmp_path / "a.parquet", [False] * 5, [PLANTED] * 5)
@@ -373,7 +386,8 @@ def test_traces_are_read_with_states_only(tmp_path: Path) -> None:
         "steps": "present",
         "cost_usd": "present",
         "tokens.input": "present",
-        "tokens.output": "zero",
+        # A zero, but that would tell too much: a run that wrote nothing solved nothing.
+        "tokens.output": "missing",
     }
     assert failed.failed and not first.failed
     assert unpaid.usage["cost_usd"] == "missing"

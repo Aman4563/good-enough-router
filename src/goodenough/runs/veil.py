@@ -98,6 +98,7 @@ def flat(path: Path, name: str) -> dict[tuple[str, ...], int]:
     That is an average, given to every task by whoever published it. No task cost that. With each
     stands how many tasks have the amount, which isn't shown.
     """
+    _refuse({name} - AMOUNTS)
     columns = (*SET_UP, name)
     table = pq.read_table(path, columns=list(columns))
     found: dict[tuple[str, ...], list[float]] = {}
@@ -208,15 +209,20 @@ def failures(
 
 
 def _usage(trace: str, *, whole: bool) -> dict[str, State | float | None]:
-    """The usage block of one trace: its amounts, or only their states."""
+    """The usage block of one trace: its amounts, or only whether they are there.
+
+    Zero counts as missing. Told apart it would show which runs wrote nothing and so solved nothing.
+    """
     found: dict[str, State | float | None] = {}
 
     def walk(prefix: str, block: dict[str, object]) -> None:
         for name, value in block.items():
             if isinstance(value, dict):
                 walk(f"{prefix}{name}.", value)
+            elif whole:
+                found[prefix + name] = amount(value)
             else:
-                found[prefix + name] = amount(value) if whole else state(value)
+                found[prefix + name] = "present" if amount(value) else "missing"
 
     walk("", json.loads(trace).get("usage") or {})
     return found
