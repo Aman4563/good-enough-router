@@ -9,6 +9,7 @@ import io
 import json
 import re
 import sys
+import time
 import urllib.request
 
 import pyarrow.compute as pc
@@ -21,8 +22,15 @@ fold = lambda group: int(hashlib.sha256(f"fold:{group}".encode()).hexdigest(), 1
 
 
 def get(url: str) -> bytes:
-    with urllib.request.urlopen(url, timeout=300) as answer:
-        return answer.read()
+    for wait in (5, 15, 30, 60, None):
+        try:
+            with urllib.request.urlopen(url, timeout=300) as answer:
+                return answer.read()
+        except OSError:
+            if wait is None:
+                raise
+            time.sleep(wait)
+    raise AssertionError
 
 
 def known(name: str, split: str) -> set[str]:
@@ -71,11 +79,17 @@ def the_index() -> None:
     print("set-ups and kinds where more than two tasks share an amount, single ones aside:", {" ".join(k): n for k, n in most.items() if n > 2 and k not in single})
 
     # What a gap says about the mark, on looked-at tasks only.
-    rows = pq.read_table(io.BytesIO(blob), columns=["instance_id", "resolved", "cost"], filters=pc.field("instance_id").isin([i for v in ids.values() for i in v if seen(i)])).to_pylist()
+    rows = pq.read_table(io.BytesIO(blob), columns=["benchmark", "instance_id", "resolved", "cost"], filters=pc.field("instance_id").isin([i for v in ids.values() for i in v if seen(i)])).to_pylist()
     assert all(seen(row["instance_id"]) for row in rows)
     for title, those in (("a cost of zero", [r for r in rows if r["cost"] == 0]), ("no cost", [r for r in rows if r["cost"] is None])):
         marked = [r for r in those if r["resolved"] is not None]
         print(f"looked-at runs with {title}: {len(those)}, with a mark {len(marked)}, all of them the same mark: {len({r['resolved'] for r in marked}) < 2}, that mark is 'not solved': {not any(r['resolved'] for r in marked)}")
+
+
+    for kind in sorted(ids):
+        for title, wanted in (("zero", lambda c: c == 0), ("missing", lambda c: c is None)):
+            marks = [r["resolved"] for r in rows if r["benchmark"] == kind and wanted(r["cost"]) and r["resolved"] is not None]
+            print(f"   looked-at {kind}, cost {title}: {len(marks)} with a mark" + (f", one single mark for all: {len(set(marks)) == 1}" if len(marks) > 2 else ""))
 
 
 def the_requests() -> None:
@@ -122,7 +136,7 @@ def the_projects() -> None:
                     usage = json.loads(row["trajectory"]).get("usage") or {}
                     out = (usage.get("tokens") or {}).get("output")
                     broken = row["exit_status"] in (None, "error", "init", "infrastructural/inference/not_available")
-                    kind = "technical error" if broken else "no output tokens, no technical error" if not out else "the rest"
+                    kind = "technical error" if broken else "output tokens missing" if out is None else "output tokens zero" if out == 0 else "the rest"
                     state[kind, "marks" if row["resolved"] is not None else "no marks"] += 1
                     state[kind, "solved at least once"] |= bool(row["resolved"])
     for part, found in sorted(at.items()):

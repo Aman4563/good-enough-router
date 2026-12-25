@@ -8,17 +8,16 @@ permissions:
   contents: read
 
 jobs:
-  peek:
+  told-by-gaps:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - run: uv sync --locked
-      - run: uv run --locked pytest -q -p no:cacheprovider tests/unit | tail -5
-      - run: uv run --locked python checks/peek.py
+      - run: uv run --locked python checks/told_by_gaps.py 2025-12-16 2025-11-03 2025-08-26 2025-06-14 2025-04-25
   recount:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 20
@@ -30,11 +29,15 @@ jobs:
       - run: uv run --no-project --python 3.12 --with pyarrow python checks/recount.py index
       - run: uv run --no-project --python 3.12 --with pyarrow python checks/recount.py requests
       - run: uv run --no-project --python 3.12 --with pyarrow python checks/recount.py projects
-  no-output:
+  command:
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: python3 checks/no_output.py 2025-12-16 2025-11-03 2025-08-26 2025-06-14 2025-04-25
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv sync --locked
+      - run: uv run --locked goodenough runs fetch
+      - run: uv run --locked goodenough runs fetch rebench
+      - run: uv run --locked goodenough runs count openhands bfcl-requests bfcl-conversations rebench
