@@ -26,29 +26,16 @@ jobs:
       max-parallel: 5
       matrix:
         include:
-          - name: day
+          - name: not-sold
             runs: |
-              own_day.py ARRAYS 4000 seen call 5
-              own_day.py ARRAYS 4000 drawn call 5
-              own_day.py ARRAYS 4000 edge call 5
-              own_day.py ARRAYS 4000 rough call 5
-          - name: narrow
+              own_day.py ARRAYS 4000 seen call 5 0.95 0.33
+              own_day.py ARRAYS 4000 drawn call 5 0.95 0.33
+              own_day.py ARRAYS 4000 seen call 5 0.95 0.5
+              own_day.py ARRAYS 4000 drawn call 5 0.95 0.5
+          - name: router-more
             runs: |
-              own_day.py ARRAYS 2000 seen call 4
-              own_day.py ARRAYS 2000 drawn call 4
-              own_day.py ARRAYS 2000 edge call 4
-              market.py
-          - name: both-kinds
-            runs: |
-              own_day.py ARRAYS 2000 seen all 5
-              own_day.py ARRAYS 2000 drawn all 5
-              own_day.py ARRAYS 2000 edge all 5
-          - name: router
-            runs: |
-              router_test.py ARRAYS 1500 seen whole 0 1 2 3 4
-              router_test.py ARRAYS 1500 drawn whole 0 1 2 3 4
-              router_test.py ARRAYS 1500 seen kinds 0 1 2 3 4
-              router_test.py ARRAYS 1500 drawn kinds 0 1 2 3 4
+              router_test.py ARRAYS 2000 seen kinds 2.5 3.5
+              router_test.py ARRAYS 2000 drawn kinds 2.5 3.5
     env:
       NAME: ${{ matrix.name }}
       RUNS: ${{ matrix.runs }}

@@ -1,6 +1,6 @@
 """How often could a cheap pick be shown to hold on its own day? Invented marks for the unread requests.
 
-own_day.py <arrays.npz> <worlds> <seen|drawn|edge|rough> <call|all> <margin> [sure]
+own_day.py <arrays.npz> <worlds> <seen|drawn|edge|rough> <call|all> <margin> [sure] [gone]
 
 Each unread request gets the marks of a looked-at request of its kind, partly shared within its set of tools (0.09 of the
 disagreement, as measured). No unread mark is known here.
@@ -9,6 +9,7 @@ drawn  those within 10 points of a day's leader are pulled together by the part 
 edge   one dear leader on all days, every other set-up cheap and exactly the margin behind
 rough  the same with more disagreement between two set-ups and more agreement within a set of tools
 sure   how sure the rule has to be on the evidence, one-sided: 0.95 unless given
+gone   the part of all models, drawn anew for every 25 worlds, that isn't sold any more on any day: none unless given
 """
 
 import sys
@@ -179,7 +180,7 @@ def report(mean, error, pairs, days, few, folds, true, margin):
             )
 
 
-def main(path, worlds, how, only, margin, sure=0.95):
+def main(path, worlds, how, only, margin, sure=0.95, gone=0.0):
     d = load(path, only)
     X, there, cost, whole, name = columns(d)
     W = Worlds(d, X, there, how == "drawn")
@@ -190,16 +191,18 @@ def main(path, worlds, how, only, margin, sure=0.95):
         share, there = np.r_[0.84, np.full(K - 1, 0.84 - margin)], np.c_[np.ones(len(there), bool), there]
         cost = np.tile(np.r_[10, 1 + W.rng.permutation(K - 1) * 1e-3], (len(there), 1))
         whole, name = np.ones(there.shape, bool), np.arange(K).astype(str)
-    print(f"requests: {only}, margin {100 * margin:g}, truth: {how}, evidence {sure:.0%} sure, {worlds} worlds")
+    print(f"requests: {only}, margin {100 * margin:g}, truth: {how}, evidence {sure:.0%} sure, {gone:.0%} of the models not sold, {worlds} worlds")
     print(f"  {len(d['days'])} days, {int(there.sum(1).min())} to {int(there.sum(1).max())} set-ups near the top a day, folds {F.fold_size.tolist()}")
     two = not even and only == "all"  # what the same picks do on each kind
     if two:
         call = ~np.isin(d["cat"], d["no_call"])
         on = [(W.mix * s / (W.mix * s).sum()) @ X for s in (call, ~call)]
         on = [q * (1 - W.down) + (1 - q) * W.up for q in on]
-    out, B, table = [], 25, {}
+    out, B, table, listed, model = [], 25, {}, there, np.unique(name, return_inverse=True)[1]
     for _ in range(0, worlds, B):
         Y = invented(W.rng, share, B, F, *((0.765, 0.101) if how == "edge" else (0.6, 0.25))) if even else W.draw(B)
+        if gone:
+            there = listed & (W.rng.random(model.max() + 1) >= gone)[model]
         lead, pick = choose(Y, F, there, cost, whole, margin, z)
         mean, error, pairs = judge(Y, F, lead, pick)
         has = pick >= 0
