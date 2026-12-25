@@ -28,16 +28,27 @@ jobs:
         include:
           - name: day
             runs: |
-              own_day.py ARRAYS 25 seen call 5
-              own_day.py ARRAYS 25 drawn call 5
-              own_day.py ARRAYS 25 edge call 5
-              own_day.py ARRAYS 25 rough call 5
+              own_day.py ARRAYS 4000 seen call 5
+              own_day.py ARRAYS 4000 drawn call 5
+              own_day.py ARRAYS 4000 edge call 5
+              own_day.py ARRAYS 4000 rough call 5
+          - name: narrow
+            runs: |
+              own_day.py ARRAYS 2000 seen call 4
+              own_day.py ARRAYS 2000 drawn call 4
+              own_day.py ARRAYS 2000 edge call 4
+              market.py
+          - name: both-kinds
+            runs: |
+              own_day.py ARRAYS 2000 seen all 5
+              own_day.py ARRAYS 2000 drawn all 5
+              own_day.py ARRAYS 2000 edge all 5
           - name: router
             runs: |
-              router_test.py ARRAYS 20 seen whole 0 4
-              router_test.py ARRAYS 20 drawn whole 0 4
-              router_test.py ARRAYS 20 seen kinds 0 4
-              router_test.py ARRAYS 20 drawn kinds 0 4
+              router_test.py ARRAYS 1500 seen whole 0 1 2 3 4
+              router_test.py ARRAYS 1500 drawn whole 0 1 2 3 4
+              router_test.py ARRAYS 1500 seen kinds 0 1 2 3 4
+              router_test.py ARRAYS 1500 drawn kinds 0 1 2 3 4
     env:
       NAME: ${{ matrix.name }}
       RUNS: ${{ matrix.runs }}
