@@ -1,12 +1,13 @@
 """How often could a cheap pick be shown to hold on its own day? Invented marks for the unread requests.
 
-own_day.py <arrays.npz> <worlds> <seen|drawn|edge> <call|all> <margin> [sure]
+own_day.py <arrays.npz> <worlds> <seen|drawn|edge|rough> <call|all> <margin> [sure]
 
 Each unread request gets the marks of a looked-at request of its kind, partly shared within its set of tools (0.09 of the
 disagreement, as measured). No unread mark is known here.
 seen   the true shares are those of the looked-at requests
 drawn  those within 10 points of a day's leader are pulled together by the part of their spread that is luck
 edge   one dear leader on all days, every other set-up cheap and exactly the margin behind
+rough  the same with more disagreement between two set-ups and more agreement within a set of tools
 sure   how sure the rule has to be on the evidence, one-sided: 0.95 unless given
 """
 
@@ -151,12 +152,13 @@ def cells(Y, F, share, lead, pick, sums, margin):
                     sums.setdefault((what, w), []).append([(x & some).sum() for x in (some, fine, within, behind, wrong)])
 
 
-def report(mean, error, pairs, days, few, true, margin):
+def report(mean, error, pairs, days, few, folds, true, margin):
     n = np.round(pairs * 45)
     bars = [
         ("at least 23 of 45 pairs", n >= 23),
         ("at least 12 of 45 pairs", n >= 12),
         ("at least 9 pairs on at least 3 days", (n >= 9) & (days >= 3)),
+        ("at least 9 pairs on at least 3 days and in at least 3 folds", (n >= 9) & (days >= 3) & (folds >= 3)),
         ("at least one pair", n >= 1),
     ]
     e = mean - true
@@ -182,41 +184,44 @@ def main(path, worlds, how, only, margin, sure=0.95):
     X, there, cost, whole, name = columns(d)
     W = Worlds(d, X, there, how == "drawn")
     F, share, z = W.F, W.share, norm.ppf(sure)
-    if how == "edge":  # the real comings and goings, one leader added
+    even = how in ("edge", "rough")
+    if even:  # the real comings and goings, one leader added
         K = X.shape[1] + 1
         share, there = np.r_[0.84, np.full(K - 1, 0.84 - margin)], np.c_[np.ones(len(there), bool), there]
         cost = np.tile(np.r_[10, 1 + W.rng.permutation(K - 1) * 1e-3], (len(there), 1))
         whole, name = np.ones(there.shape, bool), np.arange(K).astype(str)
     print(f"requests: {only}, margin {100 * margin:g}, truth: {how}, evidence {sure:.0%} sure, {worlds} worlds")
     print(f"  {len(d['days'])} days, {int(there.sum(1).min())} to {int(there.sum(1).max())} set-ups near the top a day, folds {F.fold_size.tolist()}")
-    two = how != "edge" and only == "all"  # what the same picks do on each kind
+    two = not even and only == "all"  # what the same picks do on each kind
     if two:
         call = ~np.isin(d["cat"], d["no_call"])
         on = [(W.mix * s / (W.mix * s).sum()) @ X for s in (call, ~call)]
         on = [q * (1 - W.down) + (1 - q) * W.up for q in on]
     out, B, table = [], 25, {}
     for _ in range(0, worlds, B):
-        Y = invented(W.rng, share, B, F, 0.765, 0.101) if how == "edge" else W.draw(B)
+        Y = invented(W.rng, share, B, F, *((0.765, 0.101) if how == "edge" else (0.6, 0.25))) if even else W.draw(B)
         lead, pick = choose(Y, F, there, cost, whole, margin, z)
         mean, error, pairs = judge(Y, F, lead, pick)
         has = pick >= 0
-        if how != "edge" and only == "call":
+        if not even and only == "call":
             cells(Y, F, share, lead, pick, table, margin)
         rows = list(zip(pick, lead, has, strict=True))
         same = np.array([(name[p[h]] == name[q[h]]).mean() if h.any() else 0 for p, q, h in rows])
         few = np.array([len(set(p[h].tolist())) for p, _, h in rows])
         below = (np.where(there, share, -1).max(1)[None, :, None] - share[lead]).mean((1, 2))
         kinds = [truly(q, F, lead, pick) for q in on] if two else [mean * 0] * 2
-        out.append(np.c_[mean, error, pairs, truly(share, F, lead, pick), same, few, below, *kinds, has.any(2).sum(1), has.mean(2)])
-    if how == "edge":
-        print(f"  leader and a cheap one disagree on {percent(Y[:, :, 0] != Y[:, :, 1])}")
+        out.append(np.c_[mean, error, pairs, truly(share, F, lead, pick), same, few, below, *kinds, has.any(2).sum(1), has.any(1).sum(1), has.mean(2)])
+    if even:
+        gap = Y[:, :, 1].astype(np.float32) - Y[:, :, 0]
+        wide = ratio(gap, np.ones_like(gap), F)[1] / np.sqrt(gap.var(1) / F.tasks)
+        print(f"  leader and a cheap one disagree on {percent(gap != 0)}; drawing whole sets of tools makes the error {wide.mean():.2f} times as large")
     o = np.concatenate(out)
-    mean, error, pairs, true, same, few, below, call, none, days = o[:, :10].T
+    mean, error, pairs, true, same, few, below, call, none, days, folds = o[:, :11].T
     some = pairs > 0
-    print(f"  pairs with a cheap pick {percent(pairs)} (nine of ten worlds {np.quantile(pairs, 0.05):.0%} to {np.quantile(pairs, 0.95):.0%}), no pick at all in {percent(~some)}; by day in % {np.round(100 * o[:, 10:].mean(0)).astype(int).tolist()}")
+    print(f"  pairs with a cheap pick {percent(pairs)} (nine of ten worlds {np.quantile(pairs, 0.05):.0%} to {np.quantile(pairs, 0.95):.0%}), no pick at all in {percent(~some)}; by day in % {np.round(100 * o[:, 11:].mean(0)).astype(int).tolist()}")
     if some.any():
         print(f"  pick and leader one model in two forms {percent(same[some])}; leader below the truly best of its day by {100 * below.mean():.2f}")
-    report(mean, error, pairs, days, few, true, margin)
+    report(mean, error, pairs, days, few, folds, true, margin)
     for (what, w), rows in table.items():
         n, fine, within, behind, wrong = np.sum(rows, 0)
         print(f"  later cells, {what}, x{w}: {n / worlds:.1f} a world; 95% interval holds the truth in {fine / n:.1%}; within {within / n:.0%}, behind {behind / n:.0%}, can't tell {1 - (within + behind) / n:.0%}, wrongly named {wrong / n:.1%}")

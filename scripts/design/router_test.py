@@ -1,11 +1,15 @@
 """What gain could a router show over the best mix of fixed choices, and how far is its stated error off?
 
-router_test.py <arrays.npz> <worlds> <seen|drawn> <clear> [clear ...]
+router_test.py <arrays.npz> <worlds> <seen|drawn> <whole|kinds> <clear> [clear ...]
+
+The set-ups to choose from are those that no other beats in both cost and success on the looked-at requests, at most six:
+whole  on all of them together
+kinds  up to three on those that need a call and up to three on those that need none
 
 Marks of the last day are invented for the unread requests as in own_day.py. For each fold a router learns from all other
 requests, except those with a set of tools that stands in the fold, what each set-up solves: a straight line through 16
 features of a request. One of them tells whether a call is needed, more or less clearly (0 not at all, 2 right in 84%, 4 in
-98%), fifteen say nothing. The opponent is the best mix of fixed choices at the router's average cost, chosen on the judged
+98%), fifteen say nothing. "drawn" takes the part that is luck out of the true shares of each kind. The opponent is the best mix of fixed choices at the router's average cost, chosen on the judged
 requests, without the kind of a request. The truth is what the five routers would solve on many new requests.
 """
 
@@ -60,28 +64,51 @@ def features(rng, kind, clear, group=None):
     return x
 
 
-def main(path, worlds, how, clears):
+def shares(d, X, there, W, drawn):
+    """True share of every set-up on requests that need a call and on those that need none, and what the looked-at ones show."""
+    known, seen, true = np.isin(d["cat"], d["no_call"]).astype(int), [], []
+    for c in (0, 1):
+        q, rows = W.mix * (known == c), known == c
+        now = (q / q.sum()) @ X
+        new = now.copy()
+        near = np.flatnonzero(there & (now > now[there].max() - 0.10))
+        if drawn and len(near) > 2:
+            x = X[rows][:, near].astype(float)
+            y = x - x.mean(1, keepdims=True)
+            sums = np.zeros((d["group"].max() + 1, len(near)))
+            np.add.at(sums, d["group"][rows], y - y.mean(0))
+            luck = (sums**2).sum() / rows.sum() ** 2 / (len(near) - 1) / x.mean(0).var(ddof=1)
+            new[near] = now[near].mean() + max(0, 1 - luck) * (now[near] - now[near].mean())
+        seen.append(now)
+        true.append(new)
+    return np.array(seen), np.array(true)
+
+
+def main(path, worlds, how, menu, clears):
     d = load(path, "all")
     X, there, cost, whole, _ = columns(d)
-    W = Worlds(d, X, there, how == "drawn")
+    W = Worlds(d, X, there, False)
     F, rng, day = W.F, W.rng, len(d["days"]) - 1
-    on = np.flatnonzero(there[day])
-    ours = on[front(cost[day, on], W.share[on], whole[day, on])]
+    seen, true_share = shares(d, X, there[day], W, how == "drawn")
+    on, known = np.flatnonzero(there[day]), np.isin(d["cat"], d["no_call"])
+    if menu == "whole":
+        ours = on[front(cost[day, on], X[:, on].mean(0), whole[day, on])]
+    else:
+        ours = np.unique(np.concatenate([on[front(cost[day, on], X[rows][:, on].mean(0), whole[day, on], 3)] for rows in (~known, known)]))
+    ours = ours[np.argsort(cost[day, ours])]
     each, K = cost[day, ours], len(ours)
     kind = np.isin(np.r_[d["cat"], d["left_cat"]][F.order], d["no_call"]).astype(int)
-    known = np.isin(d["cat"], d["no_call"]).astype(int)
+    W.up = np.clip((true_share - seen) / np.maximum(1 - seen, 1e-9), 0, 1)[kind]
+    W.down = np.clip((seen - true_share) / np.maximum(seen, 1e-9), 0, 1)[kind]
     judged = np.flatnonzero(F.part > 0)
     group = np.unique(F.group[judged], return_inverse=True)[1]
     G, n = group.max() + 1, len(judged)
-    P = []
-    for c in (0, 1):
-        q = (W.mix * (known == c) / (W.mix * (known == c)).sum()) @ X[:, ours]
-        P.append(q * (1 - W.down[ours]) + (1 - q) * W.up[ours])
-    P, part = np.array(P), np.array([(kind[judged] == 0).mean(), (kind[judged] == 1).mean()])
+    P, part = true_share[:, ours], np.array([(kind[judged] == 0).mean(), (kind[judged] == 1).mean()])
     fixed = part @ P
-    print(f"{d['days'][day]}, truth: {how}, {worlds} worlds; {K} set-ups solve {np.round(100 * fixed, 1).tolist()} at {np.round(1000 * each, 3).tolist()} dollars per 1,000")
+    print(f"{d['days'][day]}, truth: {how}, set-ups by: {menu}, {worlds} worlds; {K} set-ups solve {np.round(100 * fixed, 1).tolist()} at {np.round(1000 * each, 3).tolist()} dollars per 1,000")
     print(f"  where a call is needed {np.round(100 * P[0], 1).tolist()}, where none is needed {np.round(100 * P[1], 1).tolist()}")
-    print(f"  the best one for each kind solves {100 * (part @ P.max(1) - fixed.max()):.1f} points more than the best single one")
+    every = true_share[:, on]
+    print(f"  the best one of them for each kind solves {100 * (part @ P.max(1) - fixed.max()):.1f} points more than the best single one of them; among all {len(on)} near the top: {100 * (part @ every.max(1) - (part @ every).max()):.1f}")
     learn = [np.flatnonzero((F.part != f) & ~np.isin(F.group, F.group[F.part == f])) for f in range(1, 6)]
     judge = [np.flatnonzero(F.part == f) for f in range(1, 6)]
     place = np.full(F.tasks, -1)
@@ -133,4 +160,4 @@ def main(path, worlds, how, clears):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], int(sys.argv[2]), sys.argv[3], [float(x) for x in sys.argv[4:]])
+    main(sys.argv[1], int(sys.argv[2]), sys.argv[3], sys.argv[4], [float(x) for x in sys.argv[5:]])

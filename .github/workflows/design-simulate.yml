@@ -31,16 +31,13 @@ jobs:
               own_day.py ARRAYS 25 seen call 5
               own_day.py ARRAYS 25 drawn call 5
               own_day.py ARRAYS 25 edge call 5
-          - name: both-kinds
-            runs: |
-              own_day.py ARRAYS 25 seen all 5
-              own_day.py ARRAYS 25 drawn all 5
-              own_day.py ARRAYS 25 edge all 5
+              own_day.py ARRAYS 25 rough call 5
           - name: router
             runs: |
-              router_test.py ARRAYS 20 seen 0 2 4
-              router_test.py ARRAYS 20 drawn 0 2 4
-              market.py
+              router_test.py ARRAYS 20 seen whole 0 4
+              router_test.py ARRAYS 20 drawn whole 0 4
+              router_test.py ARRAYS 20 seen kinds 0 4
+              router_test.py ARRAYS 20 drawn kinds 0 4
     env:
       NAME: ${{ matrix.name }}
       RUNS: ${{ matrix.runs }}
