@@ -123,8 +123,10 @@ def answers(lines: Iterable[str | bytes], known: Collection[str]) -> Iterator[An
         )
 
 
-def failures(lines: Iterable[str | bytes], known: Collection[str]) -> tuple[int, set[str]]:
-    """From a file of failed requests: how many were marked, and which looked-at ones failed.
+def failures(
+    lines: Iterable[str | bytes], known: Collection[str]
+) -> tuple[int, dict[str, dict[str, Any]]]:
+    """From a file of failed requests: how many were marked, and the rows of looked-at ones.
 
     Its first line also has the share that succeeded, and its length is the number that failed.
     Neither leaves this function.
@@ -133,8 +135,8 @@ def failures(lines: Iterable[str | bytes], known: Collection[str]) -> tuple[int,
     head = json.loads(next(rows, b"{}"))
     if "id" in head or "total_count" not in head:
         raise Hidden("the first line isn't the usual one with the number of requests")
-    failed = {name for line in rows if line.strip() and (name := json.loads(line)["id"]) in known}
-    return int(head["total_count"]), failed
+    failed = [row for line in rows if line.strip() and (row := json.loads(line))["id"] in known]
+    return int(head["total_count"]), {row["id"]: row for row in failed}
 
 
 def usage(trace: str, *, known: bool) -> dict[str, State | float | None]:

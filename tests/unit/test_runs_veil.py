@@ -133,11 +133,12 @@ def test_tokens_that_arent_all_there_are_missing(tokens: object) -> None:
 
 def test_a_list_of_failures_shows_only_the_looked_at_ones() -> None:
     head = json.dumps({"accuracy": 0.7391, "correct_count": 7391, "total_count": 9})
-    lines = [head, *(json.dumps({"id": name, "valid": False}) for name in (KNOWN, *UNREAD))]
-    assert veil.failures(lines, {KNOWN}) == (9, {KNOWN})
+    rows = [{"id": name, "valid": False, "error": PLANTED} for name in (KNOWN, *UNREAD)]
+    lines = [head, *map(json.dumps, rows)]
+    assert veil.failures(lines, {KNOWN}) == (9, {KNOWN: rows[0]})
     # One more unread failure changes nothing.
-    assert veil.failures(lines[:-1], {KNOWN}) == (9, {KNOWN})
-    assert veil.failures([head], {KNOWN}) == (9, set())
+    assert veil.failures(lines[:-1], {KNOWN}) == (9, {KNOWN: rows[0]})
+    assert veil.failures([head], {KNOWN}) == (9, {})
 
 
 def test_a_list_of_failures_without_a_head_is_refused() -> None:
