@@ -11,11 +11,13 @@ from goodenough.runs.sources import RunFile
 from goodenough.runs.tasks import (
     FOLDS,
     Task,
+    alone,
     conversation,
     digest,
-    issue,
+    issues,
     looked_at,
     looked_at_ids,
+    needs_call,
     parts,
     requests,
 )
@@ -78,6 +80,12 @@ def _unique(names: Iterable[str]) -> list[str]:
     return list(dict.fromkeys(names))
 
 
+NO_ISSUES = ("gaia", "commit0")
+"""What the index has besides issues of projects: research questions and whole libraries."""
+NO_TASK = "component_scores"
+"""One row of the index. The program that made it took this heading in a report for a task."""
+
+
 def openhands(path: Path) -> Counts:
     """Rows and gaps of each model in each kind of work of the OpenHands Index."""
     table = veil.states(
@@ -86,7 +94,8 @@ def openhands(path: Path) -> Counts:
         marks=["resolved"],
         amounts=["cost"],
     )
-    rows = table.to_pylist()
+    rows = [row for row in table.to_pylist() if row["instance_id"] != NO_TASK]
+    flat = veil.flat(path, "cost")
     found: Counts = {}
     for kind in _unique(row["benchmark"] for row in rows):
         ours = [row for row in rows if row["benchmark"] == kind]
@@ -101,8 +110,11 @@ def openhands(path: Path) -> Counts:
                 "no_mark": marks["missing"],
                 "no_cost": costs["missing"],
                 "zero_cost": costs["zero"],
+                # These are among the missing ones.
+                "flat_cost": flat.get((name, kind), 0),
             }
-        tasks = [issue(name) for name in _unique(row["instance_id"] for row in ours)]
+        names = _unique(row["instance_id"] for row in ours)
+        tasks = [alone(name) for name in names] if kind in NO_ISSUES else issues(names)
         found[kind] = {"rows": len(ours), "set_ups": set_ups} | split(tasks)
     return found
 
@@ -137,7 +149,7 @@ def rebench(paths: Iterable[Path]) -> Counts:
             }
         tasks = sorted({run.task for ours in by_name.values() for run in ours})
         rows = sum(len(ours) for ours in by_name.values())
-        found[part_name] = {"rows": rows, "set_ups": set_ups} | split([issue(t) for t in tasks])
+        found[part_name] = {"rows": rows, "set_ups": set_ups} | split(issues(tasks))
     return found
 
 
@@ -147,6 +159,26 @@ KINDS = ("live", "multi_turn")
 
 def _of(kind: str, by_category: Mapping[str, Sequence[Task]]) -> dict[str, Sequence[Task]]:
     return {name: found for name, found in by_category.items() if name.startswith(kind)}
+
+
+def _needs(asked: Mapping[str, Sequence[Task]]) -> Counts:
+    """How many of the users' requests need a call and how many need none, also in each fold."""
+    folds = parts([task for part in asked.values() for task in part])
+    found: Counts = {}
+    for name, wanted in (("needs_call", True), ("needs_none", False)):
+        ours = {
+            category: [folds[task.id] for task in part if needs_call(task.id) is wanted]
+            for category, part in asked.items()
+        }
+        where = Counter(fold for part in ours.values() for fold in part)
+        found[name] = {
+            "categories": [category for category, part in ours.items() if part],
+            "tasks": where.total(),
+            "looked_at": where[None],
+            "unread": where.total() - where[None],
+            "folds": [where[fold] for fold in range(FOLDS)],
+        }
+    return found
 
 
 def bfcl_requests(asked: Mapping[str, Sequence[Task]]) -> Counts:
@@ -166,7 +198,8 @@ def bfcl_requests(asked: Mapping[str, Sequence[Task]]) -> Counts:
             }
             for name, part in ours.items()
         }
-        found[kind] = {"categories": categories} | split(everything)
+        needs = _needs(ours) if kind == "live" else {}
+        found[kind] = {"categories": categories} | needs | split(everything)
     return found
 
 
@@ -245,28 +278,35 @@ def count(name: str, folder: Path, day: str = "") -> Counts:
     return openhands(paths[0]) if name == "openhands" else rebench(paths)
 
 
+def _sizes(entry: Counts, known: int, folds: Iterable[int]) -> str:
+    unread = f"{entry['unread']} unread ({' '.join(map(str, folds))})"
+    return f" {entry['tasks']} tasks, {known} looked at, {unread}"
+
+
 def summary(name: str, counts: Counts) -> list[str]:
     """What the command shows: how many tasks are read and unread, and how many rows have a gap."""
     lines = []
     for kind, entry in counts.items():
         line = f"{name} {kind}:"
         if "tasks" in entry:
-            folds = " ".join(str(fold["tasks"]) for fold in entry["folds"])
-            known = entry["looked_at"]["tasks"]
-            line += (
-                f" {entry['tasks']} tasks, {known} looked at, {entry['unread']} unread ({folds})"
-            )
+            folds = [fold["tasks"] for fold in entry["folds"]]
+            line += _sizes(entry, entry["looked_at"]["tasks"], folds)
         if isinstance(entry.get("set_ups"), dict):
             gaps = Counter[str]()
             for set_up in entry["set_ups"].values():
-                flat = set_up | set_up.get("gaps", {})
-                gaps.update({what: n for what, n in flat.items() if isinstance(n, int)})
+                told = set_up | set_up.get("gaps", {})
+                gaps.update({what: n for what, n in told.items() if isinstance(n, int)})
             shown = [f"{n} {what}" for what, n in gaps.items() if n and what != "tasks"]
             line += f"; {len(entry['set_ups'])} set-ups, {', '.join(shown)}"
         elif "complete" in entry:
             line += f" {entry['set_ups']} set-ups, {entry['complete']} without a gap"
             line += f", {len(entry['large_gaps'])} with a large one"
         lines.append(line)
+        for need in ("needs_call", "needs_none"):
+            if part := entry.get(need):
+                lines.append(
+                    f"{name} {kind} {need}:" + _sizes(part, part["looked_at"], part["folds"])
+                )
     return lines
 
 

@@ -3,6 +3,8 @@
 import hashlib
 from typing import Any
 
+import pytest
+
 from goodenough.runs.tasks import (
     FOLDS,
     Task,
@@ -10,8 +12,10 @@ from goodenough.runs.tasks import (
     digest,
     fold_of,
     issue,
+    issues,
     looked_at,
     looked_at_ids,
+    needs_call,
     parts,
     requests,
 )
@@ -136,7 +140,20 @@ def test_an_unread_task_has_a_fold_and_a_looked_at_one_has_none() -> None:
 def test_an_issue_knows_its_project() -> None:
     assert issue("scikit-learn__scikit-learn-10297").project == "scikit-learn/scikit-learn"
     assert issue("astropy__astropy-1").group == "astropy__astropy-1"
-    assert issue("plain").project == ""
+    # Some ids say that a description of the interface comes with the issue.
+    assert issue("owner__name-662_interface").project == "owner/name"
+
+
+def test_ids_without_a_project_stop_the_program_and_are_all_named() -> None:
+    names = ["astropy__astropy-1", "plain", "owner__name-1_other", "owner__name"]
+    with pytest.raises(ValueError, match=r"of: plain, owner__name-1_other, owner__name$"):
+        issues(names)
+
+
+def test_only_requests_of_one_category_need_no_call() -> None:
+    assert not needs_call("live_irrelevance_0-0-0")
+    for name in ("live_simple_0-0-0", "live_relevance_0-0-0", "live_parallel_multiple_1-0-1"):
+        assert needs_call(name)
 
 
 def test_fold_of_is_stable() -> None:

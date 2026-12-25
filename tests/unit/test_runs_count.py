@@ -28,11 +28,50 @@ def test_the_count_is_the_same_whatever_the_marks_and_costs_are(tmp_path: Path) 
 def test_rows_and_gaps_are_counted_per_model_and_kind(tmp_path: Path) -> None:
     found = count.openhands(openhands(tmp_path / "a.parquet", 1, drop=3))
     assert list(found) == ["swe-bench", "swt-bench"]
+    none = {"repeats": 0, "no_mark": 0, "no_cost": 0, "zero_cost": 0, "flat_cost": 0}
     assert found["swe-bench"]["set_ups"] == {
-        "model-a": {"rows": 60, "repeats": 0, "no_mark": 1, "no_cost": 1, "zero_cost": 1},
-        "model-b": {"rows": 60, "repeats": 0, "no_mark": 0, "no_cost": 0, "zero_cost": 0},
+        "model-a": none | {"rows": 60, "no_mark": 1, "no_cost": 1, "zero_cost": 1},
+        "model-b": none | {"rows": 60},
     }
     assert found["swt-bench"]["set_ups"]["model-b"]["rows"] == 57
+
+
+def test_one_single_cost_for_all_tasks_is_counted_as_missing_and_named(tmp_path: Path) -> None:
+    path = openhands(tmp_path / "a.parquet", 1)
+    rows = pq.read_table(path).to_pylist()
+    for row in rows:
+        if row["language_model"] == "model-a" and row["benchmark"] == "swt-bench":
+            row["cost"] = PLANTED
+    pq.write_table(pa.Table.from_pylist(rows), path)
+    found = count.openhands(path)
+    entry = found["swt-bench"]["set_ups"]["model-a"]
+    assert (entry["no_cost"], entry["flat_cost"], entry["zero_cost"]) == (60, 60, 0)
+    assert found["swe-bench"]["set_ups"]["model-a"]["flat_cost"] == 0
+    assert "60 flat_cost" in count.summary("openhands", found)[1]
+
+
+def test_a_heading_that_the_index_took_for_a_task_is_left_out(tmp_path: Path) -> None:
+    path = openhands(tmp_path / "a.parquet", 1)
+    before = count.openhands(path)
+    rows = pq.read_table(path).to_pylist()
+    rows.insert(9, rows[9] | {"instance_id": "component_scores", "resolved": None, "cost": None})
+    pq.write_table(pa.Table.from_pylist(rows), path)
+    assert count.openhands(path) == before
+
+
+def test_only_issues_must_belong_to_a_project(tmp_path: Path) -> None:
+    path = openhands(tmp_path / "a.parquet", 1)
+    rows = pq.read_table(path).to_pylist()
+    for row in rows:
+        if row["benchmark"] == "swt-bench":
+            row |= {"benchmark": "gaia", "instance_id": row["instance_id"].replace("__", " ")}
+    pq.write_table(pa.Table.from_pylist(rows), path)
+    found = count.openhands(path)
+    assert "projects" not in found["gaia"] and found["gaia"]["tasks"] == 60
+    rows[0]["instance_id"] = "a library"
+    pq.write_table(pa.Table.from_pylist(rows), path)
+    with pytest.raises(ValueError, match="a library"):
+        count.openhands(path)
 
 
 def test_a_row_that_comes_twice_is_counted(tmp_path: Path) -> None:
@@ -89,8 +128,20 @@ def test_the_recorded_lists_follow_the_rule(entry: dict[str, Any]) -> None:
     assert entry["looked_at"]["sha256"] == digest([*known, *repeats])
     assert entry["unread"] == entry["tasks"] - entry["looked_at"]["tasks"]
     assert entry["unread"] == sum(fold["tasks"] for fold in entry["folds"])
-    for numbers in entry.get("projects", {}).values():
-        assert len(numbers) == FOLDS
+    if "projects" in entry:
+        # Every unread issue belongs to a project.
+        for number, fold in enumerate(entry["folds"]):
+            assert fold["tasks"] == sum(each[number] for each in entry["projects"].values())
+    if "needs_call" in entry:
+        call, none = entry["needs_call"], entry["needs_none"]
+        for what in ("tasks", "unread"):
+            assert call[what] + none[what] == entry[what]
+        assert call["looked_at"] + none["looked_at"] == entry["looked_at"]["tasks"]
+        assert sorted(call["categories"] + none["categories"]) == sorted(entry["categories"])
+        for kind in (call, none):
+            assert sum(kind["folds"]) == kind["unread"]
+        for number, fold in enumerate(entry["folds"]):
+            assert fold["tasks"] == call["folds"][number] + none["folds"][number]
 
 
 def test_every_pinned_collection_has_been_counted() -> None:
@@ -99,6 +150,9 @@ def test_every_pinned_collection_has_been_counted() -> None:
     assert set(lock["counts"]["bfcl"]) == set(lock["sources"]["bfcl"]["trees"])
     kinds = {(name, kind) for name in sources.FILES for kind in lock["counts"][name]}
     assert len(splits()) == len(kinds) == 9
+    assert "needs_call" in lock["counts"]["bfcl-requests"]["live"]
+    recorded = [entry.values[0] for entry in splits()]
+    assert sum("projects" in entry for entry in recorded) == 5
 
 
 def test_a_count_with_a_cost_in_it_is_neither_kept_nor_shown(tmp_path: Path) -> None:
@@ -304,3 +358,41 @@ def test_requests_are_split_per_kind_and_category() -> None:
             "unread": 12 - sum(map(looked_at, LIVE)),
         }
     }
+
+
+def test_requests_that_need_a_call_and_those_that_need_none_are_counted_apart() -> None:
+    names = {
+        "live_simple": LIVE,
+        "live_irrelevance": [f"live_irrelevance_{n}-0-0" for n in range(30)],
+        "live_multiple": [f"live_multiple_{n}-0-0" for n in range(20)],
+    }
+    by_category = {
+        category: tasks.requests(
+            [{"id": name, "question": name, "function": [{"name": name}]} for name in theirs]
+        )
+        for category, theirs in names.items()
+    }
+    counts = count.bfcl_requests(by_category)
+    found = counts["live"]
+    folds = tasks.parts([task for part in by_category.values() for task in part])
+    for kind, categories in (
+        ("needs_call", ["live_simple", "live_multiple"]),
+        ("needs_none", ["live_irrelevance"]),
+    ):
+        ours = [folds[name] for category in categories for name in names[category]]
+        assert found[kind] == {
+            "categories": categories,
+            "tasks": len(ours),
+            "looked_at": ours.count(None),
+            "unread": len(ours) - ours.count(None),
+            "folds": [ours.count(fold) for fold in range(FOLDS)],
+        }
+    assert found["needs_none"]["tasks"] == 30
+    assert "needs_call" not in count.bfcl_requests(asked())["multi_turn"]
+    lines = count.summary("bfcl-requests", counts)
+    assert [line.split(":")[0] for line in lines] == [
+        "bfcl-requests live",
+        "bfcl-requests live needs_call",
+        "bfcl-requests live needs_none",
+    ]
+    assert lines[2].startswith("bfcl-requests live needs_none: 30 tasks, ")

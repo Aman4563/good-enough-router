@@ -10,6 +10,8 @@ from typing import Any
 FOLDS = 5
 LOOKED_AT = 5
 """One task in this many has been looked at."""
+ISSUE = re.compile(r"(.+?)__(.+)-\d+(?:_interface)?")
+"""An issue is called owner__project-number, some with a word that its interface is described."""
 
 
 @dataclass(frozen=True)
@@ -48,12 +50,30 @@ def _text(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
+def alone(name: str, project: str = "") -> Task:
+    """A task that is known by its id and has nothing to do with the others."""
+    return Task(id=name, request=name, group=name, project=project)
+
+
+def issues(names: Iterable[str]) -> list[Task]:
+    """Issues with their projects. An id that doesn't name a project stops the program."""
+    found = {name: ISSUE.fullmatch(name) for name in names}
+    if odd := [name for name, match in found.items() if not match]:
+        raise ValueError(f"nobody can tell the project of: {', '.join(odd)}")
+    return [alone(name, f"{match[1]}/{match[2]}") for name, match in found.items() if match]
+
+
 def issue(name: str) -> Task:
-    """A task that is known by its id alone, such as an issue called owner__project-number."""
-    match = re.fullmatch(r"(.+?)__(.+)-\d+", name)
-    return Task(
-        id=name, request=name, group=name, project=f"{match[1]}/{match[2]}" if match else ""
-    )
+    return issues([name])[0]
+
+
+def needs_call(name: str) -> bool:
+    """Whether a user's request with this id needs a tool to be called.
+
+    The leaderboard has one category of requests that none of the tools fits. There every call is
+    marked wrong, elsewhere a missing one is. So the two are different kinds of work.
+    """
+    return not name.startswith("live_irrelevance_")
 
 
 def requests(rows: Sequence[Mapping[str, Any]]) -> list[Task]:
