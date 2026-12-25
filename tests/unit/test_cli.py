@@ -5,8 +5,9 @@ from collections.abc import Mapping
 from pathlib import Path
 
 import httpx
+import pyarrow.parquet as pq
 import pytest
-from recorded_rows import openhands
+from recorded_rows import UNREAD, openhands
 from source_rows import problem, write_sources
 from typer.testing import CliRunner
 
@@ -107,6 +108,17 @@ def test_count_shows_and_writes_no_mark_and_no_cost(recorded: Path) -> None:
         assert not re.search("solved|passed|true|mean|%", text)
     again = CliRunner().invoke(app, ["runs", "count", "openhands"])
     assert again.exit_code == 0 and "openhands: as recorded" in again.output
+
+
+def test_count_names_no_task_without_a_cost(recorded: Path) -> None:
+    # In some kinds of work no run without a cost had solved its task, so a name would tell a mark.
+    path = sources.CACHE / "openhands" / "instances.parquet"
+    costs = pq.read_table(path, columns=["instance_id", "cost"]).to_pylist()
+    assert {row["instance_id"] for row in costs if not row["cost"]} & set(UNREAD)
+    result = CliRunner().invoke(app, ["runs", "count", "openhands"])
+    assert result.exit_code == 0 and " no_cost" in result.output
+    assert "__proj" not in result.output
+    assert not set(re.findall(r"org\d__proj\d-\d+", recorded.read_text())) & set(UNREAD)
 
 
 def test_count_and_fetch_refuse_a_file_that_isnt_the_pinned_one(recorded: Path) -> None:
