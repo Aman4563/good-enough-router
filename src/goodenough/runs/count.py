@@ -195,15 +195,15 @@ def bfcl_day(
             gap = gaps.setdefault((kind, name), Counter())
             wanted = {task.id for task in part}
             rows = list(veil.answers(read(result).splitlines(), known=())) if result else []
-            answered = {row.task for row in rows if row.answer != "missing"}
+            answered = {row.task for row in rows}
             marked = veil.failures(read(score).splitlines(), known=())[0] if score else 0
             gap["files"] += (result is not None) + (score is not None)
             gap["no_answer"] += len(wanted - answered)
             gap["not_asked"] += len(answered - wanted)
-            gap["repeats"] += len(rows) - len({row.task for row in rows})
+            gap["repeats"] += len(rows) - len(answered)
             gap["failed"] += sum(row.answer == "error" for row in rows)
             gap["no_tokens"] += sum(map(_no_tokens, rows))
-            gap["no_mark"] += max(0, len({row.task for row in rows}) - marked)
+            gap["no_mark"] += max(0, len(answered) - marked)
     found: Counts = {}
     for kind in KINDS:
         ours = {name: gap for (its, name), gap in gaps.items() if its == kind and gap.pop("files")}

@@ -104,9 +104,10 @@ def test_every_pinned_collection_has_been_counted() -> None:
 def test_a_count_with_a_cost_in_it_is_neither_kept_nor_shown(tmp_path: Path) -> None:
     lock = tmp_path / "runs.lock.json"
     lock.write_text("{}")
-    with pytest.raises(Hidden) as error:
-        count.record("openhands", {"swe-bench": {"mean_cost": PLANTED}}, lock)
-    assert str(PLANTED) not in str(error.value)
+    for told in ({"mean_cost": PLANTED}, {"rows": PLANTED}, {"solved": 7391}):
+        with pytest.raises(Hidden) as error:
+            count.record("openhands", {"swe-bench": told}, lock)
+        assert "7391" not in str(error.value)
     assert lock.read_text() == "{}"
 
 
@@ -125,12 +126,12 @@ def test_a_count_is_written_once_and_then_compared(tmp_path: Path) -> None:
 def test_a_day_of_an_archive_is_recorded_on_its_own(tmp_path: Path) -> None:
     lock = tmp_path / "runs.lock.json"
     lock.write_text("{}")
-    count.record("bfcl/days/2025-01-18", {"files": 3}, lock)
-    count.record("bfcl/days/2024-12-06", {"files": 2}, lock)
-    count.record("bfcl/requests", {"files": 1}, lock)
+    count.record("bfcl/days/2025-01-18", {"rows": 3}, lock)
+    count.record("bfcl/days/2024-12-06", {"rows": 2}, lock)
+    count.record("bfcl/requests", {"rows": 1}, lock)
     assert json.loads(lock.read_text())["counts"]["bfcl"] == {
-        "days": {"2024-12-06": {"files": 2}, "2025-01-18": {"files": 3}},
-        "requests": {"files": 1},
+        "days": {"2024-12-06": {"rows": 2}, "2025-01-18": {"rows": 3}},
+        "requests": {"rows": 1},
     }
 
 

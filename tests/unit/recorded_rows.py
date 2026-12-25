@@ -1,6 +1,8 @@
 """Invented runs with a cost and token counts that occur nowhere else, so that a leak shows."""
 
+import json
 import random
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +15,14 @@ PLANTED = 7391.25
 MODELS = ("model-a", "model-b")
 IDS = [f"org{n % 3}__proj{n % 3}-{n}" for n in range(60)]
 UNREAD = [name for name in IDS if not looked_at(name)]
+
+
+def listed(folder: Path, known: Iterable[str], repeats: Mapping[str, str] | None = None) -> Path:
+    """A lock file that lists these invented tasks as looked at, and no others."""
+    seen = {"ids": list(known), "repeats": dict(repeats or {})}
+    path = folder / "runs.lock.json"
+    path.write_text(json.dumps({"counts": {"invented": {"live": {"looked_at": seen}}}}))
+    return path
 
 
 def openhands(path: Path, seed: int, drop: int = 0) -> Path:
