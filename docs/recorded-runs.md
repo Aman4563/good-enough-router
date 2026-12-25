@@ -65,7 +65,7 @@ many of the new issues no set-up solved.
   2025 and all of them by November. Until 29 December 2024 the failed requests of users are listed by their
   position and not by their id, and our reader refuses those lists. For 884 requests no tool fits, and
   there a technical error counts as right. Two makers' token counts leave out a part that is paid for:
-  one the thinking, one the cached input of conversations.
+  one the thinking, one the cached input of conversations. The 2,251 requests share 818 lists of tools.
 
 ## What we leave out
 
