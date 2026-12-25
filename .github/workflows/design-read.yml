@@ -1,0 +1,94 @@
+name: Read looked-at requests
+
+on:
+  push:
+    branches: ["runs/plan-review"]
+    paths:
+      - ".github/workflows/design-read.yml"
+      - "scripts/design/read_requests.py"
+      - "scripts/design/prices.py"
+      - "scripts/design/arrays.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  day:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        day:
+          - "2024-12-29"
+          - "2025-01-18"
+          - "2025-02-27"
+          - "2025-03-22"
+          - "2025-04-25"
+          - "2025-06-14"
+          - "2025-08-26"
+          - "2025-11-03"
+          - "2025-12-16"
+    env:
+      DAY: ${{ matrix.day }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: kept
+        with:
+          path: out
+          key: looked-at-${{ matrix.day }}-${{ hashFiles('scripts/design/read_requests.py') }}
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.kept.outputs.cache-hit != 'true'
+        with:
+          version: "0.13.9"
+      - if: steps.kept.outputs.cache-hit != 'true'
+        run: |
+          uv sync --locked
+          uv run goodenough runs fetch bfcl-requests
+          uv run python scripts/design/read_requests.py "$DAY" out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: looked-at-${{ matrix.day }}
+          path: out
+          retention-days: 14
+          if-no-files-found: error
+
+  arrays:
+    needs: day
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: looked-at-*
+          path: days
+          merge-multiple: true
+      - run: |
+          uv sync --locked
+          uv run goodenough runs fetch bfcl-requests
+          mkdir -p arrays
+          uv run --with numpy==2.5.5 python scripts/design/arrays.py days arrays/arrays.npz
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: arrays
+          key: arrays-${{ hashFiles('scripts/design/read_requests.py', 'scripts/design/prices.py', 'scripts/design/arrays.py') }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arrays
+          path: arrays
+          retention-days: 14
+          if-no-files-found: error
