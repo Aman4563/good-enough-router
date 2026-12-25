@@ -241,9 +241,10 @@ def test_answers_give_token_counts_of_looked_at_tasks_only() -> None:
 
 
 @pytest.mark.parametrize("result", ["f()", [], "", [[], []], "I can't do that.", None])
-@pytest.mark.parametrize("tokens", [3, 0, [[0], [0, 0]]])
+@pytest.mark.parametrize("tokens", [3, 0, [[0], [0, 0]], None, [[5], [None]], []])
 def test_an_empty_answer_looks_like_any_other(result: object, tokens: object) -> None:
-    # Where no call is needed, an empty answer is a correct one: this would tell the mark.
+    # Where no call is needed, an empty answer is a correct one: this would tell the mark. One
+    # maker's answers have no output count at all if the model says nothing.
     (run,) = veil.answers([answer(UNREAD[0], result=result, output_token_count=tokens)], ())
     (usual,) = veil.answers([answer(UNREAD[0])], ())
     assert run == usual

@@ -68,10 +68,12 @@ def day(good: Good) -> tuple[list[RunFile], dict[str, bytes], dict[str, Any]]:
     names = [f"live_irrelevance_{n}-0-0" for n in range(len(IDS))]
     runs, content = [], {}
     for m in SET_UPS:
-        # Where no call fits, an empty answer is the right one, and it has no output tokens.
+        # Where no call fits, an empty answer is the right one. It has no output tokens, and some
+        # programs write null for that.
         answers = [
             {"id": t, "result": "" if solved(good, m, n) else "f()", "input_token_count": 5}
-            | {"output_token_count": 0 if solved(good, m, n) else 9, "latency": 1.0}
+            | {"output_token_count": 9 if not solved(good, m, n) else 0 if n % 2 else None}
+            | {"latency": 1.0}
             # A gap large enough to be named, the same in every world.
             for n, t in enumerate(names[:36])
         ]

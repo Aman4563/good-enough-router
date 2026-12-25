@@ -165,8 +165,10 @@ class Answer:
 def answers(lines: Iterable[str | bytes], known: Collection[str]) -> Iterator[Answer]:
     """The rows of a file with answers to tool requests, one JSON object a line.
 
-    An empty answer is called present like any other, and so are its zero output tokens. Where no
-    call is needed it is the correct one, so counting empty answers would count marks.
+    An empty answer is called present like any other. Where no call is needed it is the correct one,
+    so counting empty answers would count marks. The same goes for its output tokens, so whether
+    they were counted is told by the input tokens alone. One maker's handler writes null when the
+    model says nothing: a missing output count told that no tool was called.
     """
     known = _open(known)
     for line in lines:
@@ -176,8 +178,7 @@ def answers(lines: Iterable[str | bytes], known: Collection[str]) -> Iterator[An
         failed = "traceback" in row or str(row.get("result")).startswith("Error during inference")
         amounts = {ours: row.get(theirs) for ours, theirs in TOKENS.items()}
         found = {ours: state(value) for ours, value in amounts.items()}
-        if found["tokens_out"] == "zero":
-            found["tokens_out"] = "present"
+        found["tokens_out"] = found["tokens_in"]
         yield Answer(
             task=row["id"],
             answer="error" if failed else "present",

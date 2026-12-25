@@ -205,8 +205,7 @@ def bfcl_requests(asked: Mapping[str, Sequence[Task]]) -> Counts:
 
 def _no_tokens(row: veil.Answer) -> bool:
     """Whether its tokens weren't written down. A failed call has none, which is counted apart."""
-    told = row.states["tokens_in"] == "present" and row.states["tokens_out"] != "missing"
-    return row.answer != "error" and not told
+    return row.answer != "error" and row.states["tokens_in"] != "present"
 
 
 def bfcl_day(
