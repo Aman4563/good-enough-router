@@ -305,16 +305,6 @@ def trace(cost: float | None, tokens: dict[str, int | None]) -> str:
     return json.dumps({"usage": usage, "evaluation": {"resolved": True, "status": "solved"}})
 
 
-def test_a_shape_has_names_and_no_values() -> None:
-    value = {"b": [1, PLANTED], "a": {"resolved": True, "when": "2026-07-01", "none": None}}
-    assert veil.shape(value) == {
-        "a.none: null",
-        "a.resolved: truth",
-        "a.when: text",
-        "b[]: number",
-    }
-
-
 FINE = {"rows": 12, "sha256": "0" * 64, "model": "qwen2.5-7b", "effort": None}
 SET_UP = {"rows": 3, "gaps": {"cost_usd": 1, "tokens.input": 2}}
 
@@ -341,13 +331,25 @@ SET_UP = {"rows": 3, "gaps": {"cost_usd": 1, "tokens.input": 2}}
         {"projects": {"a/b": {"solved": 37}}},
         {"looked_at": {"ids": [UNREAD[0]]}},
         {"looked_at": {"repeats": {UNREAD[0]: UNREAD[1]}}},
+        {"81% solved": 12},
+        {"set_ups": {"81% solved": SET_UP}},
+        {"large_gaps": {"81% solved": {"failed": 1}}},
+        {"projects": {"81% solved": [1]}},
+        {"categories": {"81% solved": {"tasks": 1}}},
+        {"looked_at": {"repeats": {"81% solved": KNOWN}}},
     ],
 )
 def test_nothing_but_whole_numbers_under_listed_names_may_be_shown(bad: dict[str, object]) -> None:
     with pytest.raises(veil.Hidden) as error:
         veil.only_counts({"swe-bench": FINE | bad}, "openhands")
-    assert "openhands/swe-bench/" in str(error.value)
+    assert "openhands/swe-bench" in str(error.value)
     assert not any(value in str(error.value) for value in ("37", "81", "0.25", "12"))
+
+
+def test_a_result_cant_be_the_name_of_a_kind_of_work() -> None:
+    with pytest.raises(veil.Hidden, match=r"^openhands: ") as error:
+        veil.only_counts({"81% solved": FINE}, "openhands")
+    assert "81" not in str(error.value)
 
 
 def test_counts_names_and_sums_pass() -> None:

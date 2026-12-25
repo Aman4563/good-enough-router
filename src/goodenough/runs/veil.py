@@ -259,20 +259,6 @@ def traces(path: Path, keep: Sequence[str], known: Collection[str]) -> Iterator[
                 )
 
 
-def shape(value: object, path: str = "") -> set[str]:
-    """The names inside a JSON value and the kind of thing each holds, without any value."""
-    if isinstance(value, dict):
-        return {
-            line
-            for name, part in value.items()
-            for line in shape(part, f"{path}.{name}" if path else str(name))
-        }
-    if isinstance(value, list):
-        return {line for part in value for line in shape(part, f"{path}[]")}
-    kinds = {bool: "truth", int: "number", float: "number", str: "text", type(None): "null"}
-    return {f"{path}: {kinds[type(value)]}"}
-
-
 COUNTED = frozenset(
     {"rows", "tasks", "looked_at", "unread", "folds", "project", "repeats", "set_ups", "complete"}
     | {"no_mark", "no_cost", "zero_cost", "flat_cost", "no_answer", "not_asked", "no_tokens"}
@@ -302,17 +288,24 @@ def only_counts[T: Mapping[str, Any]](counts: T, where: str = "") -> T:
     """Give back what was counted for each kind of work, or refuse it.
 
     Only whole numbers get through, and only under the names listed above. So neither a number of
-    solved tasks can be shown nor a share or a price.
+    solved tasks can be shown nor a share or a price. A name taken from the source has to look like
+    one.
     """
     for kind, entry in counts.items():
-        _check(entry, "kind" if isinstance(entry, dict) else kind, f"{where}/{kind}")
+        _check(entry, "kind" if isinstance(entry, dict) else kind, _named(where, kind))
     return counts
+
+
+def _named(where: str, name: str) -> str:
+    if not NAME(name):
+        raise Hidden(f"{where}: an entry here has a name that doesn't look like one")
+    return f"{where}/{name}"
 
 
 def _check(value: object, name: str, where: str) -> None:
     if isinstance(value, dict) and (name in GROUPS or name in BY_NAME):
         for key, part in value.items():
-            _check(part, BY_NAME.get(name) or key, f"{where}/{key}")
+            _check(part, BY_NAME.get(name) or key, _named(where, key))
         return
     if isinstance(value, list):
         for part in value:
