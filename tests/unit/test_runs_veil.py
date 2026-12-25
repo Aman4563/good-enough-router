@@ -143,6 +143,15 @@ def test_a_mark_isnt_an_amount(tmp_path: Path) -> None:
         veil.state(False)
 
 
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(0, "zero"), ([0, [0.0]], "zero"), (0.0004, "present"), ([0, 0.0004], "present")],
+)
+def test_only_a_true_zero_is_called_zero(value: object, expected: str) -> None:
+    # A limit such as a cent would tell the cheap ones from the others.
+    assert veil.state(value) == expected
+
+
 @pytest.mark.usefixtures("lists")
 def test_whole_rows_only_of_looked_at_tasks(tmp_path: Path) -> None:
     path = table(tmp_path / "a.parquet", [True, True, False, False, True], [1.5] + [PLANTED] * 4)
