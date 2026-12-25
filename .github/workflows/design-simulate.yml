@@ -9,6 +9,7 @@ on:
       - "scripts/design/own_day.py"
       - "scripts/design/router_test.py"
       - "scripts/design/market.py"
+      - "scripts/design/redraw.py"
 
 permissions:
   contents: read
@@ -26,16 +27,12 @@ jobs:
       max-parallel: 5
       matrix:
         include:
-          - name: not-sold
+          - name: redraw
             runs: |
-              own_day.py ARRAYS 4000 seen call 5 0.95 0.33
-              own_day.py ARRAYS 4000 drawn call 5 0.95 0.33
-              own_day.py ARRAYS 4000 seen call 5 0.95 0.5
-              own_day.py ARRAYS 4000 drawn call 5 0.95 0.5
-          - name: router-more
-            runs: |
-              router_test.py ARRAYS 2000 seen kinds 2.5 3.5
-              router_test.py ARRAYS 2000 drawn kinds 2.5 3.5
+              redraw.py ARRAYS 4000 seen 5
+              redraw.py ARRAYS 4000 drawn 5
+              redraw.py ARRAYS 4000 edge 5
+              redraw.py ARRAYS 4000 rough 5
     env:
       NAME: ${{ matrix.name }}
       RUNS: ${{ matrix.runs }}
