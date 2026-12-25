@@ -294,8 +294,10 @@ def summary(name: str, counts: Counts) -> list[str]:
         if isinstance(entry.get("set_ups"), dict):
             gaps = Counter[str]()
             for set_up in entry["set_ups"].values():
-                told = set_up | set_up.get("gaps", {})
-                gaps.update({what: n for what, n in told.items() if isinstance(n, int)})
+                told = {f"without {what}": n for what, n in set_up.get("gaps", {}).items()}
+                gaps.update({what: n for what, n in (set_up | told).items() if type(n) is int})
+            # Failed runs would sound like unsolved tasks.
+            gaps["technical errors"] = gaps.pop("failed", 0)
             shown = [f"{n} {what}" for what, n in gaps.items() if n and what != "tasks"]
             line += f"; {len(entry['set_ups'])} set-ups, {', '.join(shown)}"
         elif "complete" in entry:

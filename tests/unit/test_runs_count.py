@@ -246,6 +246,14 @@ def test_traces_are_counted_without_marks_or_amounts(tmp_path: Path) -> None:
     assert found[0]["python"]["tasks"] == 20
 
 
+def test_a_summary_cant_be_misread_as_a_result(tmp_path: Path) -> None:
+    # "1 failed" would read like an unsolved task, "1 cost_usd" like a price.
+    found = count.rebench([rebench(tmp_path / "python" / "0.parquet", 1)])
+    (line,) = count.summary("rebench", found)
+    assert ", 1 without cost_usd, 40 without tokens.cached_input, " in line
+    assert line.endswith(", 1 technical errors")
+
+
 def test_parts_of_a_collection_are_counted_apart(tmp_path: Path) -> None:
     paths = [
         rebench(tmp_path / "python" / "0.parquet", 1),
