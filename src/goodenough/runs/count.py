@@ -282,7 +282,7 @@ def _difference(old: Any, new: Any, where: str) -> str:
 def record(name: str, counts: Counts, lock: Path) -> str:
     """Write a count into the lock file, or compare it with the one that is there.
 
-    `name` is a path such as bfcl/days/2025-01-18. Anything that could be a share of solved tasks or
+    `name` is a path such as bfcl/2025-01-18. Anything that could be a share of solved tasks or
     a sum of money is refused before it reaches the file.
     """
     veil.only_counts(counts, name)
