@@ -25,10 +25,12 @@ def rows(blob: bytes) -> list[dict]:
     return [json.loads(line) for line in blob.split(b"\n") if line.strip()]
 
 
-def numbers(value: object) -> list[float]:
+def tokens(value: object) -> float | None:
+    """The sum of a number or of nested lists of them; None if the list is empty or any part is missing."""
     if isinstance(value, list):
-        return [n for inner in value for n in numbers(inner)]
-    return [value] if isinstance(value, (int, float)) and not isinstance(value, bool) else []
+        parts = [tokens(inner) for inner in value]
+        return None if not parts or None in parts else sum(parts)
+    return value if isinstance(value, (int, float)) and not isinstance(value, bool) and value == value else None
 
 
 def git(*args: str) -> None:
@@ -44,6 +46,7 @@ git("-c", "advice.detachedHead=false", "checkout", "--quiet", PIN)
 top = pathlib.Path("archive") / DAY / "result"
 lock = json.loads(pathlib.Path("runs.lock.json").read_text())["counts"]["bfcl"][DAY]
 
+asked: Counter = Counter()
 for kind, parts in PARTS.items():
     commit, version = QUESTIONS[kind]
     gaps: dict[str, Counter] = defaultdict(Counter)
@@ -51,6 +54,7 @@ for kind, parts in PARTS.items():
     for part in parts:
         with urllib.request.urlopen(RAW.format(commit, version, f"{kind}_{part}"), timeout=120) as answer:
             wanted = {row["id"] for row in rows(answer.read())}
+        asked[kind] += len(wanted)
         for name in folders:
             files = [p for v in ("v3", "v4") for p in (top / name).rglob(f"BFCL_{v}_{kind}_{part}_result.json")]
             assert len(files) < 2, files
@@ -62,10 +66,16 @@ for kind, parts in PARTS.items():
             gap["not_asked"] += len(ids - wanted)
             gap["repeats"] += len(got) - len(ids)
             for row in got:
-                gap["failed"] += "traceback" in row or str(row.get("result")).startswith("Error during inference")
-                into, out = numbers(row.get("input_token_count")), numbers(row.get("output_token_count"))
-                gap["no_tokens"] += not sum(into) or not out
+                failed = "traceback" in row or str(row.get("result")).startswith("Error during inference")
+                gap["failed"] += failed
+                # A failed call is counted once, above. Output tokens of zero aren't named: an empty answer has them.
+                into, out = tokens(row.get("input_token_count")), tokens(row.get("output_token_count"))
+                gap["no_tokens"] += not failed and (not into or out is None)
     ours = {name: gap for name, gap in gaps.items() if gap.pop("files")}
+    empty = [name for name in lock[kind]["large_gaps"] if name not in ours]
+    if empty:
+        print(f"{DAY} {kind}: in the lock, but without any file of answers: {empty}")
+        ours |= {name: Counter(no_answer=asked[kind]) for name in empty}
     total = sum(ours.values(), Counter())
     theirs = lock[kind]
     print(f"{DAY} {kind}: set-ups {len(ours)}, lock {theirs['set_ups']}")
