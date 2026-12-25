@@ -28,8 +28,9 @@ A set-up, below, is a model with its settings and, for issues, the agent program
 **All totals were public before we began.** Each collection has an open ranking, so we can't claim to know
 nothing about how these models compare. What we kept apart is how each single task went. One task in five
 is used to plan: those whose id has a SHA-256 that 5 divides, and exact repeats of them. The rest stays
-unread until the rules of the study are written down. It is split into five parts by hash, in which the
-requests on one of the 818 lists of tools stay together, and so do the four conversations of a scenario.
+unread until the rules of the study are written down. It is split into five parts by hash. Requests whose
+tools have the same names stay in one part, and so do the four conversations of a scenario. A tool that
+also stands in another set of names isn't kept apart: 1,256 unread requests share one with another part.
 
 | Kind of work | All | Looked at | Unread |
 |---|---|---|---|
@@ -44,9 +45,8 @@ requests on one of the 818 lists of tools stay together, and so do the four conv
 | Conversations with tools | 800 | 238 | 562 |
 
 For an unread task our programs keep only whether a mark, a cost or a token count is there. `goodenough runs
-count` adds up rows and gaps, and stops if a share or a price is about to be shown. One exception: while
-choosing the sources, before this split existed, we worked out a few totals over all tasks, such as how
-many of the new issues no set-up solved.
+count` adds up rows and gaps, and stops if a share or a price is about to be shown. One exception: before
+this split existed, we worked out a few totals over all tasks, such as how many new issues nobody solved.
 
 ## What is missing or wrong
 

@@ -67,6 +67,23 @@ def test_requests_on_the_same_tools_share_a_fold() -> None:
     assert len(set(parts(tasks).values())) == 1
 
 
+def test_only_the_names_of_the_tools_count_not_their_order_or_description() -> None:
+    first, second = request("live_simple_1", "Hi"), request("live_simple_2", "Bye")
+    first["function"] = [{"name": "open", "description": "Opens a file."}, {"name": "close"}]
+    second["function"] = [{"name": "close", "parameters": {}}, {"name": "open"}, {"name": "open"}]
+    tasks = requests([first, second])
+    assert tasks[0].group == tasks[1].group
+    # They stay two different requests: only an exact repeat counts as one.
+    assert tasks[0].request != tasks[1].request
+
+
+def test_a_tool_that_also_stands_in_another_set_does_not_join_the_two() -> None:
+    both, one = request("live_simple_1", "Hi"), request("live_simple_2", "Hi", tools="open")
+    both["function"] = [{"name": "open"}, {"name": "close"}]
+    joined = request("live_simple_3", "Hi", tools="close,open")
+    assert len({task.group for task in requests([both, one, joined])}) == 3
+
+
 def test_requests_on_other_tools_go_their_own_way_even_with_the_same_text() -> None:
     names = [n for n in (f"live_simple_{n}" for n in range(60)) if not looked_at(n)]
     tasks = requests([request(name, "Hi", tools=name) for name in names])

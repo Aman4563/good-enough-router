@@ -57,15 +57,17 @@ def issue(name: str) -> Task:
 
 
 def requests(rows: Sequence[Mapping[str, Any]]) -> list[Task]:
-    """Requests with a list of tools. Those with the same list share a fold, whatever their text.
+    """Requests with a list of tools. Those whose tools have the same names share a fold.
 
     How a request goes depends on its tools, so requests on the same ones aren't separate evidence.
+    Only the names count, because the same tool is often described in other words. A tool that also
+    stands in another set of names isn't kept apart.
     """
     return [
         Task(
             id=row["id"],
             request=_text([row["question"], row["function"]]),
-            group=_text(row["function"]),
+            group=_text(sorted({tool["name"] for tool in row["function"]})),
             project="",
         )
         for row in rows
