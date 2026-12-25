@@ -1,0 +1,248 @@
+"""Counting recorded runs without giving away how an unread task went."""
+
+import json
+import random
+from pathlib import Path
+from typing import Any
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+import pytest
+from recorded_rows import IDS, PLANTED, UNREAD, openhands
+
+from goodenough.runs import count, tasks
+from goodenough.runs.sources import RunFile
+from goodenough.runs.tasks import FOLDS, digest, issue, looked_at
+from goodenough.runs.veil import Hidden
+
+
+def test_the_count_is_the_same_whatever_the_marks_and_costs_are(tmp_path: Path) -> None:
+    found = [
+        json.dumps(count.openhands(openhands(tmp_path / f"{seed}.parquet", seed)))
+        for seed in range(4)
+    ]
+    assert len(set(found)) == 1
+    assert "7391" not in found[0]
+
+
+def test_rows_and_gaps_are_counted_per_model_and_kind(tmp_path: Path) -> None:
+    found = count.openhands(openhands(tmp_path / "a.parquet", 1, drop=3))
+    assert list(found) == ["swe-bench", "swt-bench"]
+    assert found["swe-bench"]["set_ups"] == {
+        "model-a": {"rows": 60, "repeats": 0, "no_mark": 1, "no_cost": 1, "zero_cost": 1},
+        "model-b": {"rows": 60, "repeats": 0, "no_mark": 0, "no_cost": 0, "zero_cost": 0},
+    }
+    assert found["swt-bench"]["set_ups"]["model-b"]["rows"] == 57
+
+
+def test_a_row_that_comes_twice_is_counted(tmp_path: Path) -> None:
+    path = openhands(tmp_path / "a.parquet", 1)
+    table = pq.read_table(path)
+    pq.write_table(pa.concat_tables([table, table.slice(5, 2)]), path)
+    found = count.openhands(path)["swe-bench"]
+    assert found["set_ups"]["model-a"]["rows"] == 62
+    assert found["set_ups"]["model-a"]["repeats"] == 2
+    assert found["tasks"] == 60
+
+
+def test_the_split_is_recorded_so_that_it_can_be_checked(tmp_path: Path) -> None:
+    found = count.openhands(openhands(tmp_path / "a.parquet", 1))["swe-bench"]
+    known = [name for name in IDS if looked_at(name)]
+    assert found["looked_at"] == {"tasks": len(known), "sha256": digest(known), "ids": known}
+    assert found["unread"] == len(UNREAD) == sum(fold["tasks"] for fold in found["folds"])
+    assert len(found["folds"]) == FOLDS
+    assert sum(found["projects"]["org1/proj1"]) == sum("org1" in name for name in UNREAD)
+    assert not set(UNREAD) & set(found["looked_at"]["ids"])
+
+
+def test_a_split_lists_repeats_apart() -> None:
+    known = next(name for name in IDS if looked_at(name))
+    twin = issue(UNREAD[0]).__class__(id=UNREAD[0], request=known, group=known, project="")
+    found = count.split([issue(known), twin])
+    assert found["looked_at"]["ids"] == [known]
+    assert found["looked_at"]["repeats"] == {UNREAD[0]: known}
+    assert found["looked_at"]["tasks"] == 2
+    assert found["unread"] == 0
+
+
+def test_a_count_with_a_cost_in_it_is_neither_kept_nor_shown(tmp_path: Path) -> None:
+    lock = tmp_path / "runs.lock.json"
+    lock.write_text("{}")
+    with pytest.raises(Hidden) as error:
+        count.record("openhands", {"swe-bench": {"mean_cost": PLANTED}}, lock)
+    assert str(PLANTED) not in str(error.value)
+    assert lock.read_text() == "{}"
+
+
+def test_a_count_is_written_once_and_then_compared(tmp_path: Path) -> None:
+    lock = tmp_path / "runs.lock.json"
+    lock.write_text('{"sources": {}}')
+    assert count.record("openhands", {"rows": 3}, lock) == "written"
+    assert json.loads(lock.read_text()) == {"sources": {}, "counts": {"openhands": {"rows": 3}}}
+    before = lock.read_bytes()
+    assert count.record("openhands", {"rows": 3}, lock) == "as recorded"
+    with pytest.raises(count.CountChanged, match=r"openhands/rows"):
+        count.record("openhands", {"rows": 4}, lock)
+    assert lock.read_bytes() == before
+
+
+def test_a_day_of_an_archive_is_recorded_on_its_own(tmp_path: Path) -> None:
+    lock = tmp_path / "runs.lock.json"
+    lock.write_text("{}")
+    count.record("bfcl/days/2025-01-18", {"files": 3}, lock)
+    count.record("bfcl/days/2024-12-06", {"files": 2}, lock)
+    count.record("bfcl/requests", {"files": 1}, lock)
+    assert json.loads(lock.read_text())["counts"]["bfcl"] == {
+        "days": {"2024-12-06": {"files": 2}, "2025-01-18": {"files": 3}},
+        "requests": {"files": 1},
+    }
+
+
+def rebench(path: Path, seed: int, *, model: str = "maker/model-a") -> Path:
+    chance = random.Random(seed)  # noqa: S311
+    rows: list[dict[str, Any]] = []
+    for name in IDS[:20]:
+        for run in range(2):
+            cost = None if len(rows) == 3 else PLANTED + chance.random()
+            tokens = {"input": 7391 + chance.randrange(9), "output": 5}
+            usage = {"cost_usd": cost, "tokens": tokens, "steps": 7}
+            rows.append(
+                {
+                    "instance_id": name,
+                    "agent_config_id": "program/a",
+                    "canonical_model": model,
+                    "scaffold": "program",
+                    "reasoning_effort": "medium" if model.endswith("a") else None,
+                    "run_index": run,
+                    "resolved": chance.random() < 0.5,
+                    "exit_status": "error" if len(rows) == 5 else "submit",
+                    "trajectory": json.dumps({"usage": usage, "evaluation": {"resolved": True}}),
+                }
+            )
+    path.parent.mkdir(exist_ok=True)
+    pq.write_table(pa.Table.from_pylist(rows), path)
+    return path
+
+
+def test_traces_are_counted_without_marks_or_amounts(tmp_path: Path) -> None:
+    found = [
+        count.rebench([rebench(tmp_path / f"{seed}" / "python" / "0.parquet", seed)])
+        if (tmp_path / f"{seed}").mkdir() is None
+        else {}
+        for seed in range(3)
+    ]
+    assert found[0] == found[1] == found[2]
+    assert "7391" not in json.dumps(found[0])
+    entry = found[0]["python"]["set_ups"]["program/a"]
+    assert entry == {
+        "model": "maker/model-a",
+        "program": "program",
+        "effort": "medium",
+        "rows": 40,
+        "tasks": 20,
+        "repeats": 0,
+        "no_mark": 0,
+        "failed": 1,
+        "gaps": {"cost_usd": 1},
+    }
+    assert found[0]["python"]["tasks"] == 20
+
+
+def test_parts_of_a_collection_are_counted_apart(tmp_path: Path) -> None:
+    paths = [
+        rebench(tmp_path / "python" / "0.parquet", 1),
+        rebench(tmp_path / "several" / "0.parquet", 1, model="maker/model-b"),
+        rebench(tmp_path / "several" / "1.parquet", 2, model="maker/model-b"),
+    ]
+    found = count.rebench(paths)
+    assert list(found) == ["python", "several"]
+    entry = found["several"]["set_ups"]["program/a"]
+    assert (entry["rows"], entry["repeats"], entry["effort"]) == (80, 40, None)
+
+
+LIVE = [f"live_simple_{n}-0-0" for n in range(12)]
+TALKS = [f"multi_turn_base_{n}" for n in range(6)]
+
+
+def asked() -> dict[str, list[Any]]:
+    """Requests of two kinds, by category, as the pinned files have them."""
+    return {
+        "live_simple": tasks.requests(
+            [{"id": name, "question": name, "function": []} for name in LIVE]
+        ),
+        "multi_turn_base": tasks.conversation([{"id": name, "question": name} for name in TALKS]),
+    }
+
+
+def answers(names: list[str], tokens: Any = 7391, **more: Any) -> bytes:
+    rows = [
+        {"id": name, "result": "f()", "input_token_count": tokens, "output_token_count": 7391}
+        | {"latency": PLANTED}
+        | more
+        for name in names
+    ]
+    return "\n".join(json.dumps(row) for row in rows).encode()
+
+
+def scores(names: list[str], failed: list[str]) -> bytes:
+    head = {"accuracy": 0.7391, "correct_count": 7391, "total_count": len(names)}
+    return "\n".join(json.dumps(row) for row in [head, *({"id": n} for n in failed)]).encode()
+
+
+def day(contents: dict[tuple[str, str, str], bytes]) -> tuple[list[RunFile], Any]:
+    runs = [
+        RunFile(day="2025-01-18", part=part, set_up=name, category=category, blob=f"{n:040d}")  # type: ignore[arg-type]
+        for n, (part, name, category) in enumerate(contents)
+    ]
+    by_blob = {run.blob: content for run, content in zip(runs, contents.values(), strict=True)}
+    return runs, lambda run: by_blob[run.blob]
+
+
+def test_a_day_of_answers_is_counted_without_marks() -> None:
+    found = []
+    for failed in ([], LIVE):
+        runs, read = day(
+            {
+                ("result", "model-a", "live_simple"): answers(LIVE),
+                ("score", "model-a", "live_simple"): scores(LIVE, failed),
+                ("result", "model-a", "multi_turn_base"): answers(TALKS),
+                ("score", "model-a", "multi_turn_base"): scores(TALKS, failed and TALKS),
+            }
+        )
+        found.append(count.bfcl_day(runs, read, asked()))
+    assert found[0] == found[1]
+    assert "7391" not in json.dumps(found[0])
+    assert found[0]["live"] == {"set_ups": 1, "complete": ["model-a"], "gaps": {}}
+    assert found[0]["multi_turn"] == {"set_ups": 1, "complete": ["model-a"], "gaps": {}}
+
+
+def test_gaps_in_a_day_are_named() -> None:
+    odd = [*LIVE[:9], LIVE[0], "live_simple_99-0-0"]
+    runs, read = day(
+        {
+            ("result", "model-a", "live_simple"): answers(odd, tokens=None),
+            ("score", "model-a", "live_simple"): scores(LIVE[:7], []),
+            ("result", "model-b", "live_simple"): answers(LIVE, tokens=None, traceback="x"),
+            ("score", "model-c", "live_simple"): scores(LIVE, []),
+        }
+    )
+    found = count.bfcl_day(runs, read, asked())["live"]
+    assert found["set_ups"] == 3 and found["complete"] == []
+    assert found["gaps"] == {
+        "model-a": {"no_answer": 3, "repeats": 1, "not_asked": 1, "no_tokens": 11, "no_mark": 3},
+        "model-b": {"failed": 12, "no_mark": 12},
+        "model-c": {"no_answer": 12},
+    }
+
+
+def test_requests_are_split_per_kind_and_category() -> None:
+    found = count.bfcl_requests(asked())
+    assert list(found) == ["live", "multi_turn"]
+    assert found["live"]["tasks"] == 12 and found["multi_turn"]["tasks"] == 6
+    assert found["live"]["categories"] == {
+        "live_simple": {
+            "tasks": 12,
+            "looked_at": sum(map(looked_at, LIVE)),
+            "unread": 12 - sum(map(looked_at, LIVE)),
+        }
+    }

@@ -2,15 +2,19 @@
 
 from typing import Annotated
 
+import httpx
 import typer
 
 from goodenough import __version__
 from goodenough.data import fetch, freeze
 from goodenough.data.reference import Log, check
+from goodenough.runs import count, sources
 
 app = typer.Typer(add_completion=False)
 data = typer.Typer(no_args_is_help=True, help="Download the sources and fix the prompts.")
 app.add_typer(data, name="data")
+runs = typer.Typer(no_args_is_help=True, help="Download recorded runs of agents and count them.")
+app.add_typer(runs, name="runs")
 
 UNFINISHED = 75
 """Exit code for work that stopped at its time limit. Running the command again goes on."""
@@ -83,5 +87,64 @@ def data_check() -> None:
 def _show_counts(lock: freeze.Lock) -> None:
     for name, entry in {**lock["workloads"], "ood": lock["ood"]}.items():
         typer.echo(f"{name}: {entry['eligible']} of {entry['rows']} rows can be used")
-        for reason, count in entry["rejected"].items():
-            typer.echo(f"  {count} {reason}")
+        for reason, number in entry["rejected"].items():
+            typer.echo(f"  {number} {reason}")
+
+
+Names = Annotated[
+    list[str] | None,
+    typer.Argument(help="openhands, bfcl-requests, rebench or bfcl. By default the first two."),
+]
+Days = Annotated[
+    list[str] | None, typer.Option("--day", help="For bfcl: only this day, such as 2024-12-06.")
+]
+
+
+def _chosen(names: list[str] | None, days: list[str] | None) -> list[tuple[str, str]]:
+    """Each collection to work on, the answers to tool requests once for each day."""
+    known = [*sources.FILES, "bfcl"]
+    pinned = sources.archive().trees
+    if wrong := [name for name in names or [] if name not in known]:
+        raise typer.BadParameter(f"{wrong[0]} is none of {', '.join(known)}")
+    if wrong := [day for day in days or [] if day not in pinned]:
+        raise typer.BadParameter(f"{wrong[0]} is none of {', '.join(pinned)}")
+    return [
+        (name, day)
+        for name in names or sources.SMALL
+        for day in ((days or pinned) if name == "bfcl" else [""])
+    ]
+
+
+@runs.command("fetch")
+def runs_fetch(names: Names = None, day: Days = None) -> None:
+    """Download recorded runs at the pinned revisions and check them. A stopped download goes on.
+
+    Without a name only the small files come, 9 MB. rebench is 0.7 GB. bfcl is up to 5 GB a day once
+    unpacked, and 45 GB in all.
+    """
+    for name, one_day in _chosen(names, day):
+        if name == "bfcl":
+            found = sources.fetch_day(sources.archive(), one_day, sources.CACHE / "bfcl.git")
+            typer.echo(f"ok bfcl {one_day}: {len(found)} files")
+        else:
+            with httpx.Client(timeout=60) as client:
+                paths = sources.fetch_files(sources.files(name), sources.CACHE, client)
+            typer.echo(f"ok {name}: {len(paths)} files")
+
+
+@runs.command("count")
+def runs_count(names: Names = None, day: Days = None) -> None:
+    """Count what has been downloaded and write it to runs.lock.json, or compare it with that.
+
+    Shows rows, gaps and how the tasks are split. It never shows how a model did on a task.
+    """
+    for name, one_day in _chosen(names, day):
+        counts = count.count(name, sources.CACHE, one_day)
+        try:
+            state = count.record(f"bfcl/{one_day}" if one_day else name, counts, sources.LOCK)
+        except count.CountChanged as error:
+            typer.echo(str(error), err=True)
+            raise typer.Exit(1) from None
+        for line in count.summary(f"{name} {one_day}".strip(), counts):
+            typer.echo(line)
+        typer.echo(f"{name} {one_day}".strip() + f": {state}")
