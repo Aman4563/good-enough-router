@@ -59,12 +59,28 @@ def test_a_repeat_of_a_looked_at_request_is_looked_at_too() -> None:
     assert looked_at_ids(tasks) == {known, unread}
 
 
-def test_the_same_text_with_other_tools_stays_unread_but_shares_a_fold() -> None:
+def test_requests_on_the_same_tools_share_a_fold() -> None:
+    names = [n for n in (f"live_simple_{n}" for n in range(60)) if not looked_at(n)]
+    tasks = requests([request(name, f"Text of {name}") for name in names])
+    assert looked_at_ids(tasks) == set()
+    assert len({task.group for task in tasks}) == 1
+    assert len(set(parts(tasks).values())) == 1
+
+
+def test_requests_on_other_tools_go_their_own_way_even_with_the_same_text() -> None:
     names = [n for n in (f"live_simple_{n}" for n in range(60)) if not looked_at(n)]
     tasks = requests([request(name, "Hi", tools=name) for name in names])
     assert looked_at_ids(tasks) == set()
-    assert len({task.group for task in tasks}) == 1
-    assert len({fold for fold in parts(tasks).values()}) == 1
+    assert set(parts(tasks).values()) == set(range(FOLDS))
+
+
+def test_a_looked_at_request_leaves_the_others_on_its_tools_unread_in_one_fold() -> None:
+    known = seen("live_simple_", True)
+    names = [n for n in (f"live_multiple_{n}" for n in range(60)) if not looked_at(n)]
+    found = parts(requests([request(name, f"Text of {name}") for name in [known, *names]]))
+    assert found.pop(known) is None
+    assert len(set(found.values())) == 1
+    assert None not in found.values()
 
 
 def test_order_of_keys_makes_no_difference_to_a_repeat() -> None:

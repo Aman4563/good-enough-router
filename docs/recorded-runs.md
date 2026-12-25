@@ -19,8 +19,7 @@ A set-up, below, is a model with its settings and, for issues, the agent program
 
 - **OpenHands Index:** whether each task was solved, and a cost in dollars. The index worked the cost out
   from token counts and one price list per model.
-- **SWE-rebench:** whether the issue was solved, how the run ended, token counts in 99.8% of the runs, and
-  dollars in 45% of them.
+- **SWE-rebench:** whether the issue was solved, how the run ended, tokens in 99.8% of runs, dollars in 45%.
 - **Function-calling leaderboard:** each answer with its tokens and seconds, and which requests failed the
   leaderboard's own checker. No dollars.
 
@@ -29,7 +28,8 @@ A set-up, below, is a model with its settings and, for issues, the agent program
 **All totals were public before we began.** Each collection has an open ranking, so we can't claim to know
 nothing about how these models compare. What we kept apart is how each single task went. One task in five
 is used to plan: those whose id has a SHA-256 that 5 divides, and exact repeats of them. The rest stays
-unread until the rules of the study are written down.
+unread until the rules of the study are written down. It is split into five parts by hash, in which the
+requests on one of the 818 lists of tools stay together, and so do the four conversations of a scenario.
 
 | Kind of work | All | Looked at | Unread |
 |---|---|---|---|
@@ -65,7 +65,7 @@ many of the new issues no set-up solved.
   position and not by their id, and our reader refuses those lists. The answers of that last day are the
   same files as on 18 January 2025, where the lists have ids. For 884 requests no tool fits, and there a
   technical error counts as right. Two makers' token counts leave out a part that is paid for: one the
-  thinking, one the cached input of conversations. The 2,251 requests share 818 lists of tools.
+  thinking, one the cached input of conversations.
 
 ## What we leave out
 

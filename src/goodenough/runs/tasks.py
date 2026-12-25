@@ -57,15 +57,15 @@ def issue(name: str) -> Task:
 
 
 def requests(rows: Sequence[Mapping[str, Any]]) -> list[Task]:
-    """Requests with a list of tools. Those with the same text share a fold, whatever their tools.
+    """Requests with a list of tools. Those with the same list share a fold, whatever their text.
 
-    A router reads the text, so it must not meet one in a fold and have learned from it in another.
+    How a request goes depends on its tools, so requests on the same ones aren't separate evidence.
     """
     return [
         Task(
             id=row["id"],
             request=_text([row["question"], row["function"]]),
-            group=_text(row["question"]),
+            group=_text(row["function"]),
             project="",
         )
         for row in rows
@@ -101,7 +101,7 @@ def parts(tasks: Iterable[Task]) -> dict[str, int | None]:
     for task in tasks:
         sizes[task.group] = sizes.get(task.group, 0) + 1
     return {
-        # A text that no other task has says no more than the id, which is easier to check.
+        # A task that shares nothing with another goes by its id, which is easier to check.
         task.id: None
         if task.id in known
         else fold_of(task.group if sizes[task.group] > 1 else task.id)
