@@ -12,6 +12,7 @@ import sys
 import time
 import urllib.request
 
+import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
@@ -87,9 +88,15 @@ def the_index() -> None:
 
 
     for kind in sorted(ids):
-        for title, wanted in (("zero", lambda c: c == 0), ("missing", lambda c: c is None)):
-            marks = [r["resolved"] for r in rows if r["benchmark"] == kind and wanted(r["cost"]) and r["resolved"] is not None]
-            print(f"   looked-at {kind}, cost {title}: {len(marks)} with a mark" + (f", one single mark for all: {len(set(marks)) == 1}" if len(marks) > 2 else ""))
+        ours = [r for r in rows if r["benchmark"] == kind and r["resolved"] is not None]
+        for title, wanted in (("missing", lambda c: c is None), ("zero", lambda c: c == 0)):
+            those = [r["resolved"] for r in ours if wanted(r["cost"])]
+            others = [r["resolved"] for r in ours if r["cost"]]
+            if len(those) > 2 and len(set(those)) == 1:
+                same = sum(mark == those[0] for mark in others)
+                print(f"   looked-at {kind}, cost {title}: all {len(those)} are {'solved' if those[0] else 'not solved'}; of the {len(others)} with a cost {same} are")
+            elif those:
+                print(f"   looked-at {kind}, cost {title}: {len(those)}, " + ("both marks occur" if len(set(those)) > 1 else "too few to say"))
 
 
 def the_requests() -> None:
@@ -132,7 +139,7 @@ def the_projects() -> None:
                 if not any(seen(i) for i in few["instance_id"].to_pylist()):
                     continue
                 whole = file.read_row_group(group, columns=["instance_id", "resolved", "exit_status", "trajectory"])
-                for row in whole.filter(pc.is_in(whole["instance_id"], pc.array([i for i in set(few["instance_id"].to_pylist()) if seen(i)]))).to_pylist():
+                for row in whole.filter(pc.is_in(whole["instance_id"], pa.array([i for i in set(few["instance_id"].to_pylist()) if seen(i)]))).to_pylist():
                     usage = json.loads(row["trajectory"]).get("usage") or {}
                     out = (usage.get("tokens") or {}).get("output")
                     broken = row["exit_status"] in (None, "error", "init", "infrastructural/inference/not_available")

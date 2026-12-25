@@ -8,7 +8,7 @@ permissions:
   contents: read
 
 jobs:
-  crash-and-plants:
+  recount-and-fetching:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -16,7 +16,8 @@ jobs:
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uv run --no-project --python 3.12 --with pyarrow python checks/recount.py index
+      - run: uv run --no-project --python 3.12 --with pyarrow python checks/recount.py projects
       - run: uv sync --locked
-      - run: uv run --locked python checks/crash.py
-      - run: uv run --locked python checks/plants_more.py
-      - run: uv run --locked python checks/peek.py
+      - run: bash checks/fetching.sh
+        if: always()
