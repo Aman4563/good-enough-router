@@ -39,8 +39,8 @@ holds the SHA-256 of each file, and git's own hash of each day's folder for the 
 
 **Not confirmed: which licence the OpenHands Index has.** The card's metadata says Apache-2.0. The
 [repository it is made from](https://github.com/OpenHands/openhands-index-results/tree/3015ac612e7196f428e6e8a3948965d32d9a3331)
-says "MIT License - See repository for details." and has no licence file. Both allow what we publish, as
-long as we give credit.
+says "MIT License - See repository for details." and has no licence file. By our reading, which isn't legal
+advice, both allow what we publish as long as we give credit.
 
 ## Models
 

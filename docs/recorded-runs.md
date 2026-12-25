@@ -4,6 +4,7 @@ This project also reads runs that other people made and published. We ran none o
 for none of these runs. This page says which runs they are, what they record, what is missing or wrong in
 them, and what we leave out. We read them on 2026-12-25. [`runs.lock.json`](../runs.lock.json) holds the
 revisions, hashes and counts, and [data and model terms](DATA_TERMS.md) the licences and whom to credit.
+A set-up, below, is a model with its settings and, for issues, the agent program around it.
 
 ## Which runs
 
@@ -13,8 +14,6 @@ revisions, hashes and counts, and [data and model terms](DATA_TERMS.md) the lice
 | [SWE-rebench leaderboard runs](https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard-trajectories) | Nebius | 30 models in 52 set-ups on 221 issues created from March to June 2026, mostly five runs each | 27,348 runs, 673 MB |
 | [Results of the Berkeley Function-Calling Leaderboard](https://github.com/HuanzhiMao/BFCL-Result) | A maintainer of the leaderboard | The answers of 62 to 120 set-ups on each of 17 days, from October 2024 to December 2025 | Up to 5 GB a day |
 | [That leaderboard's requests and checker](https://github.com/ShishirPatil/gorilla/tree/main/berkeley-function-call-leaderboard) | The Gorilla project at UC Berkeley | 2,251 requests from real users of tools, and 800 conversations | 9 MB |
-
-A set-up is a model with its settings and, for issues, the agent program around it.
 
 ## What is recorded
 
@@ -57,19 +56,20 @@ many of the new issues no set-up solved.
   For one model the price list has a wrong output price, so its costs are shared out wrongly between
   tasks. By the makers' own pages 8 of the 34 release dates aren't the day from which customers could call
   the model. Two of these are about a month off, the others up to five days.
-- **SWE-rebench.** One set-up carries the name of a model other than the one that ran. One ended in a technical
-  error in 510 of 546 runs, and another in 129 of 547. Token counts don't mean the same in every agent
-  program: some count cached input as part of the input and some beside it. The effort level is mostly not
-  stated, and for the 110 Python issues neither is the day of the run.
+- **SWE-rebench.** In one set-up the name and the recorded model disagree. One ended in a technical error
+  in 510 of 546 runs, and another in 129 of 547. Token counts don't mean the same in every agent program:
+  some count cached input as part of the input and some beside it. The effort level is mostly not stated,
+  and for the 110 Python issues neither is the day of the run.
 - **Function-calling leaderboard.** The requests changed over time: 201 of the 800 conversations by August
   2025 and all of them by November. Until 29 December 2024 the failed requests of users are listed by their
-  position and not by their id, and our reader refuses those lists. For 884 requests no tool fits, and
-  there a technical error counts as right. Two makers' token counts leave out a part that is paid for:
-  one the thinking, one the cached input of conversations. The 2,251 requests share 818 lists of tools.
+  position and not by their id, and our reader refuses those lists. The answers of that last day are the
+  same files as on 18 January 2025, where the lists have ids. For 884 requests no tool fits, and there a
+  technical error counts as right. Two makers' token counts leave out a part that is paid for: one the
+  thinking, one the cached input of conversations. The 2,251 requests share 818 lists of tools.
 
 ## What we leave out
 
-- The set-up with the wrong name, and the one that mostly ended in technical errors.
+- The set-up whose name and model disagree, and the one that mostly ended in technical errors.
 - A set-up in any kind of work where more than 5% of its marks are missing.
 - The leaderboard's other categories, such as made-up requests, web search and memory.
 - Days on which the leaderboard asked other questions than the pinned ones. That leaves 13 days for users'
