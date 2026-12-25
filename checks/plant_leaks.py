@@ -119,7 +119,7 @@ PLANTS: list[tuple[str, Path, str, str]] = [
 
 
 def tests() -> tuple[int, list[str]]:
-    names = [f"tests/unit/test_runs_{t}.py" for t in TESTS] + ["tests/unit/test_cli.py"]
+    names = [f"tests/unit/test_runs_{t}.py" for t in [*TESTS, "same_whatever_the_marks"]] + ["tests/unit/test_cli.py"]
     done = subprocess.run(
         ["uv", "run", "--locked", "pytest", "-q", "-rfE", "-p", "no:cacheprovider", *names],
         capture_output=True, text=True, check=False,
