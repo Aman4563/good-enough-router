@@ -38,6 +38,10 @@ class Hidden(RuntimeError):
     """This would have shown more about unread tasks than whether a value is there."""
 
 
+class Unnamed(ValueError):
+    """A file gives failed requests by their position, so nobody can tell which ones they are."""
+
+
 def amount(value: object) -> float | None:
     """A number, or the sum of nested lists of them. None if any part of it isn't there."""
     if isinstance(value, bool):
@@ -129,14 +133,17 @@ def failures(
     """From a file of failed requests: how many were marked, and the rows of looked-at ones.
 
     Its first line also has the share that succeeded, and its length is the number that failed.
-    Neither leaves this function.
+    Neither leaves this function. Up to 29 December 2024 the files on users' requests number the
+    failures. Those are refused, or every looked-at request in them would seem solved.
     """
     rows = iter(lines)
     head = json.loads(next(rows, b"{}"))
     if "id" in head or "total_count" not in head:
         raise Hidden("the first line isn't the usual one with the number of requests")
-    failed = [row for line in rows if line.strip() and (row := json.loads(line))["id"] in known]
-    return int(head["total_count"]), {row["id"]: row for row in failed}
+    failed = [json.loads(line) for line in rows if line.strip()] if known else []
+    if not all(isinstance(row["id"], str) for row in failed):
+        raise Unnamed("failed requests are given by their position in the file, not by their id")
+    return int(head["total_count"]), {row["id"]: row for row in failed if row["id"] in known}
 
 
 def usage(trace: str, *, known: bool) -> dict[str, State | float | None]:

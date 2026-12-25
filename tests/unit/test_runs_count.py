@@ -10,7 +10,7 @@ import pyarrow.parquet as pq
 import pytest
 from recorded_rows import IDS, PLANTED, UNREAD, openhands
 
-from goodenough.runs import count, tasks
+from goodenough.runs import count, sources, tasks
 from goodenough.runs.sources import RunFile
 from goodenough.runs.tasks import FOLDS, digest, issue, looked_at
 from goodenough.runs.veil import Hidden
@@ -63,6 +63,42 @@ def test_a_split_lists_repeats_apart() -> None:
     assert found["looked_at"]["repeats"] == {UNREAD[0]: known}
     assert found["looked_at"]["tasks"] == 2
     assert found["unread"] == 0
+
+
+def splits() -> list[Any]:
+    """Every split of tasks in the lock file of this repository, with its place."""
+    found = []
+
+    def look(place: str, entry: Any) -> None:
+        if isinstance(entry, dict):
+            if "looked_at" in entry and isinstance(entry["looked_at"], dict):
+                found.append(pytest.param(entry, id=place))
+            for name, part in entry.items():
+                look(f"{place}/{name}".strip("/"), part)
+
+    look("", sources.read_lock()["counts"])
+    return found
+
+
+@pytest.mark.parametrize("entry", splits())
+def test_the_recorded_lists_follow_the_rule(entry: dict[str, Any]) -> None:
+    known, repeats = entry["looked_at"]["ids"], entry["looked_at"].get("repeats", {})
+    assert known and all(map(looked_at, known))
+    assert not any(map(looked_at, repeats)) and set(repeats.values()) <= set(known)
+    assert entry["looked_at"]["tasks"] == len({*known, *repeats}) == len(known) + len(repeats)
+    assert entry["looked_at"]["sha256"] == digest([*known, *repeats])
+    assert entry["unread"] == entry["tasks"] - entry["looked_at"]["tasks"]
+    assert entry["unread"] == sum(fold["tasks"] for fold in entry["folds"])
+    for numbers in entry.get("projects", {}).values():
+        assert len(numbers) == FOLDS
+
+
+def test_every_pinned_collection_has_been_counted() -> None:
+    lock = sources.read_lock()
+    assert set(lock["counts"]) == set(lock["sources"])
+    assert set(lock["counts"]["bfcl"]) == set(lock["sources"]["bfcl"]["trees"])
+    kinds = {(name, kind) for name in sources.FILES for kind in lock["counts"][name]}
+    assert len(splits()) == len(kinds) == 9
 
 
 def test_a_count_with_a_cost_in_it_is_neither_kept_nor_shown(tmp_path: Path) -> None:
@@ -143,7 +179,14 @@ def test_traces_are_counted_without_marks_or_amounts(tmp_path: Path) -> None:
         "repeats": 0,
         "no_mark": 0,
         "failed": 1,
-        "gaps": {"cost_usd": 1},
+        # An amount without a field is a gap as well. Other fields, such as steps, aren't counted.
+        "gaps": {
+            "cost_usd": 1,
+            "tokens.cached_input": 40,
+            "tokens.cache_creation": 40,
+            "tokens.reasoning": 40,
+            "wall_time_seconds": 40,
+        },
     }
     assert found[0]["python"]["tasks"] == 20
 
@@ -212,8 +255,8 @@ def test_a_day_of_answers_is_counted_without_marks() -> None:
         found.append(count.bfcl_day(runs, read, asked()))
     assert found[0] == found[1]
     assert "7391" not in json.dumps(found[0])
-    assert found[0]["live"] == {"set_ups": 1, "complete": ["model-a"], "gaps": {}}
-    assert found[0]["multi_turn"] == {"set_ups": 1, "complete": ["model-a"], "gaps": {}}
+    whole = {"set_ups": 1, "complete": 1, "gaps": {}, "large_gaps": {}}
+    assert found[0] == {"live": whole, "multi_turn": whole}
 
 
 def test_gaps_in_a_day_are_named() -> None:
@@ -227,12 +270,26 @@ def test_gaps_in_a_day_are_named() -> None:
         }
     )
     found = count.bfcl_day(runs, read, asked())["live"]
-    assert found["set_ups"] == 3 and found["complete"] == []
-    assert found["gaps"] == {
+    assert found["set_ups"] == 3 and found["complete"] == 0
+    assert found["gaps"]["no_answer"] == 15 and found["gaps"]["failed"] == 12
+    assert found["large_gaps"] == {
         "model-a": {"no_answer": 3, "repeats": 1, "not_asked": 1, "no_tokens": 11, "no_mark": 3},
         "model-b": {"failed": 12, "no_mark": 12},
         "model-c": {"no_answer": 12},
     }
+
+
+def test_a_small_gap_is_added_up_but_not_named() -> None:
+    names = [f"live_simple_{n}-0-0" for n in range(40)]
+    rows = [{"id": name, "question": name, "function": []} for name in names]
+    contents = {}
+    for name, lost in (("model-a", 2), ("model-b", 3)):
+        contents["result", name, "live_simple"] = answers(names[lost:])
+        contents["score", name, "live_simple"] = scores(names[lost:], [])
+    found = count.bfcl_day(*day(contents), {"live_simple": tasks.requests(rows)})["live"]
+    # Two of forty are 5%, and only more than that is a large gap.
+    assert found["gaps"] == {"no_answer": 5}
+    assert found["large_gaps"] == {"model-b": {"no_answer": 3}}
 
 
 def test_requests_are_split_per_kind_and_category() -> None:

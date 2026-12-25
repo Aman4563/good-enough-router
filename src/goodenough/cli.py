@@ -93,7 +93,7 @@ def _show_counts(lock: freeze.Lock) -> None:
 
 Names = Annotated[
     list[str] | None,
-    typer.Argument(help="openhands, bfcl-requests, rebench or bfcl. By default the first two."),
+    typer.Argument(help=f"{', '.join(sources.FILES)} or bfcl. By default the first three."),
 ]
 Days = Annotated[
     list[str] | None, typer.Option("--day", help="For bfcl: only this day, such as 2024-12-06.")

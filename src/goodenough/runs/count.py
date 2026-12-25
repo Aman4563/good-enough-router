@@ -22,6 +22,19 @@ from goodenough.runs.tasks import (
 
 Counts = dict[str, Any]
 
+AMOUNTS = (
+    "cost_usd",
+    "tokens.input",
+    "tokens.cached_input",
+    "tokens.cache_creation",
+    "tokens.output",
+    "tokens.reasoning",
+    "wall_time_seconds",
+)
+"""What a trace may tell about its cost. For the rest of its usage nobody needs the gaps."""
+LARGE = 20
+"""A gap is large if more than one request in this many is concerned."""
+
 
 class CountChanged(RuntimeError):
     """What was counted now isn't what the lock file says."""
@@ -107,9 +120,10 @@ def rebench(paths: Iterable[Path]) -> Counts:
         set_ups: Counts = {}
         for name, ours in sorted(by_name.items()):
             about = ours[0].names
-            gaps = Counter(
-                what for run in ours for what, state in run.usage.items() if state != "present"
-            )
+            gaps = {
+                what: sum(run.usage.get(what, "missing") != "present" for run in ours)
+                for what in AMOUNTS
+            }
             set_ups[name] = {
                 "model": about["canonical_model"],
                 "program": about["scaffold"],
@@ -119,7 +133,7 @@ def rebench(paths: Iterable[Path]) -> Counts:
                 "repeats": len(ours) - len({(run.task, run.names["run_index"]) for run in ours}),
                 "no_mark": sum(run.mark == "missing" for run in ours),
                 "failed": sum(run.failed for run in ours),
-                "gaps": dict(sorted(gaps.items())),
+                "gaps": {what: n for what, n in gaps.items() if n},
             }
         tasks = sorted({run.task for ours in by_name.values() for run in ours})
         rows = sum(len(ours) for ours in by_name.values())
@@ -140,6 +154,8 @@ def bfcl_requests(asked: Mapping[str, Sequence[Task]]) -> Counts:
     found: Counts = {}
     for kind in KINDS:
         ours = _of(kind, asked)
+        if not ours:
+            continue
         everything = [task for part in ours.values() for task in part]
         known = looked_at_ids(everything)
         categories = {
@@ -165,9 +181,9 @@ def bfcl_day(
     read: Callable[[RunFile], bytes],
     asked: Mapping[str, Sequence[Task]],
 ) -> Counts:
-    """Which set-ups have an answer, token counts and a mark for every request on one day.
+    """How many set-ups have an answer, token counts and a mark for every request on one day.
 
-    A set-up with a gap is listed with what is missing. The rest are only named.
+    What is missing is added up over all set-ups. One with a large gap is also named.
     """
     gaps: dict[tuple[str, str], Counter[str]] = {}
     files = {(run.part, run.set_up, run.category): run for run in runs}
@@ -192,29 +208,35 @@ def bfcl_day(
     for kind in KINDS:
         ours = {name: gap for (its, name), gap in gaps.items() if its == kind and gap.pop("files")}
         left = {name: {what: n for what, n in gap.items() if n} for name, gap in ours.items()}
+        limit = sum(map(len, _of(kind, asked).values())) / LARGE
         found[kind] = {
             "set_ups": len(ours),
-            "complete": [name for name, gap in left.items() if not gap],
-            "gaps": {name: gap for name, gap in left.items() if gap},
+            "complete": sum(not gap for gap in left.values()),
+            "gaps": dict(sum((Counter(gap) for gap in left.values()), Counter[str]())),
+            "large_gaps": {
+                name: gap for name, gap in left.items() if any(n > limit for n in gap.values())
+            },
         }
     return found
 
 
-def asked(folder: Path) -> dict[str, list[Task]]:
+def asked(folder: Path, names: Iterable[str] = sources.REQUESTS) -> dict[str, list[Task]]:
     """The pinned tool requests by category, from the downloaded files."""
     found = {}
-    for pin in sources.files("bfcl-requests"):
-        lines = sources.checked(pin, folder, "bfcl-requests").read_text(encoding="utf-8")
-        rows = [json.loads(line) for line in lines.splitlines() if line.strip()]
-        category = Path(pin.file).stem
-        found[category] = (conversation if category.startswith("multi_turn") else requests)(rows)
+    for name in names:
+        for pin in sources.files(name):
+            lines = sources.checked(pin, folder, name).read_text(encoding="utf-8")
+            rows = [json.loads(line) for line in lines.splitlines() if line.strip()]
+            category = Path(pin.file).stem
+            talk = category.startswith("multi_turn")
+            found[category] = (conversation if talk else requests)(rows)
     return found
 
 
 def count(name: str, folder: Path, day: str = "") -> Counts:
     """Count one downloaded collection, or one day of the answers to the tool requests."""
-    if name == "bfcl-requests":
-        return bfcl_requests(asked(folder))
+    if name in sources.REQUESTS:
+        return bfcl_requests(asked(folder, [name]))
     if name == "bfcl":
         repository = folder / "bfcl.git"
         runs = sources.fetch_day(sources.archive(), day, repository)
@@ -242,7 +264,8 @@ def summary(name: str, counts: Counts) -> list[str]:
             shown = [f"{n} {what}" for what, n in gaps.items() if n and what != "tasks"]
             line += f"; {len(entry['set_ups'])} set-ups, {', '.join(shown)}"
         elif "complete" in entry:
-            line += f" {entry['set_ups']} set-ups, {len(entry['complete'])} without a gap"
+            line += f" {entry['set_ups']} set-ups, {entry['complete']} without a gap"
+            line += f", {len(entry['large_gaps'])} with a large one"
         lines.append(line)
     return lines
 

@@ -141,6 +141,15 @@ def test_a_list_of_failures_shows_only_the_looked_at_ones() -> None:
     assert veil.failures([head], {KNOWN}) == (9, {})
 
 
+def test_failures_known_by_their_position_alone_are_refused() -> None:
+    # Files from before January 2025 number the failed requests. Read as ids, not one of them is a
+    # looked-at request, and all of those would seem solved.
+    lines = [json.dumps({"total_count": 9}), json.dumps({"id": 3, "valid": False})]
+    with pytest.raises(veil.Unnamed, match="position"):
+        veil.failures(lines, {KNOWN})
+    assert veil.failures(lines, known=()) == (9, {})
+
+
 def test_a_list_of_failures_without_a_head_is_refused() -> None:
     with pytest.raises(veil.Hidden) as error:
         veil.failures([json.dumps({"id": UNREAD[0], "valid": False})], {KNOWN})

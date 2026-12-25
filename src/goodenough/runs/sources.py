@@ -1,8 +1,8 @@
 """Where the recorded runs are published, at which revision, and downloading them.
 
-Three collections come as single files, each checked by its SHA-256. The answers to the tool
-requests are a git repository of 108 GB. Of that only the wanted files of one day are asked for, and
-git compares each of them with the pinned commit.
+Most come as single files, each checked by its SHA-256. The answers to the tool requests are a git
+repository of 108 GB. Of that only the wanted files of one day are asked for, and git compares each
+of them with the pinned commit.
 """
 
 import json
@@ -22,9 +22,12 @@ from goodenough.data.fetch import ROOT, Source, SourceChanged
 
 CACHE = ROOT / ".cache" / "runs"
 LOCK = ROOT / "runs.lock.json"
-FILES = ("openhands", "bfcl-requests", "rebench")
-SMALL = ("openhands", "bfcl-requests")
+REQUESTS = ("bfcl-requests", "bfcl-conversations")
+"""What the models were asked. The two are pinned apart, because the conversations were rewritten
+after June 2025 and most of the recorded answers are to the older ones."""
+SMALL = ("openhands", *REQUESTS)
 """Fetched unless something else is asked for: 9 MB. The other two are 0.7 and 45 GB."""
+FILES = (*SMALL, "rebench")
 AT_ONCE = 200
 """Files asked for at a time, so that a break loses little."""
 
