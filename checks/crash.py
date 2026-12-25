@@ -40,7 +40,7 @@ sources.LOCK, sources.CACHE = folder / "lock.json", folder
 sources.LOCK.write_text("{}")
 sources.files = lambda name: [None]
 sources.checked = lambda pin, at, name="": folder / ("index.parquet" if name == "openhands" else "python/0.parquet")
-sources.archive = lambda: None
+sources.archive = lambda: sources.Archive(repo="x", revision="0", trees={"2025-01-18": "0"})
 sources.day_files = lambda *_: runs
 sources.read = lambda _, run: content[run.blob]
 count.asked = lambda *_: {"live_irrelevance": tasks.requests([{"id": n, "question": n, "function": []} for n in names])}
@@ -68,6 +68,8 @@ with tempfile.TemporaryDirectory() as at:
             done = subprocess.run([sys.executable, str(driver), str(folder), how], capture_output=True, text=True, env=os.environ | more, check=False)
             said = done.stdout + done.stderr
             shown = [title for title, text in SECRET.items() if text in said]
+            if how == "nothing broken" or screen == "plain":
+                print("      last line:", (said.strip().splitlines() or ["nothing"])[-1][:200])
             print(f"{how}, {screen}: exit {done.returncode}, {len(said.splitlines())} lines, box with variables: {'locals' in said}, shows: {shown or 'nothing'}")
 
 from goodenough.runs import veil  # noqa: E402

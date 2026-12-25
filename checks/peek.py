@@ -136,7 +136,7 @@ def doors(folder: Path, world: int, how: str) -> dict[str, Callable[[], object]]
     sources.LOCK, sources.CACHE = lock, folder
     sources.files = lambda name: [None]  # type: ignore[assignment,misc]
     sources.checked = lambda pin, at, name="": one if name == "openhands" else two  # type: ignore[assignment,misc]
-    sources.archive = lambda: None  # type: ignore[assignment,misc]
+    sources.archive = lambda: sources.Archive(repo="x", revision="0", trees={"2025-01-18": "0"})  # type: ignore[assignment,misc]
     sources.day_files = lambda *_: runs  # type: ignore[assignment,misc]
     sources.read = lambda _, run: content[run.blob]  # type: ignore[assignment,misc]
     count.asked = lambda *_: asked  # type: ignore[assignment,misc]
@@ -187,6 +187,10 @@ for how in HOW:
         with tempfile.TemporaryDirectory() as at:
             folder = Path(at)
             back.append({title: ask(door, folder) for title, door in doors(folder, world, how).items()})
+            if how == HOW[0] and world == 0:
+                for title, text in back[0].items():
+                    if title.startswith("goodenough") or title.startswith("the lock"):
+                        print("      said:", title, "|", text.strip()[:230].replace("\n", " / "))
     told = [title for title in back[0] if back[0][title] != back[1][title]]
     print(f"== {how}: {len(back[0])} questions, {len(told)} answers differ")
     for title in told:
