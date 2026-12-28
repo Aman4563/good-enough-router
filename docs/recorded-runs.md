@@ -1,7 +1,7 @@
 # Recorded runs made by others
 
 This project reads runs that other people made and published. We ran none of them and paid for none. We read them
-on 2026-12-25. [`runs.lock.json`](../runs.lock.json) holds the revisions, hashes and counts, and [data and model
+on 2026-12-25. [`runs.lock.json`](../runs.lock.json) holds the revisions, hashes and counts, and [data
 terms](DATA_TERMS.md) the licences and whom to credit. `goodfornow runs fetch` gets the files, and `goodfornow runs
 count` counts again and compares. Below, a set-up is a model with its settings and, for issues, its agent program.
 
