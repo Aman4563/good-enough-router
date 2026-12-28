@@ -7,7 +7,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from goodenough.data.fetch import SOURCES, Source, SourceChanged, fetch, models
+from goodfornow.runs.download import Source, SourceChanged, fetch
 
 CONTENT = bytes(range(256)) * 40
 PIN = Source(
@@ -124,14 +124,3 @@ def test_a_missing_file_is_not_tried_again(tmp_path: Path) -> None:
     with pytest.raises(httpx.HTTPStatusError):
         fetch(PIN, tmp_path, client(answer), pause_s=0)
     assert len(calls) == 1
-
-
-def test_every_pin_is_a_full_revision_and_hash() -> None:
-    assert set(SOURCES) == {"hotpotqa", "bigcodebench", "cuad", "oasst2"}
-    embedder = models()["embedder"]
-    assert embedder
-    for pin in [*SOURCES.values(), *embedder]:
-        assert len(pin.revision) == 40
-        assert len(pin.sha256) == 64
-        assert pin.size > 0
-    assert {pin.repo for pin in embedder} == {"BAAI/bge-small-en-v1.5"}

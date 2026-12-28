@@ -7,9 +7,9 @@ from pathlib import Path
 import httpx
 import pytest
 
-from goodenough.data.fetch import SourceChanged
-from goodenough.runs import sources
-from goodenough.runs.sources import Archive, ArchiveError, GitHubFile, RunFile
+from goodfornow.runs import sources
+from goodfornow.runs.download import SourceChanged
+from goodfornow.runs.sources import Archive, ArchiveError, GitHubFile, RunFile
 
 DAY = "2025-01-18"
 LIVE = f"{DAY}/result/model-a/BFCL_v3_live_simple_result.json"
@@ -209,7 +209,7 @@ def test_a_day_that_isnt_pinned_is_refused(archive: Archive, tmp_path: Path) -> 
 def test_a_day_is_only_listed_once_all_of_it_is_there(
     archive: Archive, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    cache, command = tmp_path / "cache", f"goodenough runs fetch bfcl --day {DAY}"
+    cache, command = tmp_path / "cache", f"goodfornow runs fetch bfcl --day {DAY}"
     with pytest.raises(FileNotFoundError, match=command):
         sources.day_files(archive, DAY, cache)
     assert not cache.exists()
@@ -281,7 +281,7 @@ def test_a_source_that_sends_another_file_is_named_and_nothing_is_kept(tmp_path:
 
 def test_a_missing_file_names_the_command(tmp_path: Path) -> None:
     pin = sources.files("openhands")[0]
-    with pytest.raises(FileNotFoundError, match="goodenough runs fetch openhands"):
+    with pytest.raises(FileNotFoundError, match="goodfornow runs fetch openhands"):
         sources.checked(pin, tmp_path, "openhands")
 
 

@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from goodenough.runs.tasks import (
+from goodfornow.runs.tasks import (
     FOLDS,
     Task,
     conversation,

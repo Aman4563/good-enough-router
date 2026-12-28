@@ -1,26 +1,37 @@
-# good-enough-router
+# Good for now
 
-Measure which cheaper LLM setup keeps quality, then route each prompt to it.
+What does a cheap choice of model cost you, on tasks it wasn't chosen by, and as newer models come out?
 
-> **Status:** early stage. Nothing has been measured yet, so there are no results here.
+Formerly good-enough-router.
 
-## The idea
+> **Status:** early stage, nothing has been measured yet.
 
-Teams often pick one large model with every setting turned up and use it for every request. Some of
-those requests would get an equally good answer from a smaller or faster setup. This project aims to:
+[How a cheap choice is judged](docs/method.md) gives the rule and what can't be claimed.
 
-1. run the same prompts through several setups on one machine and grade the answers with fixed rules;
-2. test whether a cheaper setup keeps quality within a margin fixed before the test data is used;
-3. choose a setup for each prompt, and check whether that beats simply fixing one per kind of work.
+## The data
 
-A setup that can't be shown to keep quality will be reported as "not shown". If choosing per prompt
-doesn't help, this page will say so.
+Runs that other people made and published: the OpenHands Index by OpenHands, the SWE-rebench
+leaderboard runs by Nebius, and the results of the Berkeley Function-Calling Leaderboard, with the
+requests from the Gorilla project at UC Berkeley. We ran none of them.
+[Recorded runs](docs/recorded-runs.md) says what is in them and what is missing.
 
-[How prompts are chosen and answers are graded](docs/method.md) gives the rules, where they are strict,
-and which ways of cheating still beat them.
+## Fetch and count them
 
-## Licence
+With [uv](https://docs.astral.sh/uv/) installed, in a clone of this repository:
 
-The code is under the [Apache License 2.0](LICENSE).
-Datasets and models keep their own licences,
-listed in [data and model terms](docs/DATA_TERMS.md).
+```
+uv sync
+uv run goodfornow runs fetch    # the small files, about 9 MB
+uv run goodfornow runs count    # counts them and compares with runs.lock.json
+```
+
+The two large collections are fetched only by name. `uv run goodfornow runs fetch --help` gives their
+sizes.
+
+## Licence and credits
+
+The code is under the [Apache License 2.0](LICENSE). The runs and requests keep their owners' licences,
+listed with whom to credit in [data terms](docs/DATA_TERMS.md).
+
+The graders and prompts made for runs of our own are on the branch
+[own-runs](https://github.com/Aman4563/good-for-now/tree/own-runs).

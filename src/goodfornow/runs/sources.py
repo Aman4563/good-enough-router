@@ -19,8 +19,8 @@ from typing import Any, Literal
 import httpx
 from pydantic import BaseModel, ConfigDict
 
-from goodenough.data import fetch as download
-from goodenough.data.fetch import ROOT, Source, SourceChanged
+from goodfornow.runs import download
+from goodfornow.runs.download import ROOT, Source, SourceChanged
 
 CACHE = ROOT / ".cache" / "runs"
 LOCK = ROOT / "runs.lock.json"
@@ -101,7 +101,7 @@ def archive() -> Archive:
 def checked(pin: Source, folder: Path, name: str = "") -> Path:
     """The path of a downloaded file, once its content has been compared with the pin."""
     if not (folder / pin.file).is_file():
-        raise FileNotFoundError(f"{pin.file} is missing. Run: goodenough runs fetch {name}".strip())
+        raise FileNotFoundError(f"{pin.file} is missing. Run: goodfornow runs fetch {name}".strip())
     try:
         return download.checked(pin, folder)
     except SourceChanged as error:
@@ -187,7 +187,7 @@ def day_files(source: Archive, day: str, folder: Path) -> list[RunFile]:
         runs = _names(source, day, folder)
         if not _missing(folder, [run.blob for run in runs]):
             return runs
-    raise FileNotFoundError(f"{day} is missing. Run: goodenough runs fetch bfcl --day {day}")
+    raise FileNotFoundError(f"{day} is missing. Run: goodfornow runs fetch bfcl --day {day}")
 
 
 def fetch_day(
