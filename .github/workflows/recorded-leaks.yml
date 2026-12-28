@@ -1,0 +1,40 @@
+name: Plant faults in the reading of recorded runs
+
+# Changes one thing at a time in the code, and each time a test has to fail. Works on invented rows alone.
+on:
+  push:
+    branches: ["runs/recorded-leaks-2"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  faults:
+    name: faults ${{ matrix.first }} to ${{ matrix.last }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {first: 1, last: 36}
+          - {first: 37, last: 71}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.9"
+      - run: uv sync --locked
+      - run: uv run --locked python checks/plant_leaks.py ${{ matrix.first }} ${{ matrix.last }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: plants-${{ matrix.first }}
+          path: out/
+          retention-days: 14
