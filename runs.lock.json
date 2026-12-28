@@ -2841,24 +2841,21 @@
    "2025-08-26": {
     "live": {
      "set_ups": 118,
-     "complete": 91,
+     "complete": 92,
      "gaps": {
-      "failed": 252,
-      "no_tokens": 85
+      "failed": 252
      },
      "large_gaps": {
       "gemini-2.5-flash": {
-       "failed": 145,
-       "no_tokens": 10
+       "failed": 145
       }
      }
     },
     "multi_turn": {
      "set_ups": 118,
-     "complete": 36,
+     "complete": 38,
      "gaps": {
-      "failed": 2877,
-      "no_tokens": 395
+      "failed": 2877
      },
      "large_gaps": {
       "MadeAgents_Hammer2.1-7b": {
@@ -2873,26 +2870,20 @@
       "Salesforce_xLAM-2-3b-fc-r": {
        "failed": 42
       },
-      "gemini-2.5-flash": {
-       "failed": 123,
-       "no_tokens": 254
-      },
-      "gemini-2.5-flash-lite-preview-06-17": {
-       "failed": 5,
-       "no_tokens": 97
-      },
       "gemini-2.5-flash-lite-preview-06-17-FC": {
-       "failed": 131,
-       "no_tokens": 6
+       "failed": 131
+      },
+      "gemini-2.5-flash": {
+       "failed": 123
       },
       "ibm-granite_granite-20b-functioncalling": {
        "failed": 209
       },
-      "mistral-medium-2505": {
-       "failed": 116
-      },
       "mistral-medium-2505-FC": {
        "failed": 62
+      },
+      "mistral-medium-2505": {
+       "failed": 116
       },
       "mistralai_Ministral-8B-Instruct-2410": {
        "failed": 70
@@ -2918,19 +2909,17 @@
    "2025-11-03": {
     "live": {
      "set_ups": 111,
-     "complete": 83,
+     "complete": 87,
      "gaps": {
-      "failed": 216,
-      "no_tokens": 46
+      "failed": 216
      },
      "large_gaps": {}
     },
     "multi_turn": {
      "set_ups": 111,
-     "complete": 42,
+     "complete": 45,
      "gaps": {
-      "failed": 2610,
-      "no_tokens": 582
+      "failed": 2610
      },
      "large_gaps": {
       "Qwen_Qwen3-1.7B-FC": {
@@ -2949,19 +2938,10 @@
        "failed": 43
       },
       "gemini-2.5-flash": {
-       "failed": 89,
-       "no_tokens": 372
-      },
-      "gemini-2.5-flash-lite-preview-06-17": {
-       "no_tokens": 71
-      },
-      "gemini-2.5-flash-lite-preview-06-17-FC": {
-       "failed": 1,
-       "no_tokens": 88
+       "failed": 89
       },
       "gemini-2.5-pro": {
-       "failed": 66,
-       "no_tokens": 25
+       "failed": 66
       },
       "ibm-granite_granite-20b-functioncalling": {
        "failed": 219
@@ -2978,11 +2958,11 @@
       "katanemo_Arch-Agent-7B": {
        "failed": 44
       },
-      "mistral-medium-2505": {
-       "failed": 127
-      },
       "mistral-medium-2505-FC": {
        "failed": 78
+      },
+      "mistral-medium-2505": {
+       "failed": 127
       },
       "mistral-small-2506": {
        "failed": 51
@@ -3005,19 +2985,18 @@
    "2025-12-16": {
     "live": {
      "set_ups": 109,
-     "complete": 79,
+     "complete": 82,
      "gaps": {
       "failed": 109,
-      "no_tokens": 57
+      "no_tokens": 2
      },
      "large_gaps": {}
     },
     "multi_turn": {
      "set_ups": 109,
-     "complete": 41,
+     "complete": 43,
      "gaps": {
-      "failed": 2853,
-      "no_tokens": 568
+      "failed": 2853
      },
      "large_gaps": {
       "Salesforce_xLAM-2-1b-fc-r": {
@@ -3028,16 +3007,6 @@
       },
       "Salesforce_xLAM-2-3b-fc-r": {
        "failed": 42
-      },
-      "gemini-2.5-flash": {
-       "failed": 32,
-       "no_tokens": 355
-      },
-      "gemini-2.5-flash-lite": {
-       "no_tokens": 57
-      },
-      "gemini-2.5-flash-lite-FC": {
-       "no_tokens": 97
       },
       "ibm-granite_granite-20b-functioncalling": {
        "failed": 222
@@ -3051,11 +3020,11 @@
       "katanemo_Arch-Agent-3B": {
        "failed": 42
       },
-      "mistral-medium-2505": {
-       "failed": 99
-      },
       "mistral-medium-2505-FC": {
        "failed": 79
+      },
+      "mistral-medium-2505": {
+       "failed": 99
       },
       "mistral-small-2506": {
        "failed": 41
@@ -3063,11 +3032,11 @@
       "openbmb_MiniCPM3-4B-FC": {
        "failed": 356
       },
-      "qwen3-14b": {
-       "failed": 105
-      },
       "qwen3-14b-FC": {
        "failed": 133
+      },
+      "qwen3-14b": {
+       "failed": 105
       },
       "qwen3-30b-a3b-instruct-2507-FC": {
        "failed": 67
