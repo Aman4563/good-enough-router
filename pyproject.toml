@@ -31,6 +31,8 @@ packages = ["src/goodenough"]
 testpaths = ["tests"]
 addopts = "-m \"not docker\" --strict-markers"
 markers = ["docker: needs a running Docker daemon"]
+# A warning nobody reads could hold what must stay covered, such as a number of solved tasks.
+filterwarnings = ["error"]
 
 [tool.ruff]
 target-version = "py312"

@@ -108,8 +108,8 @@ def fetch(source: Source, folder: Path, client: httpx.Client, *, pause_s: float 
         try:
             _download(source, part, client)
             break
-        except httpx.TransportError:
-            if attempt == TRIES:
+        except (httpx.TransportError, httpx.HTTPStatusError) as error:
+            if attempt == TRIES or not _may_pass(error):
                 raise
             time.sleep(pause_s)
     try:
@@ -119,6 +119,14 @@ def fetch(source: Source, folder: Path, client: httpx.Client, *, pause_s: float 
         raise
     part.replace(path)
     return path
+
+
+def _may_pass(error: httpx.HTTPError) -> bool:
+    """A broken connection or a busy server is worth another try, a missing file isn't."""
+    if isinstance(error, httpx.HTTPStatusError):
+        status = error.response.status_code
+        return status == httpx.codes.TOO_MANY_REQUESTS or status >= 500
+    return True
 
 
 def _download(source: Source, part: Path, client: httpx.Client) -> None:

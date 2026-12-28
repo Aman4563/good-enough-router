@@ -96,6 +96,24 @@ def test_a_broken_connection_is_tried_again(tmp_path: Path) -> None:
     assert (tmp_path / "rows.bin").read_bytes() == CONTENT
 
 
+@pytest.mark.parametrize("status", [429, 503])
+def test_a_busy_server_is_asked_again(tmp_path: Path, status: int) -> None:
+    calls = 0
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(status) if calls < 3 else serve([])(request)
+
+    fetch(PIN, tmp_path, client(answer), pause_s=0)
+    assert (tmp_path / "rows.bin").read_bytes() == CONTENT
+
+
+def test_a_server_that_stays_busy_is_an_error(tmp_path: Path) -> None:
+    with pytest.raises(httpx.HTTPStatusError, match="503"):
+        fetch(PIN, tmp_path, client(lambda _: httpx.Response(503)), pause_s=0)
+
+
 def test_a_missing_file_is_not_tried_again(tmp_path: Path) -> None:
     calls: list[httpx.Request] = []
 
