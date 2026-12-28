@@ -14,9 +14,9 @@ import pyarrow.parquet as pq
 import pytest
 from recorded_rows import listed
 
-from goodenough.runs import count, sources, veil
-from goodenough.runs.sources import RunFile
-from goodenough.runs.tasks import looked_at, requests
+from goodfornow.runs import count, sources, veil
+from goodfornow.runs.sources import RunFile
+from goodfornow.runs.tasks import looked_at, requests
 
 IDS = [f"org{n % 3}__proj{n % 3}-{n}" for n in range(40)]
 SET_UPS = ("a", "b", "c")

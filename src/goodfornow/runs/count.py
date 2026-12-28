@@ -6,9 +6,9 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from goodenough.runs import sources, veil
-from goodenough.runs.sources import RunFile
-from goodenough.runs.tasks import (
+from goodfornow.runs import sources, veil
+from goodfornow.runs.sources import RunFile
+from goodfornow.runs.tasks import (
     FOLDS,
     Task,
     alone,

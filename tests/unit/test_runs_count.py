@@ -10,10 +10,10 @@ import pyarrow.parquet as pq
 import pytest
 from recorded_rows import IDS, PLANTED, UNREAD, openhands
 
-from goodenough.runs import count, sources, tasks
-from goodenough.runs.sources import RunFile
-from goodenough.runs.tasks import FOLDS, digest, issue, looked_at
-from goodenough.runs.veil import Hidden
+from goodfornow.runs import count, sources, tasks
+from goodfornow.runs.sources import RunFile
+from goodfornow.runs.tasks import FOLDS, digest, issue, looked_at
+from goodfornow.runs.veil import Hidden
 
 
 def test_the_count_is_the_same_whatever_the_marks_and_costs_are(tmp_path: Path) -> None:

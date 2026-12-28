@@ -1,8 +1,8 @@
 # Recorded runs made by others
 
-This project also reads runs that other people made and published. We ran none of them and paid for none. We read them
-on 2026-12-25. [`runs.lock.json`](../runs.lock.json) holds the revisions, hashes and counts, and [data and model
-terms](DATA_TERMS.md) the licences and whom to credit. `goodenough runs fetch` gets the files, and `goodenough runs
+This project reads runs that other people made and published. We ran none of them and paid for none. We read them
+on 2026-12-25. [`runs.lock.json`](../runs.lock.json) holds the revisions, hashes and counts, and [data
+terms](DATA_TERMS.md) the licences and whom to credit. `goodfornow runs fetch` gets the files, and `goodfornow runs
 count` counts again and compares. Below, a set-up is a model with its settings and, for issues, its agent program.
 
 ## Which runs
@@ -42,7 +42,7 @@ The leaderboard keeps requests that need no call in a category of their own, `li
 call is marked wrong, and a technical error counts as right. So these are two kinds of work.
 
 For an unread task our programs keep only whether a mark, a cost or a token count is there, and whether the run ended in
-a technical error. `goodenough runs count` adds these up per set-up over all runs, unread ones included, and refuses to
+a technical error. `goodfornow runs count` adds these up per set-up over all runs, unread ones included, and refuses to
 show anything else. Only our programs cover the marks: in `.cache/` all of them lie open.
 
 Before this split existed we had worked out these totals over all tasks: how much each model solved of each kind of work

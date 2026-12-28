@@ -14,8 +14,8 @@ import pyarrow.parquet as pq
 import pytest
 from recorded_rows import listed
 
-from goodenough.runs import sources, veil
-from goodenough.runs.tasks import Task, issue, looked_at
+from goodfornow.runs import sources, veil
+from goodfornow.runs.tasks import Task, issue, looked_at
 
 PLANTED = 7391.25
 """A cost and a token count that occur nowhere else, given to unread tasks only."""

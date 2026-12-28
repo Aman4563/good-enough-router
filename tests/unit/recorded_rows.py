@@ -9,7 +9,7 @@ from typing import Any
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from goodenough.runs.tasks import looked_at
+from goodfornow.runs.tasks import looked_at
 
 PLANTED = 7391.25
 MODELS = ("model-a", "model-b")

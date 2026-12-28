@@ -18,8 +18,8 @@ import pyarrow as pa
 import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
-from goodenough.runs import sources
-from goodenough.runs.tasks import Task, looked_at
+from goodfornow.runs import sources
+from goodfornow.runs.tasks import Task, looked_at
 
 State = Literal["present", "missing", "zero"]
 AnswerState = Literal["present", "error"]

@@ -120,7 +120,7 @@ wheels = [
 ]
 
 [[package]]
-name = "good-enough-router"
+name = "good-for-now"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
