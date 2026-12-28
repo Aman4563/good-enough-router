@@ -12,18 +12,18 @@ count` counts again and compares. Below, a set-up is a model with its settings a
 | [OpenHands Index](https://huggingface.co/datasets/OpenHands/openhands-index) | OpenHands | 34 models, each run once with the OpenHands agent on 1,216 tasks of five kinds | Whether each task was solved, and a cost in dollars | 40,642 runs, 0.4 MB |
 | [SWE-rebench leaderboard runs](https://huggingface.co/datasets/nebius/SWE-rebench-leaderboard-trajectories) | Nebius | 30 models in 52 set-ups on 221 issues created from March to June 2026, mostly five runs each | Whether the issue was solved, how the run ended, tokens in 99.8% of runs, dollars in 45% | 27,348 runs, 673 MB |
 | [Results of the Berkeley Function-Calling Leaderboard](https://github.com/HuanzhiMao/BFCL-Result) | A maintainer of the leaderboard | The answers of 62 to 120 set-ups on each of 17 days, from October 2024 to December 2025 | Each answer with its tokens and seconds, and which requests failed the leaderboard's own checker. No dollars | Up to 5 GB a day |
-| [That leaderboard's requests and checker](https://github.com/ShishirPatil/gorilla/tree/main/berkeley-function-call-leaderboard) | The Gorilla project at UC Berkeley | 2,251 requests from real users of tools, and 800 conversations | The requests with their tools, and the programs that check an answer | 9 MB |
+| [That leaderboard's requests and checker](https://github.com/ShishirPatil/gorilla/tree/main/berkeley-function-call-leaderboard) | The Gorilla project at UC Berkeley | 2,251 requests from real users of tools, and 800 conversations | The text of each, and which tools it may use. No runs. We don't fetch the checker | 8 MB |
 
 ## What was public, and what we have looked at
 
-**All totals were public before we began**, so we can't claim to know nothing about how these models compare. What we
-kept apart is how each single task went. One task in five is used to plan: those whose id has a SHA-256 that 5 divides,
-and exact repeats of them. The rest stays unread until the rules of the study are written down. It is split into five
-parts by hash. Unread requests whose tools have the same names stay in one part, and so do the unread conversations of a
-scenario. A tool that also stands in another set of names isn't kept apart: 1,256 unread requests share one with another
-part. The looked-at fifth was picked task by task, so many unread tasks have a looked-at relative. Of the 1,791 requests
-1,352 share the names of their tools with one, and 55 its exact words. Of the 562 conversations 258 share the scenario
-with one, and 108 its user's exact words.
+**All totals were public before we began.** Each collection has an open ranking, so we can't claim to know nothing about
+how these models compare. What we kept apart is how each single task went. One task in five is used to plan: those whose
+id has a SHA-256 that 5 divides, and exact repeats of them. The rest stays unread until the rules of the study are
+written down. It is split into five parts by hash. Unread requests whose tools have the same names stay in one part, and
+so do the unread conversations of a scenario. A tool that also stands in another set of names isn't kept apart: 1,256
+unread requests share one with another part. The looked-at fifth was picked task by task, so many unread tasks have a
+looked-at relative. Of the 1,791 requests 1,352 share the names of their tools with one, and 55 its exact words. Of the
+562 conversations 258 share the scenario with one, and 108 its user's exact words.
 
 | Kind of work | All | Looked at | Unread |
 |---|---|---|---|
@@ -51,11 +51,11 @@ solved, which set-ups solved none, how the runs ended, and the average cost of a
 leaderboard in December 2025 failed requests and why, empty answers, errors and usual token counts; for two of them
 which requests failed only then or only in April. We also saw the ids of up to ten failed requests.
 
-Until 26 December 2026 we also counted missing output counts. One maker's program writes none when the model says
-nothing. So we saw 85, 46 and 55 users' requests answered without a call, on 26 August, 3 November and 16 December 2025,
-unread ones included, and 395, 582 and 568 conversations with a silent step. Earlier versions of `runs.lock.json` name
-one set-up with 10 such requests and up to four a day with such conversations; our first count names all. No file says
-which unread tasks they were. Now a gap is a missing input count: on these days 0, 0 and 2 requests, no conversation.
+Until 28 December 2026 `runs.lock.json` also counted answers without an output count. One maker's program writes none
+when the model says nothing. So on 26 August, 3 November and 16 December 2025 it showed 85, 46 and 55 answers to users'
+requests, many unread, that called no tool, and 395, 582 and 568 runs of conversations with a silent step. It named one
+set-up with 10 such answers and up to four a day with such conversations; our first count names all. Neither says which
+unread tasks they were. Now a gap is a missing input count: on these days 0, 0 and 2 answers, and no conversation.
 
 ## What is missing or wrong
 
